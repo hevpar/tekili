@@ -35,6 +35,8 @@ need_core_desktop() {
 # the check only fails if a path of this machine (repository or home folder) shows up.
 check_runpath_tree() {
   local dir="$1" bad=0 f rp
+  command -v file >/dev/null || die "file is not installed"
+  command -v readelf >/dev/null || die "readelf (binutils) is not installed"
   while IFS= read -r -d '' f; do
     file -b "$f" | grep -q '^ELF' || continue
     rp=$(readelf -d "$f" 2>/dev/null | sed -n 's/.*(R\(UN\)\{0,1\}PATH).*\[\(.*\)\]/\2/p')
@@ -75,11 +77,12 @@ build_android() {
 build_deb() {
   command -v patchelf >/dev/null || die "patchelf is not installed"
   command -v readelf >/dev/null || die "readelf (binutils) is not installed"
+  command -v file >/dev/null || die "file is not installed"
   need_core_desktop
   (cd "$MP" && ./gradlew "$GRADLE_OPTS_JVM" :desktop:packageDeb)
   local deb tmp lib
-  deb=$(ls -t "$MP"/release/main/deb/*.deb | head -1)
-  [ -n "$deb" ] || die "no .deb found"
+  deb=$(ls -t "$MP"/release/main/deb/*.deb 2>/dev/null | head -1 || true)
+  [ -n "$deb" ] || die "no .deb found in apps/multiplatform/release/main/deb/ (did :desktop:packageDeb fail?)"
   tmp=$(mktemp -d)
   dpkg-deb -R "$deb" "$tmp/pkg"
   while IFS= read -r -d '' lib; do

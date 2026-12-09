@@ -1,48 +1,43 @@
 # Têkilî
 
-Têkilî is a private messenger in Kurmanji, German and English. It is published by Hevpar, a small group that makes free software in the Kurdish language.
+Têkilî is a private messenger in Kurmanji, German and English, published by Hevpar.
 
-* **End-to-end encrypted.** Messages are encrypted on your phone and can only be opened by the person you write to. Servers cannot read them.
-* **Tor only.** Every connection of the app goes through the embedded Tor network (fail-closed): if Tor is not connected, the app does not connect at all. There is no fallback to the open internet.
-* **No phone number.** No phone number, no e-mail address, no account. You choose a name yourself and share a link or QR code.
-* **Bêtêl instead of calls.** Calls (WebRTC) would bypass Tor, so they are switched off. Instead there is a walkie-talkie mode: press, talk, release. The audio travels in small encrypted chunks through the same Tor connection as text messages.
-* **Kurmanji first.** The app starts in Kurmanji. German and English can be selected.
+* Messages are end-to-end encrypted.
+* Every connection goes through the embedded Tor network. If Tor is not connected, the app does not connect at all.
+* No phone number, no e-mail address, no account.
+* Calls are switched off because they would bypass Tor. Instead there is Bêtêl, a walkie-talkie mode: press, talk, release.
+* The app starts in Kurmanji. German and English can be selected.
+
+**Kurmancî:** Têkilî peyamnêrek taybet e bi Kurmancî, Almanî û Îngilîzî. Peyam ji serî heta dawî şîfrekirî ne. Hemû tişt tenê bi rêya Torê diçe. Ne hejmara telefonê, ne e-name, ne jî hesab pêwîst e. Li şûna bangan Bêtêl heye: bişkokê bigire, biaxive, berde. Lîsans: AGPL-3.0.
+
+**Deutsch:** Têkilî ist ein privater Messenger auf Kurmancî, Deutsch und Englisch. Nachrichten sind Ende-zu-Ende verschlüsselt, alles läuft nur über das Tor-Netz, und es braucht weder Telefonnummer noch E-Mail-Adresse noch Konto. Statt Anrufen gibt es den Funkmodus Bêtêl: drücken, sprechen, loslassen. Lizenz: AGPL-3.0.
 
 ## Based on SimpleX Chat
 
-Têkilî is a modified version of [SimpleX Chat](https://github.com/simplex-chat/simplex-chat) (tag `v7.1.3`), made by SimpleX Chat Ltd and contributors and licensed under the AGPL-3.0.
-
-* The core (`libsimplex`, the Haskell library that does all the cryptography and networking) is **unchanged**. It is taken byte for byte from the official, signed SimpleX Chat release and is not part of this repository.
-* Têkilî changes only the app around the core: user interface, texts, languages, design, the embedded Tor, the update check and the Bêtêl mode.
-* The history of this repository is the unchanged SimpleX Chat history up to `v7.1.3`, followed by one commit per Têkilî release. `git diff v7.1.3` shows every change.
-
-Têkilî is not affiliated with or endorsed by SimpleX Chat Ltd.
+Têkilî is a modified version of the app of [SimpleX Chat](https://github.com/simplex-chat/simplex-chat) 7.1.3 by SimpleX Chat Ltd and contributors, licensed under the AGPL-3.0. The core libraries (encryption and protocol) are taken unchanged from the official signed SimpleX Chat **7.1.2** release; their complete source code is in this repository at tag `v7.1.2` (`git checkout v7.1.2`), and in the core it differs from `v7.1.3` only by a comment. `git diff v7.1.3 main -- apps/multiplatform` shows every change to the app. Têkilî is not affiliated with or endorsed by SimpleX Chat Ltd; how the encryption and the protocol work is documented at <https://simplex.chat>. Licenses of all included third-party components: [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
 
 ## Download and verification
 
-Releases are published as files on the release page of this repository and on <https://hevpar.github.io>.
-
-All Android packages are signed with the same key. The SHA-256 fingerprint of the signing certificate is:
+Releases are published on <https://hevpar.github.io>. All Android packages are signed with the same key. The SHA-256 fingerprint of the signing certificate is:
 
 ```
 74dc750783b6fb8d3a3025b1fb60fd398a1c51304fdfb9a3a7b4720329b11c4c
 ```
 
-Check it before installing:
-
-```sh
-apksigner verify --print-certs tekili.apk | grep SHA-256
-```
-
-The app's own update check only installs updates that carry exactly this fingerprint.
+Check it before installing with `apksigner verify --print-certs tekili.apk | grep SHA-256`. The app's own update check only installs updates that carry exactly this fingerprint.
 
 ## Building
 
-The build needs JDK 17, the Android SDK (platform 36, build tools 35.0.0) and the Android NDK `23.1.7779620`. All commands run from the repository root.
+The build needs JDK 17, the Android SDK (platform 36, build tools 35.0.0), the Android NDK `23.1.7779620`, `unzip` and `zip`. The Linux package also needs `cmake`, a C compiler, `dpkg`, `file`, `patchelf` and `readelf` (binutils). All commands run from the repository root.
 
-### 1. Core libraries from the official SimpleX Chat release
+**1. Sources.** The Linux build also needs the nanohttpd submodule:
 
-The core is not built here. Download the official release files of SimpleX Chat from <https://github.com/simplex-chat/simplex-chat/releases>, check their signatures, and copy the libraries:
+```sh
+git clone https://github.com/hevpar/tekili.git && cd tekili
+git submodule update --init
+```
+
+**2. Core libraries.** The core is not built here. Download these files of the official SimpleX Chat **7.1.2** release from <https://github.com/simplex-chat/simplex-chat/releases/tag/v7.1.2>, check them and copy the libraries:
 
 | Target | Release file | Copy to |
 |---|---|---|
@@ -50,55 +45,39 @@ The core is not built here. Download the official release files of SimpleX Chat 
 | Android armv7a | `simplex-armv7a.apk` | `apps/multiplatform/common/src/commonMain/cpp/android/libs/armeabi-v7a/` (`libsimplex.so`, `libsupport.so`) |
 | Linux x86_64 | `simplex-desktop-ubuntu-24_04-x86_64.deb` | `apps/multiplatform/common/src/commonMain/cpp/desktop/libs/linux-x86_64/` (all `*.so*` from `opt/simplex/lib/app/resources/`) |
 
-Example for arm64:
-
 ```sh
 unzip -j simplex-aarch64.apk 'lib/arm64-v8a/libsimplex.so' 'lib/arm64-v8a/libsupport.so' \
   -d apps/multiplatform/common/src/commonMain/cpp/android/libs/arm64-v8a/
 ```
 
-The Têkilî 7.1.3 releases use the core of SimpleX Chat 7.1.2; the core of 7.1.3 differs from it only by a comment.
+SHA-256 of the release files: `simplex-aarch64.apk` 1ce128d20ba2eb5c15117fa9cd3017d90481d161b3681b6fa95c1ad4dd107e3a, `simplex-armv7a.apk` 8c79b41586c881073f141494828580c804375621f3786bc460f8c081511d572c, `simplex-desktop-ubuntu-24_04-x86_64.deb` 9185b6fe3bc19e5f2104b7679ac03a7fd07ef5d608d1e42fe686f8cbabdfabdb.
 
-### 2. Android
+**3. Android.** `scripts/build.sh android` runs `./gradlew assembleFossRelease` in `apps/multiplatform`. The unsigned APKs are in `apps/multiplatform/android/build/outputs/apk/foss/release/`. Sign them with your own key (`apksigner sign`); installed copies of Têkilî only accept updates signed with the key above.
 
-```sh
-scripts/build.sh android
-```
-
-This runs `./gradlew assembleFossRelease` in `apps/multiplatform`. The unsigned APKs are in `apps/multiplatform/android/build/outputs/apk/foss/release/`. Sign them with your own key (`apksigner sign`); only packages signed with the key above will be accepted as updates by installed copies of Têkilî.
-
-### 3. Linux (.deb)
+To get compressed and signed packages like the releases, set the compression level in `apps/multiplatform/local.properties` and build there with your keystore. `scripts/android/compress-and-sign-apk.sh` then repacks, aligns and signs the packages; the result is `tekili.apk` (arm64) and `tekili-armv7a.apk` in the same folder:
 
 ```sh
-scripts/build.sh deb
+cd apps/multiplatform
+echo 'compression.level=9' >> local.properties
+./gradlew assembleFossRelease \
+  -Pandroid.injected.signing.store.file=/path/to/keystore.jks -Pandroid.injected.signing.store.password=... \
+  -Pandroid.injected.signing.key.alias=... -Pandroid.injected.signing.key.password=...
 ```
 
-This runs `./gradlew :desktop:packageDeb` (needs `cmake`, a C compiler and `dpkg`) and then repairs the package:
+**4. Linux (.deb).** `scripts/build.sh deb` runs `./gradlew :desktop:packageDeb`. CMake writes the build folder into the run path of `libapp-lib.so`, so the script sets it to `$ORIGIN` and then fails if any library in the package still contains a path of the build machine. `scripts/build.sh check-deb <file.deb>` runs only this check.
 
-The small JNI library `libapp-lib.so` is built by CMake during packaging. CMake writes the absolute path of the build folder into its `RUNPATH`, so the finished package would contain the path of the machine it was built on. The script therefore unpacks the `.deb`, sets the run path with
+## Third-party components
 
-```sh
-patchelf --set-rpath '$ORIGIN' libapp-lib.so
-```
-
-repacks it and checks every shared library in the package with
-
-```sh
-readelf -d <library> | grep -E 'RPATH|RUNPATH'
-```
-
-The build fails if the run path of `libapp-lib.so` is anything other than `$ORIGIN`, or if any library contains a path of the build machine. The core libraries keep the run paths of the official SimpleX build, because they are not modified. `patchelf` and `readelf` (binutils) must be installed. `scripts/build.sh check-deb <file.deb>` runs only the check.
-
-### Third-party components
-
-* **Tor for Android:** `tor-android` 0.4.9.14 by the Guardian Project (`vendor-maven/`). Only the small Java wrapper was recompiled for Java 11; the `libtor.so` files are byte-identical with the signed original from Maven Central (PGP key `34637F8EE098D268BAE1FDD450CCD9677A9373B5`).
+* **Tor for Android:** `tor-android` 0.4.9.14 by the Guardian Project (`apps/multiplatform/vendor-maven/`). Only the small Java wrapper was recompiled for Java 11; the `libtor.so` files are byte-identical with the signed original from Maven Central (PGP key `34637F8EE098D268BAE1FDD450CCD9677A9373B5`).
 * **Bridges for Android:** IPtProxy 5.7.0 (obfs4 and Snowflake) from Maven Central.
-* **Tor for Linux:** Tor Expert Bundle 16.0 by the Tor Project, stored in `common/src/desktopMain/resources/tor/linux-x86_64/` together with a checksum list that the app checks on every start.
-* **Typeface:** Albert Sans, SIL Open Font License (`apps/multiplatform/common/AlbertSans-OFL.txt`).
+* **Tor for Linux:** Tor 0.4.9.15 with OpenSSL, libevent and lyrebird from the Tor Expert Bundle by the Tor Project, in `apps/multiplatform/common/src/desktopMain/resources/tor/linux-x86_64/` together with a checksum list that the app checks on every start.
+* **Typeface:** Albert Sans, SIL Open Font License.
+
+Versions and license texts: [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
 
 ## License
 
-Têkilî is free software under the GNU Affero General Public License v3.0, the same license as SimpleX Chat. See [LICENSE](LICENSE). The source code of every published release is in this repository.
+Têkilî is free software under the GNU Affero General Public License v3.0, see [LICENSE](LICENSE). The source code of every published release is in this repository.
 
 ## Contact
 
@@ -106,11 +85,3 @@ Têkilî is free software under the GNU Affero General Public License v3.0, the 
 * E-mail: hevpar@protonmail.com
 
 Please report security problems by e-mail and not in public issues.
-
-## Kurmancî
-
-Têkilî peyamnêrek taybet e bi Kurmancî, Almanî û Îngilîzî. Peyam ji serî heta dawî şîfrekirî ne. Hemû tişt tenê li ser tora Tor diçe. Ne hejmara telefonê, ne e-name, ne hesab pêwîst e. Li şûna lêgerîna telefonê, Bêtêl heye: bişkokê bigire, biaxive, berde. Têkilî li ser bingeha SimpleX Chat ava bûye. Beşa şîfrekirinê (libsimplex) nehatiye guhertin. Lîsans: AGPL-3.0.
-
-## Deutsch
-
-Têkilî ist ein privater Messenger auf Kurmancî, Deutsch und Englisch. Nachrichten sind Ende-zu-Ende verschlüsselt, alles läuft ausschließlich über das Tor-Netz, und es braucht weder Telefonnummer noch E-Mail-Adresse noch Konto. Statt Anrufen gibt es den Funkmodus Bêtêl: drücken, sprechen, loslassen. Têkilî beruht auf SimpleX Chat; der Kern (libsimplex) ist unverändert. Lizenz: AGPL-3.0.
