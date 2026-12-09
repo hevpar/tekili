@@ -1,0 +1,11 @@
+Têkilî peyamnêrek taybet e bi Kurmancî, Almanî û Îngilîzî.
+
+<b>Ji serî heta dawî şîfrekirî.</b> Peyam li ser telefona te tên şîfrekirin û tenê li ba hevalê te vedibin. Server nikarin wan bixwînin.
+
+<b>Tenê li ser tora Tor.</b> Hemû girêdan di ser tora Tor re diçin. Heke Tor ne girêdayî be, sepan qet girê nade. Bridge (obfs4, Snowflake) li cihên ku Tor hatiye girtin alîkar in.
+
+<b>Bê hejmar, bê nasname.</b> Ne hejmara telefonê, ne e-name, ne hesab. Tenê navekî ku tu bi xwe hildibijêrî.
+
+<b>Bêtêl li şûna lêgerîna telefonê.</b> Lêgerîn dê ji derveyî Tor biçin, ji ber vê yekê girtî ne. Li şûna wê Bêtêl heye: bişkokê bigire, biaxive, berde.
+
+Têkilî li ser bingeha SimpleX Chat ava bûye. Beşa şîfrekirinê (libsimplex) nehatiye guhertin. Têkilî nermalava azad e (AGPL-3.0) û ne girêdayî SimpleX Chat Ltd e.

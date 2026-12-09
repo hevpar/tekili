@@ -521,7 +521,6 @@
     <string name="operator_conditions_accepted_on">Condicions acceptades el: %s.</string>
     <string name="operator_conditions_of_use">Condicions d\'ús</string>
     <string name="color_mode">Mode de color</string>
-    <string name="chat_preferences">Preferències del xat</string>
     <string name="v4_4_verify_connection_security_desc">Compareu els codis de seguretat amb els vostres contactes.</string>
     <string name="v6_0_connection_servers_status_descr">Estat de la connexió i dels servidors</string>
     <string name="connected_to_mobile">Connectat a un mòbil</string>

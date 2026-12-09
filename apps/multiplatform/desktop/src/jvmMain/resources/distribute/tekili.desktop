@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Têkilî
+Comment=Private messenger over Tor - no phone number, no user IDs, no fallback to the open Internet
+Exec=/opt/tekili/bin/tekili
+Icon=/opt/tekili/lib/tekili
+Categories=Network;Chat;

@@ -9,7 +9,7 @@
     <string name="images_limit_desc">Possono essere inviate solo 10 immagini alla volta</string>
     <string name="image_will_be_received_when_contact_is_online">L\'immagine verrà ricevuta quando il tuo contatto sarà in linea, aspetta o controlla più tardi!</string>
     <string name="waiting_for_image">In attesa dell\'immagine</string>
-    <string name="app_name" translatable="false">SimpleX</string>
+    <string name="app_name" translatable="false">Têkilî</string>
     <string name="thousand_abbreviation">k</string>
     <string name="connect_via_invitation_link">Connettere via link una tantum?</string>
     <string name="connect_via_group_link">Entrare nel gruppo?</string>
@@ -439,7 +439,6 @@
     <string name="both_you_and_your_contacts_can_delete">Sia tu che il tuo contatto potete eliminare irreversibilmente i messaggi inviati. (24 ore)</string>
     <string name="both_you_and_your_contact_can_send_disappearing">Sia tu che il tuo contatto potete inviare messaggi a tempo.</string>
     <string name="both_you_and_your_contact_can_send_voice">Sia tu che il tuo contatto potete inviare messaggi vocali.</string>
-    <string name="chat_preferences">Preferenze della chat</string>
     <string name="chat_preferences_contact_allows">Il contatto lo consente</string>
     <string name="contact_preferences">Preferenze del contatto</string>
     <string name="contacts_can_mark_messages_for_deletion">I contatti possono contrassegnare i messaggi per l\'eliminazione; potrai vederli.</string>

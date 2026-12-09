@@ -57,6 +57,7 @@ fun shouldShowOnboarding(): Boolean {
 
 // the current profile's badge alert, if it is a kind the chat list has a banner for
 fun bannerBadgeAlert(): BadgeAlert? {
+  if (!TEKILI_SHOW_SIMPLEX_EXTRAS) return null // Têkilî: no SimpleX badges, so no hints about them either
   val alert = BadgeModel.alert.value
   if (alert == null || !BadgeModel.isCurrent(chatModel.remoteHostId(), chatModel.currentUser.value?.userId)) return null
   return when (alert.kind) {
@@ -69,6 +70,7 @@ fun bannerBadgeAlert(): BadgeAlert? {
 // false until the badge state loads: if the pitch rendered before that, it would lock the slot, and a supporter's badge
 // arriving a moment later would hide it, leaving the slot empty for the session
 fun noShownBadge(): Boolean =
+  TEKILI_SHOW_SIMPLEX_EXTRAS && // Têkilî: no promo banner and no buy button for SimpleX badges
   BadgeModel.badgeState.value?.shown != true && BadgeModel.isCurrent(chatModel.remoteHostId(), chatModel.currentUser.value?.userId)
 
 fun hasConversations(chats: List<Chat>): Boolean =
@@ -111,20 +113,21 @@ internal fun gradientPoints(aspectRatio: Float, scale: Float): GradientEndpoints
   )
 }
 
+// Têkilî: green (hue ~155) with a golden border instead of SimpleX blue
 internal val lightStops = arrayOf(
-  0.0f to oklch(0.9219f, 0.0431f, 249.4f),
-  0.5f to oklch(0.9198f, 0.0471f, 240.7f),
-  0.9f to oklch(0.9772f, 0.0358f, 196.6f),
-  0.95f to oklch(0.9829f, 0.0104f, 70.0f),
-  1.0f to oklch(0.9886f, 0.0272f, 99.1f)
+  0.0f to oklch(0.9350f, 0.0450f, 158.0f),
+  0.5f to oklch(0.9300f, 0.0500f, 152.0f),
+  0.9f to oklch(0.9700f, 0.0350f, 140.0f),
+  0.95f to oklch(0.9829f, 0.0300f, 90.0f),
+  1.0f to oklch(0.9886f, 0.0450f, 95.0f)
 )
 
 internal val darkStops = arrayOf(
-  0.4f to oklch(0.1578f, 0.0609f, 267.3f),
-  0.72f to oklch(0.4729f, 0.1574f, 267.3f),
-  0.9f to oklch(0.9024f, 0.0760f, 202.8f),
-  0.95f to oklch(0.9384f, 0.0354f, 65.0f),
-  1.0f to oklch(0.9744f, 0.0370f, 88.4f)
+  0.4f to oklch(0.2000f, 0.0450f, 160.0f),
+  0.72f to oklch(0.4500f, 0.1100f, 158.0f),
+  0.9f to oklch(0.8600f, 0.1000f, 150.0f),
+  0.95f to oklch(0.9200f, 0.0800f, 92.0f),
+  1.0f to oklch(0.9500f, 0.1000f, 90.0f)
 )
 
 private fun Modifier.maxHeightByWidthRatio(ratio: Float) = layout { measurable, constraints ->

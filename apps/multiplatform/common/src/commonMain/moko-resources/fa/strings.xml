@@ -1271,7 +1271,6 @@
     <string name="allow_to_send_files">اجازه ارسال فایل‌ها و رسانه را می‌دهید.</string>
     <string name="group_members_can_delete">اعضا می‌توانند پیام‌های ارسالی را به صورت غیرقابل برگشت حذف کنند. (۲۴ ساعت)</string>
     <string name="delete_after">حذف بعد از</string>
-    <string name="chat_preferences">تنظیمات گفت‌و‌گو</string>
     <string name="files_and_media">فایل‌ها و رسانه</string>
     <string name="audio_video_calls">تماس‌های صوتی/تصویری</string>
     <string name="allow_your_contacts_to_send_voice_messages">به مخاطبان خود اجازه ارسال پیام‌های صوتی می‌دهید.</string>

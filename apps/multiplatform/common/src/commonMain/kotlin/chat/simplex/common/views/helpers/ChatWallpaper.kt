@@ -30,6 +30,47 @@ enum class PresetWallpaper(
   val tint: Map<DefaultTheme, Color>,
   val colors: Map<DefaultTheme, ThemeColors>,
 ) {
+  // Têkilî: own background "Kilîm" (stepped diamonds as in a woven kilim), calm enough for any text
+  KILIM(MR.images.wallpaper_kilim, "kilim", 0.36f,
+    mapOf(
+      DefaultTheme.LIGHT to "#ffF7F3E8".colorFromReadableHex(),
+      DefaultTheme.DARK to "#ff0D1A14".colorFromReadableHex(),
+      DefaultTheme.SIMPLEX to "#ff0D1A14".colorFromReadableHex(),
+      DefaultTheme.BLACK to "#ff070707".colorFromReadableHex()
+    ),
+    tint = mapOf(
+      DefaultTheme.LIGHT to "#ffEBE3CB".colorFromReadableHex(),
+      DefaultTheme.DARK to "#ff173026".colorFromReadableHex(),
+      DefaultTheme.SIMPLEX to "#ff173026".colorFromReadableHex(),
+      DefaultTheme.BLACK to "#ff13211B".colorFromReadableHex()
+    ),
+    mapOf(
+      DefaultTheme.LIGHT to ThemeColors(
+        sentMessage = "#ffE2F4EA",
+        sentQuote = "#ffCDEBDC",
+        receivedMessage = "#ffFFFFFF",
+        receivedQuote = "#ffF1EEE4",
+      ),
+      DefaultTheme.DARK to ThemeColors(
+        sentMessage = "#ff17382C",
+        sentQuote = "#ff1F4A3A",
+        receivedMessage = "#ff1B2621",
+        receivedQuote = "#ff2A3731",
+      ),
+      DefaultTheme.SIMPLEX to ThemeColors(
+        sentMessage = "#ff17382C",
+        sentQuote = "#ff1F4A3A",
+        receivedMessage = "#ff1B2621",
+        receivedQuote = "#ff2A3731",
+      ),
+      DefaultTheme.BLACK to ThemeColors(
+        sentMessage = "#ff17382C",
+        sentQuote = "#ff1F4A3A",
+        receivedMessage = "#ff161A18",
+        receivedQuote = "#ff262B28",
+      ),
+    )
+  ),
   CATS(MR.images.wallpaper_cats, "cats", 0.63f,
     wallpaperBackgrounds(light = "#ffF8F6EA"),
     tint = mapOf(
@@ -262,6 +303,11 @@ fun wallpaperBackgrounds(light: String): Map<DefaultTheme, Color> =
   )
 
 @Serializable
+/** Têkilî: earlier default background (photo). Kept as a resource so stored themes keep working. */
+const val TEKILI_WALLPAPER = "tekili_haus"
+/** Têkilî: the default chat background is the "Kilîm" pattern (text stays readable in light and dark). */
+fun tekiliWallpaperType(): WallpaperType = WallpaperType.Preset(PresetWallpaper.KILIM.filename, null)
+
 enum class WallpaperScaleType(val contentScale: ContentScale, val text: StringResource) {
   @SerialName("fill") FILL(ContentScale.Crop, MR.strings.wallpaper_scale_fill),
   @SerialName("fit") FIT(ContentScale.Fit, MR.strings.wallpaper_scale_fit),
@@ -281,7 +327,9 @@ sealed class WallpaperType {
     if (cachedImages[filename] != null) {
       cachedImages[filename]
     } else {
-      val res = if (this is Preset) {
+      val res = if (this is Image && filename == TEKILI_WALLPAPER) {
+        MR.images.wallpaper_tekili_haus.toComposeImageBitmap()
+      } else if (this is Preset) {
         (PresetWallpaper.from(filename) ?: PresetWallpaper.CATS).res.toComposeImageBitmap()!!
       } else {
         try {

@@ -5,24 +5,15 @@ import androidx.compose.ui.text.platform.Font
 import chat.simplex.common.platform.desktopPlatform
 import chat.simplex.res.*
 
-actual val Inter: FontFamily = FontFamily(
-  Font(MR.fonts.inter_regular.file),
-  Font(MR.fonts.inter_italic.file, style = FontStyle.Italic),
-  Font(MR.fonts.inter_bold.file, FontWeight.Bold),
-  Font(MR.fonts.inter_semibold.file, FontWeight.SemiBold),
-  Font(MR.fonts.inter_medium.file, FontWeight.Medium),
-  Font(MR.fonts.inter_light.file, FontWeight.Light)
+// Têkilî: own typeface Albert Sans (SIL Open Font License), the same as on the website
+actual val AppFont: FontFamily = FontFamily(
+  Font(MR.fonts.albertsans_regular.file),
+  Font(MR.fonts.albertsans_italic.file, style = FontStyle.Italic),
+  Font(MR.fonts.albertsans_bold.file, FontWeight.Bold),
+  Font(MR.fonts.albertsans_semibold.file, FontWeight.SemiBold),
+  Font(MR.fonts.albertsans_medium.file, FontWeight.Medium),
+  Font(MR.fonts.albertsans_light.file, FontWeight.Light)
 )
 
-actual val EmojiFont: FontFamily = if (desktopPlatform.isMac()) {
-  FontFamily.Default
-} else {
-  FontFamily(
-    Font(MRdesktopMain.fonts.notocoloremoji_regular.file),
-    Font(MRdesktopMain.fonts.notocoloremoji_regular.file, style = FontStyle.Italic),
-    Font(MRdesktopMain.fonts.notocoloremoji_regular.file, FontWeight.Bold),
-    Font(MRdesktopMain.fonts.notocoloremoji_regular.file, FontWeight.SemiBold),
-    Font(MRdesktopMain.fonts.notocoloremoji_regular.file, FontWeight.Medium),
-    Font(MRdesktopMain.fonts.notocoloremoji_regular.file, FontWeight.Light)
-  )
-}
+// Têkilî: emoji from the system font (Linux: Noto Color Emoji is preinstalled on Mint/Ubuntu); saves 10 MB in the package
+actual val EmojiFont: FontFamily = FontFamily.Default

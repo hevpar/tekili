@@ -135,6 +135,7 @@ class SimplexService: Service() {
       waitDbMigrationEnds(chatController)
       try {
         Log.w(TAG, "Starting foreground service")
+        torStart() // Têkilî: the notification service keeps the app alive, Tor runs in the same process
         val chatDbStatus = chatController.chatModel.chatDbStatus.value
         if (chatDbStatus != DBMigrationResult.OK) {
           Log.w(chat.simplex.app.TAG, "SimplexService: problem with the database: $chatDbStatus")
@@ -307,7 +308,7 @@ class SimplexService: Service() {
   companion object {
     const val TAG = "SIMPLEX_SERVICE"
     const val NOTIFICATION_CHANNEL_ID = "chat.simplex.app.SIMPLEX_SERVICE_NOTIFICATION"
-    const val NOTIFICATION_CHANNEL_NAME = "SimpleX Chat service"
+    const val NOTIFICATION_CHANNEL_NAME = "Têkilî"
     const val SIMPLEX_SERVICE_ID = 6789
     const val SERVICE_START_WORKER_VERSION = BuildConfig.VERSION_CODE
     const val SERVICE_START_WORKER_INTERVAL_MINUTES = 3 * 60L

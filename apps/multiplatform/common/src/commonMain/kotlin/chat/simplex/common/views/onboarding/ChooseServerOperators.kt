@@ -51,6 +51,13 @@ fun OnboardingConditionsView(chatModel: ChatModel) {
     })
   }
 
+  // Têkilî: with our own servers every preset operator (SimpleX Chat, Flux) is disabled, so there are no
+  // operator conditions to accept and the accept button would stay disabled forever. Skip the step.
+  if (TekiliServers.configured && selectedOperatorIds.value.isEmpty()) {
+    LaunchedEffect(Unit) { completeOnboarding() }
+    return
+  }
+
   if (appPlatform.isDesktop) {
     OnboardingConditionsDesktop(selectedOperatorIds)
   } else {

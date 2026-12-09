@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>chat.tekili.app</id>
+  <launchable type="desktop-id">chat.tekili.app.desktop</launchable>
+  <metadata_license>FSFAP</metadata_license>
+  <project_license>AGPL-3.0</project_license>
+  <name>Têkilî</name>
+  <summary>Private messenger over Tor - no phone number, no user IDs</summary>
+  <description>
+    <p>Têkilî is a private messenger that works exclusively through the Tor network. Every connection to message and
+    file servers goes through Tor and only to .onion addresses; there is no fallback to the open Internet.</p>
+    <ul>
+      <li>end-to-end encrypted messages, images, files and voice messages</li>
+      <li>no phone numbers or user IDs - contacts connect via one-time links or QR codes</li>
+      <li>groups that only their members know about</li>
+      <li>built-in Tor with bridges (obfs4, Snowflake) for censored networks</li>
+      <li>encrypted local database, screen protection, app lock</li>
+      <li>Kurmancî, German and English</li>
+    </ul>
+    <p>Têkilî is based on SimpleX Chat (AGPL-3.0). The SimpleX core is used unchanged; interface, branding and the
+    Tor-only network layer are Têkilî's own. SimpleX Chat is a trademark of SimpleX Chat Ltd.</p>
+  </description>
+  <content_rating type="oars-1.1"/>
+  <releases>
+    <release version="7.0.3" date="2026-10-30"/>
+  </releases>
+</component>

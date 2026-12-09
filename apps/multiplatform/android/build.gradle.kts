@@ -12,13 +12,14 @@ android {
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "chat.simplex.app"
+        applicationId = "chat.tekili.app"
         namespace = "chat.simplex.app"
         minSdk = 26
         targetSdk = 36
         // !!!
         // skip version code after release to F-Droid, as it uses two version codes
-        versionCode = (extra["android.version_code"] as String).toInt()
+        // Têkilî: SimpleX version code × 100 + own revision (gradle.properties tekili.revision), so every Têkilî release is higher
+        versionCode = (extra["android.version_code"] as String).toInt() * 100 + (extra["tekili.revision"] as String).toInt()
         versionName = extra["android.version_name"] as String
 
         testInstrumentationRunner = "android.support.test.runner.AndroidJUnitRunner"
@@ -31,8 +32,11 @@ android {
             }
         }
         manifestPlaceholders["app_name"] = "@string/app_name"
-        manifestPlaceholders["provider_authorities"] = "chat.simplex.app.provider"
+        manifestPlaceholders["provider_authorities"] = "chat.tekili.app.provider"
         manifestPlaceholders["extract_native_libs"] = rootProject.extra["compression.level"] as Int != 0
+        // Têkilî: invitation links point to our own SMP onion server; the app registers for this host,
+        // so tapping such a link (where Android allows it) opens Têkilî directly. Without an own server: placeholder.
+        manifestPlaceholders["tekili_smp_host"] = Regex("[a-z2-7]{56}\\.onion").find((extra["tekili.smp"] as String))?.value ?: "tekili.invalid"
     }
 
     // `google` is distributed via Google Play as an app bundle and includes Play Billing.
@@ -56,7 +60,7 @@ android {
             isDebuggable = rootProject.extra["enable_debuggable"] as Boolean
             manifestPlaceholders["app_name"] = rootProject.extra["app.name"] as String
             // Provider can"t be the same for different apps on the same device
-            manifestPlaceholders["provider_authorities"] = "chat.simplex.app${rootProject.extra["application_id.suffix"]}.provider"
+            manifestPlaceholders["provider_authorities"] = "chat.tekili.app${rootProject.extra["application_id.suffix"]}.provider"
         }
         release {
             isMinifyEnabled = false
@@ -92,37 +96,15 @@ android {
         }
         jniLibs.useLegacyPackaging = rootProject.extra["compression.level"] as Int != 0
     }
-    android.sourceSets["main"].assets.setSrcDirs(listOf("../common/src/commonMain/resources/assets"))
+    // Têkilî: tor-assets contains the Tor Project's GeoIP file (countries of Tor relays, offline)
+    android.sourceSets["main"].assets.setSrcDirs(listOf("../common/src/commonMain/resources/assets", "src/main/tor-assets"))
     val isRelease = gradle.startParameter.taskNames.find { it.lowercase().contains("release") } != null
     val isBundle = gradle.startParameter.taskNames.find { it.lowercase().contains("bundle") } != null
     // Comma separated list of languages that will be included in the apk
     android.defaultConfig.resourceConfigurations += listOf(
         "en",
-        "ar",
-        "bg",
-        "ca",
-        "cs",
-        "de",
-        "es",
-        "fa",
-        "fi",
-        "fr",
-        "hu",
-        "in",
-        "it",
-        "iw",
-        "ja",
-        "lt",
-        "nl",
-        "pl",
-        "pt-rBR",
-        "ro",
-        "ru",
-        "th",
-        "tr",
-        "uk",
-        "vi",
-        "zh-rCN"
+        "ku",
+        "de"
     )
     ndkVersion = "23.1.7779620"
     if (isBundle) {
@@ -178,6 +160,7 @@ dependencies {
     implementation("androidx.work:work-multiprocess:$workVersion")
 
     implementation("com.jakewharton:process-phoenix:3.0.0")
+    implementation("com.squareup.okhttp3:okhttp:4.12.0") // Têkilî: update check over Tor
 
     //Camera Permission
     implementation("com.google.accompanist:accompanist-permissions:0.34.0")
@@ -244,7 +227,7 @@ tasks {
 
                 if (project.properties["android.injected.signing.key.alias"] != null && buildType == "release") {
                     val flavor = variant.removeSuffix("Release").lowercase()
-                    mapOf("arm64-v8a" to "simplex.apk", "armeabi-v7a" to "simplex-armv7a.apk").forEach { (abi, name) ->
+                    mapOf("arm64-v8a" to "tekili.apk", "armeabi-v7a" to "tekili-armv7a.apk").forEach { (abi, name) ->
                         if (!File(outputDir, "android-$flavor-$abi-release.apk").renameTo(File(outputDir, name))) {
                             logger.warn("No $abi apk to rename to $name")
                         }

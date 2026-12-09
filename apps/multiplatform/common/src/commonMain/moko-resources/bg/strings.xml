@@ -238,7 +238,6 @@
     <string name="network_option_protocol_timeout">Време за изчакване на протокола</string>
     <string name="network_option_protocol_timeout_per_kb">Време за изчакване на протокола за KB</string>
     <string name="network_option_tcp_connection_timeout">Времето на изчакване за установяване на TCP връзка</string>
-    <string name="chat_preferences">Чат настройки</string>
     <string name="v4_6_chinese_spanish_interface">Китайски и Испански интерфейс</string>
     <string name="v5_0_app_passcode_descr">Задайте го вместо системната идентификация.</string>
     <string name="v5_1_self_destruct_passcode">Код за достъп за самоунищожение</string>

@@ -2,4 +2,15 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android" package="chat.simplex.common">
   <uses-permission android:name="android.permission.VIBRATE" />
   <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE_REMOTE_MESSAGING" />
+  <application>
+    <!-- Têkilî: embedded Tor (runs in the app's own process, no Orbot needed) -->
+    <service
+        android:name="chat.simplex.common.platform.TekiliTorService"
+        android:enabled="true"
+        android:exported="false"
+        android:stopWithTask="false"
+        android:foregroundServiceType="remoteMessaging" />
+  </application>
 </manifest>

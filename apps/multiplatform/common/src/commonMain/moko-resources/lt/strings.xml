@@ -287,7 +287,7 @@
     <string name="your_privacy">Jūsų privatumas</string>
     <string name="settings_section_title_you">Jūs</string>
     <string name="wrong_passphrase_title">Neteisinga slaptafrazė!</string>
-    <string name="app_name" translatable="false">SimpleX</string>
+    <string name="app_name" translatable="false">Têkilî</string>
     <string name="sender_you_pronoun">jūs</string>
     <string name="description_via_group_link">per grupės nuorodą</string>
     <string name="description_via_contact_address_link">per kontakto adreso nuorodą</string>
@@ -437,7 +437,6 @@
     <string name="network_option_seconds_label">sek.</string>
     <string name="member_role_will_be_changed_with_notification">Vaidmuo bus pakeistas į „%s“. Visiems grupėje bus pranešta.</string>
     <string name="member_role_will_be_changed_with_invitation">Vaidmuo bus pakeistas į „%s“. Narys gaus naują pakvietimą.</string>
-    <string name="chat_preferences">Pokalbio nuostatos</string>
     <string name="contact_preferences">Kontakto nuostatos</string>
     <string name="join_group_button">Prisijungti</string>
     <string name="change_verb">Keisti</string>

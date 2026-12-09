@@ -265,7 +265,6 @@
     <string name="change_role">Cambiar rol</string>
     <string name="v4_5_transport_isolation_descr">Mediante perfil (predeterminado) o por conexión (BETA)</string>
     <string name="snd_conn_event_switch_queue_phase_changing">cambiando de servidor…</string>
-    <string name="chat_preferences">Preferencias generales</string>
     <string name="feature_cancelled_item">cancelado %s</string>
     <string name="chat_is_stopped">SimpleX está parado</string>
     <string name="settings_section_title_calls">Llamadas</string>
@@ -863,7 +862,7 @@
     <string name="you_joined_this_group">Te has unido a este grupo</string>
     <string name="chat_preferences_yes">sí</string>
     <string name="chat_preferences_you_allow">Permites</string>
-    <string name="app_name" translatable="false">SimpleX</string>
+    <string name="app_name" translatable="false">Têkilî</string>
     <string name="profile_will_be_sent_to_contact_sending_link">Tu perfil se enviará al contacto del que has recibido este enlace.</string>
     <string name="you_will_join_group">Conectarás con todos los miembros del grupo.</string>
     <string name="sender_you_pronoun">tu</string>

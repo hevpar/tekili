@@ -171,6 +171,7 @@ private fun ChannelWebPageLayout(
 }
 
 private fun embedCode(groupRelays: List<GroupRelay>, groupInfo: GroupInfo): String? {
+  if (true) return null // Têkilî: the code loads a script from simplex.chat; do not offer it
   val pg = groupInfo.groupProfile.publicGroup ?: return null
   val relayDomains = groupRelays.mapNotNull { it.relayCap.webDomain }
   if (relayDomains.isEmpty()) return null

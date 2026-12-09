@@ -41,7 +41,9 @@ compose {
       }
       mainClass = "chat.simplex.desktop.MainKt"
       nativeDistributions {
-        copyright = "(c) 2020-2026 SimpleX Chat"
+        copyright = "(c) 2020-2026 SimpleX Chat; Têkilî changes (c) 2026 Têkilî"
+        vendor = "Têkilî"
+        description = "Têkilî – private messenger over Tor"
         // For debugging via VisualVM
         if (debugJava) {
           modules("jdk.zipfs", "jdk.unsupported", "jdk.management.agent")
@@ -65,27 +67,31 @@ compose {
           //, TargetFormat.AppImage // Gradle doesn't sync on Mac with it
         )
         linux {
-          iconFile.set(project.file("src/jvmMain/resources/distribute/simplex.png"))
+          iconFile.set(project.file("src/jvmMain/resources/distribute/tekili.png"))
           appCategory = "Messenger"
+          // Têkilî: own package metadata (menu entry "Têkilî", menu category Network)
+          debMaintainer = "noreply@tekili.invalid" // Têkilî: no real address in the package (anonymity)
+          menuGroup = "Network;Chat"
+          shortcut = true
         }
         windows {
-          packageName = "SimpleX"
-          iconFile.set(project.file("src/jvmMain/resources/distribute/simplex.ico"))
+          packageName = "Tekili"
+          iconFile.set(project.file("src/jvmMain/resources/distribute/tekili.ico"))
           console = false
           perUserInstall = false
           dirChooser = true
           shortcut = true
-          upgradeUuid = "CC9EFBC8-AFFF-40D8-BB69-FCD7CE99EFB9"
+          upgradeUuid = "95773659-566F-4EB6-8136-1FBCA01627B6" // Têkilî: own installer ID, never overwrites SimpleX
         }
         macOS {
-          packageName = "SimpleX"
-          iconFile.set(project.file("src/jvmMain/resources/distribute/simplex.icns"))
+          packageName = "Tekili"
+          iconFile.set(project.file("src/jvmMain/resources/distribute/tekili.icns"))
           appCategory = "public.app-category.social-networking"
-          bundleID = "chat.simplex.app"
+          bundleID = "chat.tekili.app"
           infoPlist {
             extraKeysRawXml = """
               <key>NSMicrophoneUsageDescription</key>
-              <string>SimpleX needs microphone access to record voice messages</string>
+              <string>Têkilî needs microphone access to record voice messages</string>
               <key>CFBundleURLTypes</key>
               <array>
                 <dict>
@@ -119,9 +125,9 @@ compose {
           }
         }
         if (os.contains("mac") || os.contains("win")) {
-          packageName = "SimpleX"
+          packageName = "Tekili"
         } else {
-          packageName = "simplex"
+          packageName = "tekili"
         }
         // Packaging requires to have version like MAJOR.MINOR.PATCH
         var adjustedVersion = rootProject.extra["desktop.version_name"] as String

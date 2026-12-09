@@ -630,7 +630,7 @@ fun ChatView(
             },
             acceptCall = { contact ->
               hideKeyboard(view)
-              withBGApi {
+              if (TEKILI_CALLS_ENABLED) withBGApi { // Têkilî: no calls
                 val invitation = chatModel.callInvitations.remove(contact.id)
                   ?: controller.apiGetCallInvitations(chatModel.remoteHostId()).firstOrNull { it.contact.id == contact.id }
                 if (invitation == null) {
@@ -921,6 +921,7 @@ private fun connectingText(chatInfo: ChatInfo): String? {
 }
 
 fun startChatCall(remoteHostId: Long?, chatInfo: ChatInfo, media: CallMediaType) {
+  if (!TEKILI_CALLS_ENABLED) return // Têkilî: calls do not go over Tor
   withBGApi {
     if (chatInfo is ChatInfo.Direct) {
       val contactInfo = chatModel.controller.apiContactInfo(remoteHostId, chatInfo.contact.contactId)
@@ -1304,8 +1305,13 @@ fun BoxScope.ChatInfoToolbar(
           }
         }
       }
+      // Têkilî: radio session instead of a call (calls do not go over Tor)
+      if (canStartCall && !TEKILI_CALLS_ENABLED && tekiliFunkSupported && chatsCtx.secondaryContextFilter == null) {
+        val funkContact = chatInfo.contact
+        barButtons.add(0) { TekiliFunkToolbarButton(chatModel.remoteHostId(), funkContact) }
+      }
       // Call button always in toolbar; tap opens Audio/Video call submenu
-      if (canStartCall) {
+      if (canStartCall && TEKILI_CALLS_ENABLED) { // Têkilî: no calls (not possible over Tor)
         barButtons.add(0) {
           IconButton({ showCallMenu.value = true }) {
             Icon(painterResource(MR.images.ic_call_500), null, tint = MaterialTheme.colors.primary)
@@ -2453,6 +2459,10 @@ fun BoxScope.ChatItemsList(
             DateSeparator(prevItem.meta.itemTs)
           }
         }
+      } else if (!TEKILI_CALLS_ENABLED && merged is MergedItem.Single && TekiliFunk.isCallItem(item)) {
+        // Têkilî: leftovers of a radio session are not shown and are deleted right away
+        LaunchedEffect(item.id) { TekiliFunk.removeStaleItem(chatModel.remoteHostId(), chatInfo, item) }
+        Spacer(Modifier.height(1.dp))
       } else {
         val isLastItem = index == mergedItemsValue.items.lastIndex
         val last = if (isLastItem) reversedChatItems.value.lastOrNull() else null

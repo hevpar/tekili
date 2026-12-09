@@ -72,6 +72,7 @@ kotlin {
         implementation("com.godaddy.android.colorpicker:compose-color-picker-jvm:0.7.0")
         // Link Previews
         implementation("org.jsoup:jsoup:1.17.2")
+        implementation("com.squareup.okhttp3:okhttp:4.12.0") // Têkilî: requests over Tor SOCKS without local DNS lookup
         // Resources
         api("dev.icerock.moko:resources:0.27.1")
         api("dev.icerock.moko:resources-compose:0.27.1")
@@ -127,6 +128,14 @@ kotlin {
 
         // Calls lifecycle listener
         implementation("androidx.lifecycle:lifecycle-process:2.8.4")
+
+        // Têkilî: embedded Tor (Guardian Project, same version as Orbot) + bridges obfs4/Snowflake (IPtProxy).
+        // Checksums and PGP signatures of the upstream artifacts were verified before import (see README).
+        // Wrapper recompiled (Java 11), libtor.so byte-identical with the signed original (see README).
+        implementation("chat.tekili.vendor:tor-android:0.4.9.14") // from apps/multiplatform/vendor-maven (local, verified)
+        implementation("info.guardianproject:jtorctl:0.4.5.7")
+        implementation("com.netzarchitekten:IPtProxy:5.7.0")
+        implementation("androidx.localbroadcastmanager:localbroadcastmanager:1.1.0")
       }
     }
     val desktopMain by getting {
@@ -143,7 +152,6 @@ kotlin {
         implementation("uk.co.caprica:vlcj:4.8.3")
         implementation("net.java.dev.jna:jna:5.14.0")
         implementation(project(":external:nanohttpd"))
-        implementation("com.squareup.okhttp3:okhttp:4.12.0")
       }
     }
     val desktopTest by getting {
@@ -180,6 +188,9 @@ buildConfig {
     buildConfigField("int", "DESKTOP_VERSION_CODE", "${extra["desktop.version_code"]}")
     buildConfigField("String", "DATABASE_BACKEND", "\"${extra["database.backend"]}\"")
     buildConfigField("Boolean", "SIMPLEX_ASSETS", "$hasSimplexAssets")
+    // Têkilî: own onion servers (gradle.properties tekili.smp / tekili.xftp)
+    buildConfigField("String", "TEKILI_SMP", "\"${(extra["tekili.smp"] as String).trim()}\"")
+    buildConfigField("String", "TEKILI_XFTP", "\"${(extra["tekili.xftp"] as String).trim()}\"")
   }
 }
 

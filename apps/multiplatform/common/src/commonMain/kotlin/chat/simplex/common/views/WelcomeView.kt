@@ -43,6 +43,7 @@ import chat.simplex.common.views.newchat.gradientPoints
 import chat.simplex.common.views.newchat.lightStops
 import chat.simplex.common.views.onboarding.*
 import chat.simplex.common.views.usersettings.DeleteImageButton
+import chat.simplex.common.views.usersettings.changeNotificationsMode
 import chat.simplex.common.views.usersettings.EditImageButton
 import chat.simplex.common.views.usersettings.SettingsActionItem
 import chat.simplex.res.*
@@ -399,6 +400,14 @@ fun createProfileOnboarding(chatModel: ChatModel, displayName: String, close: ()
     if (chatModel.users.none { u -> !u.user.hidden }) {
       onboardingStage.set(if (appPlatform.isDesktop && chatModel.controller.appPrefs.initialRandomDBPassphrase.get() && !chatModel.desktopOnboardingRandomPassword.value) {
         OnboardingStage.Step2_5_SetupDatabasePassphrase
+      } else if (TekiliServers.configured) {
+        // Têkilî: own servers are preset; operator choice and operator conditions are skipped.
+        // What these steps would otherwise do happens here: choose the notification service, start the chat
+        // (startChat sets the Tor configuration and adds the own servers), mark "What's new" as seen.
+        setLastVersionDefault(chatModel)
+        changeNotificationsMode(NotificationsMode.SERVICE, chatModel)
+        prepareChatBeforeFinishingOnboarding()
+        OnboardingStage.OnboardingComplete
       } else {
         OnboardingStage.Step3_ChooseServerOperators
       })

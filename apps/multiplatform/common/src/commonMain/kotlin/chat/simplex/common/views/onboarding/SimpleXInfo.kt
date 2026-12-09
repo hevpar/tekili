@@ -148,6 +148,10 @@ fun SimpleXInfoLayout(
           lineHeight = 20.sp,
           modifier = Modifier.padding(top = DEFAULT_PADDING_HALF)
         )
+        // Têkilî: language selectable right here (Kurdî · Deutsch · English)
+        TekiliLanguageRow()
+        // Têkilî: on first start say clearly that everything runs exclusively over Tor
+        TorOnlyNotice()
       }
     },
     button = {
@@ -307,5 +311,60 @@ fun PreviewSimpleXInfo() {
       user = null,
       onboardingStage = null
     )
+  }
+}
+
+/** Notice box "Têkilî only works over Tor" with live Tor state (first start and info page). */
+@Composable
+fun TorOnlyNotice() {
+  val status by TekiliTor.status.collectAsState()
+  Column(
+    Modifier
+      .padding(top = DEFAULT_PADDING)
+      .fillMaxWidth()
+      .clip(RoundedCornerShape(16.dp))
+      .background(MaterialTheme.colors.primary.copy(alpha = 0.08f))
+      .padding(DEFAULT_PADDING),
+    horizontalAlignment = Alignment.Start
+  ) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+      Icon(painterResource(MR.images.ic_shield), null, tint = MaterialTheme.colors.primary)
+      Spacer(Modifier.width(DEFAULT_PADDING_HALF))
+      Text(stringResource(MR.strings.tor_only_notice_title), fontWeight = FontWeight.SemiBold, color = MaterialTheme.colors.onBackground)
+    }
+    Text(
+      stringResource(MR.strings.tor_only_notice_text),
+      style = MaterialTheme.typography.body2,
+      color = MaterialTheme.colors.secondary,
+      lineHeight = 20.sp,
+      modifier = Modifier.padding(top = DEFAULT_PADDING_HALF)
+    )
+    Row(Modifier.padding(top = DEFAULT_PADDING_HALF), verticalAlignment = Alignment.CenterVertically) {
+      chat.simplex.common.views.usersettings.TorStatusDot(status)
+      Spacer(Modifier.width(8.dp))
+      Text(chat.simplex.common.views.usersettings.torStateText(status), style = MaterialTheme.typography.body2, color = MaterialTheme.colors.onBackground)
+    }
+  }
+}
+
+/** Three small language buttons; the selected language is highlighted. */
+@Composable
+fun TekiliLanguageRow() {
+  val current = remember { appPrefs.appLanguage.state }
+  Row(Modifier.padding(top = DEFAULT_PADDING_HALF), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+    TEKILI_LANGUAGES.forEach { (code, name) ->
+      val sel = (current.value ?: "ku") == code
+      Text(
+        name,
+        style = MaterialTheme.typography.body2,
+        fontWeight = if (sel) FontWeight.SemiBold else FontWeight.Normal,
+        color = if (sel) MaterialTheme.colors.primary else MaterialTheme.colors.secondary,
+        modifier = Modifier
+          .clip(RoundedCornerShape(50))
+          .background(if (sel) MaterialTheme.colors.primary.copy(alpha = 0.12f) else Color.Transparent)
+          .clickable(enabled = !sel) { tekiliSetLanguage(code) }
+          .padding(horizontal = 12.dp, vertical = 6.dp)
+      )
+    }
   }
 }

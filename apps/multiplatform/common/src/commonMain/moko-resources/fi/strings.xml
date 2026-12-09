@@ -324,7 +324,6 @@
     <string name="allow_your_contacts_irreversibly_delete">Salli kontaktiesi poistaa lähetetyt viestit peruuttamattomasti.</string>
     <string name="allow_your_contacts_to_send_voice_messages">Salli kontaktiesi lähettää ääniviestejä.</string>
     <string name="audio_video_calls">Ääni/videopuhelut</string>
-    <string name="chat_preferences">Keskustelujen asetukset</string>
     <string name="contacts_can_mark_messages_for_deletion">Kontaktit voivat merkitä viestit poistettaviksi; voit katsella niitä.</string>
     <string name="calls_prohibited_with_this_contact">Ääni-/videopuhelut ovat kiellettyjä.</string>
     <string name="both_you_and_your_contact_can_add_message_reactions">Sekä sinä että kontaktisi voivat käyttää viestireaktioita.</string>
@@ -988,7 +987,7 @@
     <string name="group_info_member_you">sinä: %1$s</string>
     <string name="you_wont_lose_your_contacts_if_delete_address">Et menetä kontaktejasi, jos poistat osoitteesi myöhemmin.</string>
     <string name="onboarding_notifications_mode_off">Kun sovellus on käynnissä</string>
-    <string name="app_name" translatable="false">SimpleX</string>
+    <string name="app_name" translatable="false">Têkilî</string>
     <string name="profile_will_be_sent_to_contact_sending_link">Profiilisi lähetetään kontaktille, jolta sait tämän linkin.</string>
     <string name="you_will_join_group">Liityt ryhmään, johon tämä linkki viittaa, ja muodostat yhteyden sen ryhmän jäseniin.</string>
     <string name="connected_to_server_to_receive_messages_from_contact">Olet yhteydessä palvelimeen, jota käytetään vastaanottamaan viestejä tältä kontaktilta.</string>

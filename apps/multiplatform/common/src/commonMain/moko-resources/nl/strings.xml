@@ -116,7 +116,6 @@
     <string name="rcv_group_event_changed_your_role">je rol gewijzigd in %s</string>
     <string name="change_database_passphrase_question">Wachtwoord database wijzigen?</string>
     <string name="chat_is_stopped_indication">Chat is gestopt</string>
-    <string name="chat_preferences">Chat voorkeuren</string>
     <string name="network_session_mode_user">Chatprofiel</string>
     <string name="settings_section_title_chats">Chats</string>
     <string name="chat_with_developers">Praat met de ontwikkelaars</string>
@@ -769,7 +768,7 @@
     <string name="v4_4_verify_connection_security">Controleer de verbindingsbeveiliging</string>
     <string name="v4_4_french_interface_descr">Dank aan de gebruikers – draag bij via Weblate!</string>
     <string name="v4_5_transport_isolation">Transport isolation</string>
-    <string name="app_name" translatable="false">SimpleX</string>
+    <string name="app_name" translatable="false">Têkilî</string>
     <string name="connected_to_server_to_receive_messages_from_contact">U bent verbonden met de server die wordt gebruikt om berichten van deze verbinding te ontvangen.</string>
     <string name="profile_will_be_sent_to_contact_sending_link">Je profiel wordt verzonden naar het contact van wie je deze link hebt ontvangen.</string>
     <string name="you_will_join_group">Je maakt verbinding met alle groepsleden.</string>

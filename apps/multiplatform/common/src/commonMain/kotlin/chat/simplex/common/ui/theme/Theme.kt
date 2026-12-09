@@ -598,7 +598,7 @@ data class ThemeModeOverride (
       ThemeModeOverride(
         mode = mode,
         colors = ThemeOverrides(base = base).withFilledColors(base, null, null, null, null, null),
-        wallpaper = ThemeWallpaper(preset = PresetWallpaper.SCHOOL.filename)
+        wallpaper = ThemeWallpaper(preset = PresetWallpaper.KILIM.filename) // Têkilî
       )
   }
 }
@@ -614,7 +614,8 @@ fun canvasColorForCurrentTheme(): Color {
   val theme = CurrentColors.value
   val c = theme.colors
   return when (theme.base) {
-    DefaultTheme.LIGHT -> c.background.mixWith(c.onBackground, 0.94f)
+    // Têkilî: in the light theme a warm paper white instead of grey (matches the woven pattern and green/gold)
+    DefaultTheme.LIGHT -> if (c.background == Color.White) Color(0xFFF4F0E6) else c.background.mixWith(c.onBackground, 0.94f)
     DefaultTheme.SIMPLEX -> c.background.darker(0.4f)
     else -> c.background
   }
@@ -682,9 +683,9 @@ val DarkColorPalette = darkColors(
 )
 val DarkColorPaletteApp = AppColors(
   title = SimplexBlue,
-  primaryVariant2 = Color(0xFF18262E),
-  sentMessage = Color(0xFF18262E),
-  sentQuote = Color(0xFF1D3847),
+  primaryVariant2 = Color(0xFF16281F),
+  sentMessage = Color(0xFF16281F),
+  sentQuote = Color(0xFF1E3A2C),
   receivedMessage = Color(0xff262627),
   receivedQuote = Color(0xff373739),
 )
@@ -704,39 +705,38 @@ val LightColorPalette = lightColors(
 )
 val LightColorPaletteApp = AppColors(
   title = SimplexBlue,
-  primaryVariant2 = Color(0xFFE9F7FF),
-  sentMessage = Color(0xFFE9F7FF),
-  sentQuote = Color(0xFFD6F0FF),
+  primaryVariant2 = Color(0xFFE7F6EF),
+  sentMessage = Color(0xFFE7F6EF),
+  sentQuote = Color(0xFFD2EFE1),
   receivedMessage = Color(0xfff5f5f6),
   receivedQuote = Color(0xffececee),
 )
 
+// Têkilî: dark theme in green/gold instead of SimpleX cyan/navy
 val SimplexColorPalette = darkColors(
-  primary = Color(0xFF70F0F9),  // If this value changes also need to update #0088ff in string resource files
-  primaryVariant = Color(0xFF1298A5),
+  primary = Color(0xFF3DD68C),
+  primaryVariant = Color(0xFF0FA369),
   secondary = HighOrLowlight,
-  secondaryVariant = Color(0xFF2C464D),
-  background = Color(0xFF111528),
-  //  surface = Color.Black,
-  //  background = Color(0xFF121212),
-  surface = Color(0xFF121C37),
+  secondaryVariant = Color(0xFF2B4A3C),
+  background = Color(0xFF0D1A14),
+  surface = Color(0xFF13261D),
   error = Color.Red,
 //  onBackground = Color(0xFFFFFBFA),
 //  onSurface = Color(0xFFFFFBFA),
   //  onError: Color = Color.Black,
 )
 val SimplexColorPaletteApp = AppColors(
-  title = Color(0xFF267BE5),
-  primaryVariant2 = Color(0xFF172941),
-  sentMessage = Color(0xFF172941),
-  sentQuote = Color(0xFF1C3A57),
-  receivedMessage = Color(0xff25283a),
-  receivedQuote = Color(0xff36394a),
+  title = Color(0xFFF5B301),
+  primaryVariant2 = Color(0xFF17322A),
+  sentMessage = Color(0xFF17322A),
+  sentQuote = Color(0xFF1E4536),
+  receivedMessage = Color(0xff1f2a26),
+  receivedQuote = Color(0xff2e3c37),
 )
 
 val BlackColorPalette = darkColors(
-  primary = Color(0xff0077e0),  // If this value changes also need to update #0088ff in string resource files
-  primaryVariant = Color(0xff0077e0),
+  primary = Color(0xFF0FA369), // Têkilî green
+  primaryVariant = Color(0xFF0A5C46),
   secondary = HighOrLowlight,
   secondaryVariant = DarkGray,
   background = Color(0xff070707),
@@ -749,10 +749,10 @@ val BlackColorPalette = darkColors(
   //  onError: Color = Color.Black,
 )
 val BlackColorPaletteApp = AppColors(
-  title = Color(0xff0077e0),
-  primaryVariant2 = Color(0xff243747),
-  sentMessage = Color(0xFF18262E),
-  sentQuote = Color(0xFF1D3847),
+  title = Color(0xFFF5B301),
+  primaryVariant2 = Color(0xff1f3a2e),
+  sentMessage = Color(0xFF16281F),
+  sentQuote = Color(0xFF1E3A2C),
   receivedMessage = Color(0xff1b1b1b),
   receivedQuote = Color(0xff29292b),
 )

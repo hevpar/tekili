@@ -80,6 +80,7 @@ class SimplexApp: Application(), LifecycleEventObserver {
     tmpDir.deleteRecursively()
     tmpDir.mkdir()
     deleteOldChatArchive()
+    runCatching { TekiliNuvekirin.planBike(this) } // Têkilî: update check twice a day
 
     // Present screen for continue migration if it wasn't finished yet
     if (chatModel.migrationState.value != null) {
@@ -97,6 +98,8 @@ class SimplexApp: Application(), LifecycleEventObserver {
       when (event) {
         Lifecycle.Event.ON_START -> {
           isAppOnForeground = true
+          // Têkilî: restart Tor in case the system killed the service in the background
+          if (chatModel.chatRunning.value == true) torStart()
           if (chatModel.chatRunning.value == true) {
             withContext(Dispatchers.Main) {
               kotlin.runCatching {
@@ -259,6 +262,7 @@ class SimplexApp: Application(), LifecycleEventObserver {
         getWorkManagerInstance().cancelUniqueWork(SimplexService.SERVICE_START_WORKER_WORK_NAME_PERIODIC)
         SimplexService.safeStopService()
         MessagesFetcherWorker.cancelAll()
+        torStop() // Têkilî: no Tor needed without a running chat
       }
 
       override fun androidChatInitializedAndStarted() {

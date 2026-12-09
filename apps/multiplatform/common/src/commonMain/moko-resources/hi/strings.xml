@@ -170,7 +170,6 @@
     <string name="restore_database_alert_confirm">वापस लौटाना</string>
     <string name="a_plus_b">ए + बी</string>
     <string name="incognito_random_profile">आपका यादृच्छिक प्रोफ़ाइल</string>
-    <string name="chat_preferences">चैट वरीयताएँ</string>
     <string name="ttl_days">%d दिनों</string>
     <string name="allow_voice_messages_question">ध्वनि संदेशों की अनुमति दें?</string>
     <string name="clear_chat_menu_action">साफ़</string>

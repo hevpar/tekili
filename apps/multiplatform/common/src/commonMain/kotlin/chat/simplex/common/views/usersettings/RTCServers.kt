@@ -1,5 +1,7 @@
 package chat.simplex.common.views.usersettings
 
+import chat.simplex.common.platform.TEKILI_SHOW_SIMPLEX_EXTRAS
+
 import SectionBottomSpacer
 import SectionItemViewSpaceBetween
 import androidx.compose.runtime.Composable
@@ -195,6 +197,7 @@ fun RTCServersLayout(
 
 @Composable
 private fun howToButton() {
+  if (!TEKILI_SHOW_SIMPLEX_EXTRAS) return // Têkilî: no links to SimpleX or GitHub
   val uriHandler = LocalUriHandler.current
   Row(
     verticalAlignment = Alignment.CenterVertically,

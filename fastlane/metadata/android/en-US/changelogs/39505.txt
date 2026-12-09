@@ -1,0 +1,1 @@
+Bêtêl: the volume-down key works as push-to-talk while the radio screen is open (can be switched off in the settings). The key never works behind the app lock.

@@ -25,6 +25,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.VisualTransformation
@@ -497,8 +498,32 @@ private fun InviteView(rhId: Long?, connLinkInvitation: CreatedConnLink, contact
     )
     SimpleXCreatedLinkQRCode(connLinkInvitation, short = showShortLink.value, onShare = { chatModel.markShowingInvitationUsed() })
   } else {
+    // Têkilî: one sentence of explanation and one large button. The text that is sent tells the recipient what to do.
+    val inviteClipboard = LocalClipboardManager.current
+    val inviteLink = connLinkInvitation.simplexChatUri(short = showShortLink.value)
+    Text(
+      stringResource(MR.strings.tekili_invite_explain),
+      Modifier.fillMaxWidth().padding(horizontal = DEFAULT_PADDING, vertical = DEFAULT_PADDING_HALF),
+      color = tekiliTextSoft()
+    )
+    Button(
+      onClick = {
+        chatModel.markShowingInvitationUsed()
+        inviteClipboard.shareText(String.format(generalGetString(MR.strings.tekili_invite_share_text), inviteLink))
+      },
+      modifier = Modifier.fillMaxWidth().padding(horizontal = DEFAULT_PADDING, vertical = DEFAULT_PADDING_HALF).heightIn(min = 54.dp),
+      shape = RoundedCornerShape(16.dp),
+      elevation = null,
+      colors = ButtonDefaults.buttonColors(backgroundColor = TekiliGreenDeep, contentColor = Color.White)
+    ) {
+      Icon(painterResource(MR.images.ic_share_filled), null, Modifier.size(20.dp))
+      Spacer(Modifier.width(10.dp))
+      Text(stringResource(MR.strings.tekili_invite_share_button), fontWeight = FontWeight.SemiBold, fontSize = 16.sp)
+    }
+    Spacer(Modifier.height(DEFAULT_PADDING_HALF))
+
     SectionView(stringResource(MR.strings.share_this_1_time_link), headerBottomPadding = 5.dp) {
-      LinkTextView(connLinkInvitation.simplexChatUri(short = showShortLink.value), true)
+      LinkTextView(inviteLink, true)
     }
 
     Spacer(Modifier.height(DEFAULT_PADDING))

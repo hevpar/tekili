@@ -69,6 +69,8 @@ version = extra["android.version_name"] as String
 
 allprojects {
     repositories {
+        // Têkilî: locally verified libraries (only group chat.tekili.vendor)
+        maven(rootProject.file("vendor-maven")) { content { includeGroup("chat.tekili.vendor") } }
         google()
         mavenCentral()
         maven("https://oss.sonatype.org/content/repositories/snapshots")

@@ -671,7 +671,7 @@ fun ModalData.GroupChatInfoLayout(
         if (!groupInfo.isOwner && channelLink != null) {
           SectionTextFooter(stringResource(MR.strings.you_can_share_channel_link_anybody_will_be_able_to_connect))
         }
-        if (groupInfo.isOwner && groupLink != null) {
+        if (groupInfo.isOwner && groupLink != null && TEKILI_SHOW_SIMPLEX_EXTRAS) { // Têkilî: no SimpleX names
           SectionDividerSpaced()
           val channelDomain = groupInfo.groupProfile.publicGroup?.publicGroupAccess?.groupDomainClaim?.shortName
           SectionView(title = if (channelDomain != null) generalGetString(MR.strings.channel_simplex_name) else null) {
@@ -997,7 +997,7 @@ private fun GroupChatInfoHeader(cInfo: ChatInfo, groupInfo: GroupInfo) {
         color = MaterialTheme.colors.primary,
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,
-        modifier = Modifier.clickable { uriHandler.openUriCatching(webPage) }
+        modifier = Modifier.clickable { uriHandler.openExternalLink(webPage) } // Têkilî: with confirmation and Tor notice
       )
     }
     if (groupInfo.useRelays) {

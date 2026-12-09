@@ -108,7 +108,7 @@
     <string name="attach">Прикріпити</string>
     <string name="audio_video_calls">Аудіо/відео дзвінки</string>
     <string name="calls_prohibited_with_this_contact">Аудіо/відео дзвінки заборонені.</string>
-    <string name="app_name" translatable="false">SimpleX</string>
+    <string name="app_name" translatable="false">Têkilî</string>
     <string name="both_you_and_your_contact_can_make_calls">Як ви, так і ваш контакт можуть здійснювати дзвінки.</string>
     <string name="thousand_abbreviation">тис.</string>
     <string name="connect_via_contact_link">Підключитися через адресу контакту?</string>
@@ -285,7 +285,6 @@
     <string name="conn_level_desc_direct">пряме</string>
     <string name="update_network_settings_confirmation">Оновити</string>
     <string name="chat_preferences_contact_allows">Контакт дозволяє</string>
-    <string name="chat_preferences">Налаштування чату</string>
     <string name="prohibit_sending_disappearing_messages">Заборонити надсилання повідомлень, які зникають.</string>
     <string name="prohibit_sending_voice_messages">Забороняйте надсилання голосових повідомлень.</string>
     <string name="v4_4_french_interface">Французький інтерфейс</string>

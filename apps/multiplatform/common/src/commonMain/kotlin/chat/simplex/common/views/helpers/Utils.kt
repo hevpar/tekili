@@ -615,12 +615,12 @@ fun UriHandler.openUriCatching(uri: String) {
 
 fun UriHandler.openExternalLink(uri: String) {
   val uriHandler = this
-  if (uri.startsWith("https://simplex.chat/contact#") || (uri.startsWith("https://smp") && ".simplex.im/a#" in uri)) {
+  if (uri.startsWith("https://simplex.chat/contact#") || isTekiliConnLink(uri) || (uri.startsWith("https://smp") && ".simplex.im/a#" in uri)) {
     uriHandler.openVerifiedSimplexUri(uri)
   } else {
     AlertManager.shared.showAlertDialog(
       title = generalGetString(MR.strings.open_external_link_title),
-      text = displayedUri(uri),
+      text = displayedUri(uri) + "\n\n" + generalGetString(MR.strings.tor_browser_warning), // Têkilî: the browser does not run over Tor
       confirmText = generalGetString(MR.strings.open_verb),
       onConfirm = { uriHandler.openUriCatching(uri) },
       parseHtml = false

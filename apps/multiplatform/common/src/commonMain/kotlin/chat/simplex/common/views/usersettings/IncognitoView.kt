@@ -1,5 +1,7 @@
 package chat.simplex.common.views.usersettings
 
+import chat.simplex.common.platform.TEKILI_SHOW_SIMPLEX_EXTRAS
+
 import SectionBottomSpacer
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.*
@@ -31,7 +33,7 @@ fun IncognitoLayout() {
       Text(generalGetString(MR.strings.incognito_info_protects))
       Text(generalGetString(MR.strings.incognito_info_allows))
       Text(generalGetString(MR.strings.incognito_info_share))
-      ReadableTextWithLink(MR.strings.read_more_in_user_guide_with_link, "https://simplex.chat/docs/guide/chat-profiles.html#incognito-mode")
+      if (TEKILI_SHOW_SIMPLEX_EXTRAS) ReadableTextWithLink(MR.strings.read_more_in_user_guide_with_link, "https://simplex.chat/docs/guide/chat-profiles.html#incognito-mode") // Têkilî: no links to SimpleX or GitHub
       SectionBottomSpacer()
     }
   }

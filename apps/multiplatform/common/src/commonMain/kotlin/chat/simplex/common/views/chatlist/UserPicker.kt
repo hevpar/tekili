@@ -375,7 +375,9 @@ private fun GlobalSettingsSection(
 ) {
   val stopped = remember { chatModel.chatRunning }.value == false
 
-  if (appPlatform.isAndroid) {
+  if (!TEKILI_REMOTE_DESKTOP_ENABLED) {
+    // Têkilî: the phone to computer connection runs in the home network, not over Tor; disabled
+  } else if (appPlatform.isAndroid) {
     val text = generalGetString(MR.strings.settings_section_title_use_from_desktop).lowercase().capitalize(Locale.current)
 
     UserPickerOptionRow(

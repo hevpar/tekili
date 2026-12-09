@@ -210,7 +210,8 @@ fun ModalData.NetworkAndServersView(closeNetworkAndServers: () -> Unit) {
 
     AppBarTitle(stringResource(MR.strings.network_and_servers))
     // TODO: Review this and socks.
-    if (!chatModel.desktopNoUserNoRemote) {
+    // Têkilî: with own servers the operators "SimpleX Chat" and "Flux" are disabled and not shown here
+    if (!chatModel.desktopNoUserNoRemote && !TekiliServers.configured) {
       SectionView(generalGetString(MR.strings.network_preset_servers_title)) {
         userServers.value.forEachIndexed { index, srv ->
           srv.operator?.let { ServerOperatorRow(index, it, currUserServers, userServers, serverErrors, serverWarnings, currentRemoteHost?.remoteHostId) }
@@ -260,13 +261,13 @@ fun ModalData.NetworkAndServersView(closeNetworkAndServers: () -> Unit) {
       }
 
       if (currentRemoteHost == null) {
-        UseSocksProxySwitch(networkUseSocksProxy, toggleSocksProxy)
-        SettingsActionItem(painterResource(MR.images.ic_settings), stringResource(MR.strings.network_socks_proxy_settings), { showCustomModal { SocksProxySettings(networkUseSocksProxy.value, appPrefs.networkProxy, onionHosts, sessionMode = appPrefs.networkSessionMode.get(), false, it) } })
+        // Têkilî: no SOCKS switch, no external proxy; always the embedded Tor
+        TorSettingsItem()
         SettingsActionItem(painterResource(MR.images.ic_cable), stringResource(MR.strings.network_settings), { ModalManager.start.showCustomModal { AdvancedNetworkSettingsView(showModal, it) } })
       }
     }
-    if (currentRemoteHost == null && networkUseSocksProxy.value) {
-      SectionTextFooter(annotatedStringResource(MR.strings.socks_proxy_setting_limitations))
+    if (currentRemoteHost == null) {
+      SectionTextFooter(stringResource(MR.strings.tor_settings_footer))
     }
 
     SectionDividerSpaced()
@@ -297,10 +298,12 @@ fun ModalData.NetworkAndServersView(closeNetworkAndServers: () -> Unit) {
       }
     }
 
+    if (TEKILI_CALLS_ENABLED) { // Têkilî: no calls, so no call servers either
     SectionDividerSpaced()
 
     SectionView(generalGetString(MR.strings.settings_section_title_calls)) {
       SettingsActionItem(painterResource(MR.images.ic_electrical_services), stringResource(MR.strings.webrtc_ice_servers), { ModalManager.start.showModal { RTCServersView(m) } })
+    }
     }
 
     if (appPlatform.isAndroid) {
@@ -327,8 +330,8 @@ fun ModalData.NetworkAndServersView(closeNetworkAndServers: () -> Unit) {
 ) {
   val showModal = { it: @Composable ModalData.() -> Unit ->  ModalManager.fullscreen.showModal(content = it) }
   val showCustomModal = { it: @Composable (close: () -> Unit) -> Unit -> ModalManager.fullscreen.showCustomModal { close -> it(close) }}
-  UseSocksProxySwitch(networkUseSocksProxy, toggleSocksProxy)
-  SettingsActionItem(painterResource(MR.images.ic_settings), stringResource(MR.strings.network_socks_proxy_settings), { showCustomModal { SocksProxySettings(networkUseSocksProxy.value, networkProxy, onionHosts, sessionMode.value, true, it) } })
+  // Têkilî: the proxy is always the embedded Tor; only session isolation stays selectable
+  TorSettingsItem()
   SessionModePicker(sessionMode, showModal, updateSessionMode)
 }
 

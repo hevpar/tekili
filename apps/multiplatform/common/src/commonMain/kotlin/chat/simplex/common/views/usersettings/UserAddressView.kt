@@ -371,6 +371,7 @@ private fun UserAddressLayout(
             SectionTextFooter(stringResource(MR.strings.add_your_team_members_to_conversations))
           }
 
+          if (TEKILI_SHOW_SIMPLEX_EXTRAS) { // Têkilî: SimpleX names are sold by SimpleX and need their servers
           SectionDividerSpaced()
           val domain = user?.profile?.contactDomain?.domain
           SectionView(title = if (domain != null) generalGetString(MR.strings.your_simplex_name) else null) {
@@ -404,6 +405,7 @@ private fun UserAddressLayout(
             )
           }
 
+          }
           SectionDividerSpaced()
           SectionView(generalGetString(MR.strings.or_to_share_privately)) {
             CreateOneTimeLinkButton()

@@ -28,6 +28,7 @@ import chat.simplex.common.views.helpers.DatabaseUtils.ksDatabasePassword
 import chat.simplex.common.views.newchat.QRCodeScanner
 import chat.simplex.common.views.onboarding.OnboardingStage
 import chat.simplex.common.views.usersettings.*
+import chat.simplex.common.views.usersettings.networkAndServers.SessionModePicker
 import chat.simplex.common.views.usersettings.networkAndServers.OnionRelatedLayout
 import chat.simplex.res.*
 import dev.icerock.moko.resources.compose.painterResource
@@ -309,19 +310,9 @@ private fun ModalData.OnionView(link: String, legacyLinkSocksProxy: String?, lin
     networkProxy.value = it
   })
   SectionView(stringResource(MR.strings.network_settings_title)) {
-    OnionRelatedLayout(
-      appPreferences.developerTools.get(),
-      networkUseSocksProxy,
-      onionHosts,
-      sessionMode,
-      networkProxyPref,
-      toggleSocksProxy = { enable ->
-        networkUseSocksProxy.value = enable
-      },
-      updateSessionMode = {
-        sessionMode.value = it
-      }
-    )
+    // Têkilî: the transfer also runs only over the embedded Tor
+    TorSettingsItem()
+    SessionModePicker(sessionMode, { content: @Composable ModalData.() -> Unit -> ModalManager.fullscreen.showModal(content = content) }, updateSessionMode = { sessionMode.value = it })
   }
 }
 
@@ -729,7 +720,7 @@ private suspend fun MutableState<MigrationToState?>.cleanUpOnBack(chatReceiver: 
 }
 
 private fun strHasSimplexFileLink(text: String): Boolean =
-  text.startsWith("simplex:/file") || text.startsWith("https://simplex.chat/file")
+  text.startsWith("simplex:/file") || text.startsWith("https://simplex.chat/file") || isTekiliLink(text, "file")
 
 private fun fileForTemporaryDatabase(): File =
   File(getMigrationTempFilesDirectory(), generateNewFileName("migration", "db", getMigrationTempFilesDirectory()))
@@ -737,7 +728,7 @@ private fun fileForTemporaryDatabase(): File =
 private fun archivePath(): String {
   val archiveTime = Clock.System.now()
   val ts = SimpleDateFormat("yyyy-MM-dd'T'HHmmss", Locale.US).format(Date.from(archiveTime.toJavaInstant()))
-  val archiveName = "simplex-chat.$ts.zip"
+  val archiveName = "tekili.$ts.zip"
   val archivePath = File(getMigrationTempFilesDirectory(), archiveName)
   return archivePath.absolutePath
 }

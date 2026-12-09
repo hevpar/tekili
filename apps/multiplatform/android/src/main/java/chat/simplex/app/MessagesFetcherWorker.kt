@@ -63,9 +63,15 @@ class MessagesFetcherWork(
       if (DatabaseUtils.ksSelfDestructPassword.get() != null && chatModel.chatDbStatus.value == null) {
         initChatControllerOnStart()
       }
+      // Têkilî: start Tor for the fetch window (as a foreground service with a small notification when the app is in the background)
+      torStart(allowForeground = true)
       withTimeout(durationSeconds * 1000L) {
         val chatController = ChatController
         SimplexService.waitDbMigrationEnds(chatController)
+        // Têkilî: wait for Tor first (up to 60 s), then the idle window starts again
+        var waited = 0
+        while (!TekiliTor.isConnected && waited < 60_000) { delay(500); waited += 500 }
+        chatController.lastMsgReceivedTimestamp = System.currentTimeMillis()
         val chatDbStatus = chatController.chatModel.chatDbStatus.value
         if (chatDbStatus != DBMigrationResult.OK) {
           Log.w(TAG, "Worker: problem with the database: $chatDbStatus")
@@ -92,6 +98,8 @@ class MessagesFetcherWork(
       Log.d(TAG, "Worker: unexpected exception: ${e.stackTraceToString()}")
     }
 
+    // Têkilî: stop Tor again after the fetch window if the app is not visible
+    if (!isAppOnForeground) torStop()
     if (shouldReschedule) reschedule()
     return Result.success()
   }

@@ -191,6 +191,7 @@ fun SetSimplexDomainView(
           }
         }
       }
+      if (TEKILI_SHOW_SIMPLEX_EXTRAS) { // Têkilî: hide the sales countdown and simplex.domains
       SectionDividerSpaced()
       val msToSaleStart = remember { mutableStateOf(simplexNameSaleStart.toEpochMilliseconds() - System.currentTimeMillis()) }
       LaunchedEffect(Unit) {
@@ -220,6 +221,7 @@ fun SetSimplexDomainView(
           }
         }
       })
+      }
       SectionBottomSpacer()
     }
   }

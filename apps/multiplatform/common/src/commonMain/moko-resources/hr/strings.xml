@@ -1216,7 +1216,6 @@
     <string name="error_joining_group">Greška pri pristupanju grupi</string>
     <string name="developer_options_section">Opcije za programere</string>
     <string name="settings_developer_tools">Alati za programere</string>
-    <string name="chat_preferences">Preference chata</string>
     <string name="migrate_to_device_confirm_network_settings_footer">Potvrdite da su mrežna podešavanja za ovaj uređaj ispravna.</string>
     <string name="blocking_reason_content">Sadržaj krši uslove korišćenja</string>
     <string name="cannot_receive_file">Nije moguće primiti datoteku</string>

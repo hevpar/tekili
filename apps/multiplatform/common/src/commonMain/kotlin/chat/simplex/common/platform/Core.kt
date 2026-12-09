@@ -82,6 +82,8 @@ fun initChatControllerOnStart() {
 // Spec: spec/architecture.md#initChatController
 suspend fun initChatController(useKey: String? = null, confirmMigrations: MigrationConfirmation? = null, startChat: () -> CompletableDeferred<Boolean> = { CompletableDeferred(true) }) {
   Log.d(TAG, "initChatController")
+  // Têkilî: Tor starts before the core tries its first connection (the core gets the proxy in startChat)
+  torStart()
   try {
     if (chatModel.ctrlInitInProgress.value) return
     chatModel.ctrlInitInProgress.value = true

@@ -1,0 +1,11 @@
+Têkilî ist ein privater Messenger auf Kurmancî, Deutsch und Englisch.
+
+<b>Ende-zu-Ende verschlüsselt.</b> Nachrichten werden auf deinem Handy verschlüsselt und öffnen sich nur bei deinem Gegenüber. Server können sie nicht lesen.
+
+<b>Nur über Tor.</b> Jede Verbindung läuft über das eingebaute Tor-Netz. Ist Tor nicht verbunden, verbindet sich die App gar nicht. Bridges (obfs4, Snowflake) helfen, wo Tor gesperrt ist.
+
+<b>Ohne Telefonnummer.</b> Keine Telefonnummer, keine E-Mail, kein Konto. Du wählst selbst einen Namen und teilst einen Link oder QR-Code.
+
+<b>Bêtêl statt Anrufen.</b> Anrufe würden am Tor-Netz vorbeigehen, deshalb sind sie abgeschaltet. Stattdessen gibt es den Funkmodus: Knopf halten, sprechen, loslassen.
+
+Têkilî beruht auf SimpleX Chat. Der Kern (libsimplex) ist unverändert. Têkilî ist freie Software unter der AGPL-3.0 und gehört nicht zu SimpleX Chat Ltd.

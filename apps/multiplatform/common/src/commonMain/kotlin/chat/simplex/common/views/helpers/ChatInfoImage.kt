@@ -123,7 +123,7 @@ fun ProfileImage(
 }
 
 // badge height in em: calibrated visually so the badge top matches capital letters and digits
-// (Inter's declared cap height is 2048/2816 = 0.727em, but the rendered text is taller than the metrics predict)
+// (AppFont's declared cap height is 2048/2816 = 0.727em, but the rendered text is taller than the metrics predict)
 private const val fontCapHeightRatio = 0.95f
 
 // fraction of the badge height pushed below the text baseline (like the undershoot of round letters)
@@ -236,8 +236,6 @@ fun showBadgeInfoAlert(name: String, badge: LocalBadge, uriHandler: UriHandler) 
         title = title,
         text = String.format(generalGetString(MR.strings.badge_invested), name),
         confirmText = generalGetString(MR.strings.ok),
-        dismissText = generalGetString(MR.strings.learn_more),
-        onDismiss = { uriHandler.openUriCatching("https://simplex.chat/crowdfunding") }
       )
     else -> {
       // Supporter, Legend and unknown types use the supporter wording

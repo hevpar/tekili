@@ -1288,12 +1288,13 @@ private fun chatItemShape(roundness: Float, density: Density, tailVisible: Boole
   }
   if (tailVisible) {
     lineTo(0f, height) // Bottom line
-    if (roundness > 0) {
-      val d = tailHeight - msgTailWidth * msgTailWidth / tailHeight
-      val controlPoint = Offset(msgTailWidth, height - tailHeight + d * sqrt(roundness))
-      quadraticBezierTo(controlPoint.x, controlPoint.y, msgTailWidth, height - tailHeight)
-    } else {
-      lineTo(msgTailWidth, height - tailHeight)
+    // Têkilî: stepped tip (three steps), like the edge of a woven diamond
+    val steps = 3
+    val stepW = msgTailWidth / steps
+    val stepH = tailHeight / steps
+    for (i in 1..steps) {
+      lineTo((i - 1) * stepW, height - i * stepH)
+      lineTo(i * stepW, height - i * stepH)
     }
 
     if (height > ry + tailHeight) {

@@ -26,8 +26,11 @@ import chat.simplex.common.ui.theme.*
 import chat.simplex.common.views.CreateFirstProfile
 import chat.simplex.common.views.helpers.SimpleButton
 import chat.simplex.common.views.SplashView
+import chat.simplex.common.views.TekiliIntro
 import chat.simplex.common.views.call.*
 import chat.simplex.common.views.chat.ChatView
+import chat.simplex.common.views.chat.TekiliFunk
+import chat.simplex.common.views.chat.TekiliFunkOverlay
 import chat.simplex.common.views.chatlist.*
 import chat.simplex.common.views.database.DatabaseErrorView
 import chat.simplex.common.views.helpers.*
@@ -91,6 +94,26 @@ fun MainScreen() {
     showChatDatabaseError = chatModel.chatDbStatus.value != DBMigrationResult.OK && chatModel.chatDbStatus.value != null
   }
   var showAdvertiseLAAlert by remember { mutableStateOf(false) }
+  // Têkilî intro ("Silav"): only AFTER the app lock, once per start and again after every unlock
+  val tekiliIntroVisible = remember { mutableStateOf(true) }
+  var tekiliWasLocked by remember { mutableStateOf(false) }
+  LaunchedEffect(AppLock.userAuthorized.value) {
+    when (AppLock.userAuthorized.value) {
+      false -> tekiliWasLocked = true
+      true -> if (tekiliWasLocked) { tekiliWasLocked = false; tekiliIntroVisible.value = true }
+      null -> {}
+    }
+  }
+  // Têkilî: the lock is mandatory; as soon as setup is done and the chat is running, require it once per start (after the intro)
+  val laRequired = remember { mutableStateOf(false) }
+  val onboardingForLA by remember { appPrefs.onboardingStage.state }
+  LaunchedEffect(chatModel.chatRunning.value, onboardingForLA, tekiliIntroVisible.value) {
+    if (!laRequired.value && !tekiliIntroVisible.value && chatModel.chatRunning.value == true && onboardingForLA == OnboardingStage.OnboardingComplete && !appPrefs.performLA.get()) {
+      laRequired.value = true
+      delay(1500)
+      AppLock.requireLA()
+    }
+  }
   LaunchedEffect(showAdvertiseLAAlert) {
     if (
       !chatModel.controller.appPrefs.laNoticeShown.get()
@@ -252,7 +275,17 @@ fun MainScreen() {
     }
     val invitation = chatModel.activeCallInvitation.value
     if (invitation != null) IncomingCallAlertView(invitation, chatModel)
+    // Têkilî: the radio session lies above everything, but never above the lock
+    if (!unauthorized.value) TekiliFunkOverlay()
+    // when the lock engages, an open radio session ends immediately (no audio and no microphone behind the lock)
+    LaunchedEffect(unauthorized.value) { if (unauthorized.value) TekiliFunk.onAppLocked() }
     AlertManager.shared.showInView()
+
+    // Têkilî intro: above everything, but only once the lock is released (before that only the lock is visible); hides itself
+    // as soon as "Silav" has been visible for at least 2 s and Tor is connected
+    if (tekiliIntroVisible.value && !unauthorized.value) {
+      TekiliIntro(tekiliIntroVisible, waitForTor = { !appPrefs.chatStopped.get() && !showChatDatabaseError })
+    }
 
     LaunchedEffect(Unit) {
       delay(1000)

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name" translatable="false">SimpleX</string>
+    <string name="app_name" translatable="false">Têkilî</string>
     <string name="thousand_abbreviation">т</string>
     <!-- Connect via Link - MainActivity.kt -->
     <string name="connect_via_contact_link">Соединиться через адрес?</string>
@@ -794,7 +794,6 @@
     <string name="chat_preferences_always">всегда</string>
     <string name="chat_preferences_on">да</string>
     <string name="chat_preferences_off">нет</string>
-    <string name="chat_preferences">Настройки чатов</string>
     <string name="contact_preferences">Предпочтения контакта</string>
     <string name="group_preferences">Предпочтения группы</string>
     <string name="set_group_preferences">Предпочтения группы</string>

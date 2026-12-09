@@ -104,7 +104,7 @@ fun chatContactType(chat: Chat): ContactType {
 }
 
 private fun filterContactTypes(c: List<Chat>, contactTypes: List<ContactType>): List<Chat> {
-  return c.filter { chat -> contactTypes.contains(chatContactType(chat)) }
+  return c.filter { chat -> contactTypes.contains(chatContactType(chat)) && !TekiliCleanup.isSimplexTeamChat(chat) } // Têkilî
 }
 
 @Composable
@@ -183,15 +183,22 @@ private fun ModalData.NewChatSheetLayout(
     derivedStateOf { filterContactTypes(chatModel.chats.value, deletedContactTypes) }
   }
 
-  val actionButtonsOriginal = listOf(
+  // Têkilî: three ways in everyday language, each with one sentence of explanation. Public channels need the SimpleX relays
+  // and are therefore only visible when the SimpleX extras are switched on.
+  val actionSubtitles = mapOf(
+    stringResource(MR.strings.tekili_start_invite) to stringResource(MR.strings.tekili_new_invite_desc),
+    stringResource(MR.strings.tekili_start_have_invitation) to stringResource(MR.strings.tekili_new_join_desc),
+    stringResource(MR.strings.create_group_button) to stringResource(MR.strings.tekili_new_group_desc),
+  )
+  val actionButtonsOriginal = listOfNotNull(
     Triple(
-      painterResource(MR.images.ic_add_link),
-      stringResource(MR.strings.create_1_time_link),
+      painterResource(MR.images.ic_person_add),
+      stringResource(MR.strings.tekili_start_invite),
       addContact,
     ),
     Triple(
-      painterResource(MR.images.ic_qr_code),
-      if (appPlatform.isAndroid) stringResource(MR.strings.scan_paste_link) else stringResource(MR.strings.paste_link),
+      painterResource(MR.images.ic_qr_code_scanner),
+      stringResource(MR.strings.tekili_start_have_invitation),
       scanPaste,
     ),
     Triple(
@@ -199,11 +206,11 @@ private fun ModalData.NewChatSheetLayout(
       stringResource(MR.strings.create_group_button),
       createGroup,
     ),
-    Triple(
+    if (TEKILI_SHOW_SIMPLEX_EXTRAS) Triple(
       painterResource(MR.images.ic_bigtop_updates),
       stringResource(MR.strings.create_channel_button),
       createChannel,
-    )
+    ) else null
   )
 
   @Composable
@@ -220,6 +227,7 @@ private fun ModalData.NewChatSheetLayout(
               icon = it.first,
               text = it.second,
               click = it.third,
+              subtitle = actionSubtitles[it.second],
             )
           }
         }
@@ -461,13 +469,30 @@ private fun NewChatButton(
   click: () -> Unit,
   textColor: Color = Color.Unspecified,
   iconColor: Color = MaterialTheme.colors.primary,
-  disabled: Boolean = false
+  disabled: Boolean = false,
+  subtitle: String? = null
 ) {
-  SectionItemView(click, disabled = disabled) {
-    Row {
-      Icon(icon, text, tint = if (disabled) MaterialTheme.colors.secondary else iconColor)
-      TextIconSpaced(false)
-      Text(text, color = if (disabled) MaterialTheme.colors.secondary else textColor)
+  if (subtitle == null) {
+    SectionItemView(click, disabled = disabled) {
+      Row {
+        Icon(icon, text, tint = if (disabled) MaterialTheme.colors.secondary else iconColor)
+        TextIconSpaced(false)
+        Text(text, color = if (disabled) MaterialTheme.colors.secondary else textColor)
+      }
+    }
+  } else {
+    // Têkilî: large row with diamond, title and one explanatory sentence
+    SectionItemView(click, minHeight = 68.dp, disabled = disabled) {
+      Row(verticalAlignment = Alignment.CenterVertically) {
+        TekiliDiamond(44.dp, MaterialTheme.colors.primary.copy(alpha = 0.13f)) {
+          Icon(icon, null, Modifier.size(20.dp), tint = if (disabled) MaterialTheme.colors.secondary else tekiliTextGreen())
+        }
+        Spacer(Modifier.width(14.dp))
+        Column {
+          Text(text, fontWeight = FontWeight.SemiBold, color = if (disabled) MaterialTheme.colors.secondary else MaterialTheme.colors.onBackground)
+          Text(subtitle, style = MaterialTheme.typography.body2, color = tekiliTextSoft())
+        }
+      }
     }
   }
 }

@@ -257,7 +257,6 @@
     <string name="change_lock_mode">تغيير وضع القفل</string>
     <string name="enabled_self_destruct_passcode">فعّل رمز التدمير الذاتي</string>
     <string name="change_member_role_question">تغيير الدور؟</string>
-    <string name="chat_preferences">تفضيلات الدردشة</string>
     <string name="enter_correct_passphrase">أدخل عبارة المرور الصحيحة.</string>
     <string name="rcv_group_event_member_connected">متصل</string>
     <string name="connect_via_contact_link">اتصل عبر عنوان التواصل؟</string>

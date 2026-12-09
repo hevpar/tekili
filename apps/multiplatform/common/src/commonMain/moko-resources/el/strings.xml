@@ -36,7 +36,7 @@
     <string name="allow_direct_messages">Να επιτρέπεται η αποστολή άμεσων μηνυμάτων στα μέλη.</string>
     <string name="allow_to_send_disappearing">Επιτρέπεται η αποστολή μηνυμάτων που εξαφανίζονται.</string>
     <string name="allow_to_send_voice">Επιτρέπεται η αποστολή φωνητικών μηνυμάτων.</string>
-    <string name="app_name" translatable="false">SimpleX</string>
+    <string name="app_name" translatable="false">Têkilî</string>
     <string name="accept">Αποδοχή</string>
     <string name="accept_connection_request__question">Αποδοχή αιτήματος σύνδεσης;</string>
     <string name="callstatus_accepted">αποδεκτή κλήση</string>
@@ -352,7 +352,6 @@
     <string name="cannot_access_keychain">Δεν είναι δυνατή η πρόσβαση στο Keystore για αποθήκευση του κωδικού της βάσης δεδομένων</string>
     <string name="block_member_button">Αποκλεισμός μέλους</string>
     <string name="block_member_question">Αποκλεισμός μέλους;</string>
-    <string name="chat_preferences">Προτιμήσεις συνομιλίας</string>
     <string name="v5_1_better_messages">Καλύτερα μηνύματα</string>
     <string name="migrate_to_device_apply_onion">Εφαρμογή</string>
     <string name="network_smp_proxy_fallback_allow_downgrade">Συναίνεση υποβάθμισης</string>

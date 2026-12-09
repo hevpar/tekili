@@ -490,7 +490,7 @@ fun MarkdownText (
               annotatedText.getStringAnnotations(tag, start = offset, end = offset).firstOrNull()?.let(f)
             }
             if (hasLinks && uriHandler != null) {
-              withAnnotation("WEB_URL") { a -> openBrowserAlert(a.item, uriHandler) }
+              withAnnotation("WEB_URL") { a -> if (isTekiliConnLink(a.item)) uriHandler.openVerifiedSimplexUri(a.item) else openBrowserAlert(a.item, uriHandler) } // open Têkilî onion links inside the app
               withAnnotation("OTHER_URL") { a -> safeOpenUri(a.item, uriHandler) }
               withAnnotation("SIMPLEX_URL") { a -> uriHandler.openVerifiedSimplexUri(a.item) }
               withAnnotation("SIMPLEX_NAME") { a ->
@@ -684,8 +684,9 @@ fun openBrowserAlert(uri: String, uriHandler: UriHandler) {
   if (res == null) {
     showInvalidLinkAlert(uri, err)
   } else {
+    // Têkilî: the browser runs outside of Tor; always say so
     val shownUri = displayedUri(uri)
-    val message = if (shownUri.count() > 160) shownUri.substring(0, 159) + "…" else shownUri
+    val message = (if (shownUri.count() > 160) shownUri.substring(0, 159) + "…" else shownUri) + "\n\n" + generalGetString(MR.strings.tor_browser_warning)
     val sanitizedUri = res.second
     if (sanitizedUri == null) {
       AlertManager.shared.showAlertDialog(

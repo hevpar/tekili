@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Têkilî: no cleartext HTTP at all. Single exception: our own onion website (updates).
+     Onion connections are end-to-end encrypted and authenticated by Tor (address = key);
+     the APK is additionally checked by SHA-256, package name and pinned signing certificate fingerprint. -->
+<network-security-config>
+  <base-config cleartextTrafficPermitted="false" />
+  <domain-config cleartextTrafficPermitted="true">
+    <domain includeSubdomains="false">tekilig2i5n5uxlpegusjlc3zca4xctoykyy3x2qis5w3u46gxginbad.onion</domain>
+  </domain-config>
+</network-security-config>

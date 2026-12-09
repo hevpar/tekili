@@ -30,6 +30,7 @@ import chat.simplex.common.ui.theme.*
 import chat.simplex.common.views.badges.BadgeStore
 import chat.simplex.common.views.badges.BadgeStoreError
 import chat.simplex.common.views.call.*
+import chat.simplex.common.views.chat.TekiliFunk
 import chat.simplex.common.views.chat.item.contentModerationPostLink
 import chat.simplex.common.views.chat.item.showContentBlockedAlert
 import chat.simplex.common.views.chat.item.showQuotedItemDoesNotExistAlert
@@ -126,7 +127,7 @@ class AppPreferences {
   val webrtcIceServers = mkStrPreference(SHARED_PREFS_WEBRTC_ICE_SERVERS, null)
   val privacyProtectScreen = mkBoolPreference(SHARED_PREFS_PRIVACY_PROTECT_SCREEN, true)
   val privacyAcceptImages = mkBoolPreference(SHARED_PREFS_PRIVACY_ACCEPT_IMAGES, true)
-  val privacyLinkPreviews = mkBoolPreference(SHARED_PREFS_PRIVACY_LINK_PREVIEWS, true)
+  val privacyLinkPreviews = mkBoolPreference(SHARED_PREFS_PRIVACY_LINK_PREVIEWS, false) // Têkilî: link previews only on request (then fetched over Tor)
   val privacyVerifySimplexNames = mkBoolPreference(SHARED_PREFS_PRIVACY_VERIFY_SIMPLEX_NAMES, false)
   val privacyLinkPreviewsShowAlert = mkBoolPreference(SHARED_PREFS_PRIVACY_LINK_PREVIEWS_SHOW_ALERT, true)
   val privacySanitizeLinks = mkBoolPreference(SHARED_PREFS_PRIVACY_SANITIZE_LINKS, false)
@@ -157,6 +158,14 @@ class AppPreferences {
   val showSlowApiCalls = mkBoolPreference(SHARED_PREFS_SHOW_SLOW_API_CALLS, false)
   val terminalAlwaysVisible = mkBoolPreference(SHARED_PREFS_TERMINAL_ALWAYS_VISIBLE, false)
   val networkUseSocksProxy = mkBoolPreference(SHARED_PREFS_NETWORK_USE_SOCKS_PROXY, false)
+  // Têkilî: Tor bridges (TorBridgeMode.name) and custom bridge lines; the proxy itself is always the embedded Tor
+  val torBridgeMode = mkStrPreference(SHARED_PREFS_TOR_BRIDGE_MODE, "NONE")
+  val torCustomBridges = mkStrPreference(SHARED_PREFS_TOR_CUSTOM_BRIDGES, null)
+  val torNoticeShown = mkBoolPreference(SHARED_PREFS_TOR_NOTICE_SHOWN, false)
+  val tekiliServersApplied = mkStrPreference(SHARED_PREFS_TEKILI_SERVERS_APPLIED, null)
+  val tekiliWallpaperApplied = mkBoolPreference(SHARED_PREFS_TEKILI_WALLPAPER_APPLIED, false)
+  val tekiliKilimApplied = mkBoolPreference(SHARED_PREFS_TEKILI_KILIM_APPLIED, false)
+  val tekiliFunkVolumeKey = mkBoolPreference(SHARED_PREFS_TEKILI_FUNK_VOLUME_KEY, true) // Têkilî: volume-down key as push-to-talk in radio mode (on by default)
   val networkShowSubscriptionPercentage = mkBoolPreference(SHARED_PREFS_NETWORK_SHOW_SUBSCRIPTION_PERCENTAGE, false)
   private val _networkProxy = mkStrPreference(SHARED_PREFS_NETWORK_PROXY_HOST_PORT, json.encodeToString(NetworkProxy()))
   val networkProxy: SharedPreference<NetworkProxy> = SharedPreference(
@@ -175,7 +184,12 @@ class AppPreferences {
     set = fun(proxy: NetworkProxy) { _networkProxy.set(json.encodeToString(proxy)) }
   )
   val networkSessionMode: SharedPreference<TransportSessionMode> = mkSafeEnumPreference(SHARED_PREFS_NETWORK_SESSION_MODE, TransportSessionMode.default)
-  val networkSMPProxyMode: SharedPreference<SMPProxyMode> = mkSafeEnumPreference(SHARED_PREFS_NETWORK_SMP_PROXY_MODE, SMPProxyMode.default)
+  // Têkilî: "private routing" protects the IP address from unknown servers by having your own server forward the message.
+  // With own servers the "unknown" server was our own: every message went over Tor to the server and from there once more
+  // over Tor to itself (slow; minutes when cold). Here Tor hides the IP address anyway. That is why the default is
+  // "only for unknown servers": directly to our own server, still protected towards any other. Whoever chose something in the advanced
+  // network settings keeps that choice. (decision of 2026-11-13)
+  val networkSMPProxyMode: SharedPreference<SMPProxyMode> = mkSafeEnumPreference(SHARED_PREFS_NETWORK_SMP_PROXY_MODE, if (TekiliServers.configured) SMPProxyMode.Unknown else SMPProxyMode.default)
   val networkSMPProxyFallback: SharedPreference<SMPProxyFallback> = mkSafeEnumPreference(SHARED_PREFS_NETWORK_SMP_PROXY_FALLBACK, SMPProxyFallback.default)
   val networkHostMode: SharedPreference<HostMode> = mkSafeEnumPreference(SHARED_PREFS_NETWORK_HOST_MODE, HostMode.default)
   val networkRequiredHostMode = mkBoolPreference(SHARED_PREFS_NETWORK_REQUIRED_HOST_MODE, false)
@@ -204,7 +218,7 @@ class AppPreferences {
   val getStakeBannerDismissed = mkBoolPreference(SHARED_PREFS_GET_STAKE_BANNER_DISMISSED, false)
   val showMuteProfileAlert = mkBoolPreference(SHARED_PREFS_SHOW_MUTE_PROFILE_ALERT, true)
   val showReportsInSupportChatAlert = mkBoolPreference(SHARED_PREFS_SHOW_REPORTS_IN_SUPPORT_CHAT_ALERT, true)
-  val appLanguage = mkStrPreference(SHARED_PREFS_APP_LANGUAGE, null)
+  val appLanguage = mkStrPreference(SHARED_PREFS_APP_LANGUAGE, "ku") // Têkilî: always Kurmanji
   val appUpdateChannel = mkEnumPreference(SHARED_PREFS_APP_UPDATE_CHANNEL, AppUpdatesChannel.DISABLED) { AppUpdatesChannel.entries.firstOrNull { it.name == this } }
   val appSkippedUpdate = mkStrPreference(SHARED_PREFS_APP_SKIPPED_UPDATE, "")
   val appUpdateNoticeShown = mkBoolPreference(SHARED_PREFS_APP_UPDATE_NOTICE_SHOWN, false)
@@ -249,7 +263,7 @@ class AppPreferences {
     jsonCoerceInputValues.decodeFromString(MapSerializer(String.serializer(), ThemeOverrides.serializer()), it)
   }, settingsThemes)
   val themeOverrides = mkThemeOverridesPreference()
-  val profileImageCornerRadius = mkFloatPreference(SHARED_PREFS_PROFILE_IMAGE_CORNER_RADIUS, 22.5f)
+  val profileImageCornerRadius = mkFloatPreference(SHARED_PREFS_PROFILE_IMAGE_CORNER_RADIUS, 50f) // Têkilî: round profile pictures
   val chatItemRoundness = mkFloatPreference(SHARED_PREFS_CHAT_ITEM_ROUNDNESS, 0.75f)
   val chatItemTail = mkBoolPreference(SHARED_PREFS_CHAT_ITEM_TAIL, true)
   val fontScale = mkFloatPreference(SHARED_PREFS_FONT_SCALE, 1f)
@@ -277,7 +291,7 @@ class AppPreferences {
   val iosCallKitEnabled = mkBoolPreference(SHARED_PREFS_IOS_CALL_KIT_ENABLED, true)
   val iosCallKitCallsInRecents = mkBoolPreference(SHARED_PREFS_IOS_CALL_KIT_CALLS_IN_RECENTS, false)
 
-  val oneHandUI = mkBoolPreference(SHARED_PREFS_ONE_HAND_UI, true)
+  val oneHandUI = mkBoolPreference(SHARED_PREFS_ONE_HAND_UI, false) // Têkilî: toolbar on top, list from top to bottom (familiar and easy to find)
   val chatBottomBar = mkBoolPreference(SHARED_PREFS_CHAT_BOTTOM_BAR, true)
   val chatLayout = SharedPreference(
     get = fun() = ChatLayoutMode.fromText(settings.getString(SHARED_PREFS_CHAT_LAYOUT, ChatLayoutMode.Classic.text)),
@@ -456,6 +470,13 @@ class AppPreferences {
     private const val SHARED_PREFS_SHOW_SLOW_API_CALLS = "ShowSlowApiCalls"
     private const val SHARED_PREFS_TERMINAL_ALWAYS_VISIBLE = "TerminalAlwaysVisible"
     private const val SHARED_PREFS_NETWORK_USE_SOCKS_PROXY = "NetworkUseSocksProxy"
+    private const val SHARED_PREFS_TOR_BRIDGE_MODE = "TorBridgeMode"
+    private const val SHARED_PREFS_TOR_CUSTOM_BRIDGES = "TorCustomBridges"
+    private const val SHARED_PREFS_TOR_NOTICE_SHOWN = "TorNoticeShown"
+    private const val SHARED_PREFS_TEKILI_SERVERS_APPLIED = "TekiliServersApplied"
+    private const val SHARED_PREFS_TEKILI_WALLPAPER_APPLIED = "TekiliWallpaperApplied"
+    private const val SHARED_PREFS_TEKILI_KILIM_APPLIED = "TekiliKilimApplied"
+    private const val SHARED_PREFS_TEKILI_FUNK_VOLUME_KEY = "TekiliFunkVolumeKey"
     private const val SHARED_PREFS_NETWORK_SHOW_SUBSCRIPTION_PERCENTAGE = "ShowSubscriptionPercentage"
     private const val SHARED_PREFS_NETWORK_PROXY_HOST_PORT = "NetworkProxyHostPort"
     private const val SHARED_PREFS_NETWORK_SESSION_MODE = "NetworkSessionMode"
@@ -551,8 +572,7 @@ object ChatController {
 
   val chatModel = ChatModel
   private var receiverJob: Job? = null
-  var lastMsgReceivedTimestamp: Long = System.currentTimeMillis()
-    private set
+  var lastMsgReceivedTimestamp: Long = System.currentTimeMillis() // Têkilî: the background fetch resets it after Tor has started
 
   fun hasChatCtrl() = chatCtrl != -1L && chatCtrl != null
 
@@ -713,7 +733,9 @@ object ChatController {
   suspend fun startChat(user: User) {
     Log.d(TAG, "user: $user")
     try {
-      apiSetNetworkConfig(getNetCfg())
+      torStart() // Têkilî: idempotent; Tor also starts again after "stop/start chat"
+      // Têkilî: the core must not start without an accepted Tor configuration (fail-closed)
+      if (!apiSetNetworkConfig(getNetCfg())) throw Exception("Tor network config not applied")
       val chatRunning = apiCheckChatRunning()
       val users = listUsers(null)
       chatModel.users.clear()
@@ -737,6 +759,8 @@ object ChatController {
         }
         Log.d(TAG, "startChat: running")
       }
+      // Têkilî: set again right before the start; Tor may have connected (or failed) in the meantime
+      if (!apiSetNetworkConfig(getNetCfg())) throw Exception("Tor network config not applied")
       apiStartChat()
       appPrefs.chatStopped.set(false)
       withLongRunningApi { BadgeStore.presentUnfinished() }
@@ -744,6 +768,11 @@ object ChatController {
         deleteDatabaseBackups()
         appPrefs.shouldDeleteDatabaseBackups.set(false)
       }
+      TekiliTor.pushNetCfgToCore()
+      TekiliServers.applyIfNeeded(null, user.userId)
+      TekiliCleanup.removeSimplexTeamCard(null) // Têkilî: no "Ask SimpleX Team" card
+      TekiliFunk.sweepStale(null) // Têkilî: leftovers of an aborted radio session
+      withContext(Dispatchers.Main) { TekiliCleanup.applyWallpaperOnce() } // Têkilî: photo as chat background // Têkilî: preset own onion servers (once per user)
     } catch (e: Throwable) {
       Log.e(TAG, "failed starting chat $e")
       throw e
@@ -754,6 +783,7 @@ object ChatController {
     Log.d(TAG, "user: null")
     try {
       if (chatModel.chatRunning.value == true) return
+      torStart() // Têkilî
       chatModel.users.clear()
       chatModel.currentUser.value = null
       chatModel.localUserCreated.value = false
@@ -1523,6 +1553,9 @@ object ChatController {
   }
 
   suspend fun apiSetNetworkConfig(cfg: NetCfg, showAlertOnError: Boolean = true, ctrl: ChatCtrl? = null): Boolean {
+    // Têkilî: the only place where the core receives its network configuration; "Tor only" is enforced here,
+    // whatever a caller (old proxy dialogs, migration, advanced settings) passes in.
+    val cfg = cfg.torOnly()
     val r = sendCmd(null, CC.APISetNetworkConfig(cfg), ctrl)
     if (r.result is CR.CmdOk) return true
     Log.e(TAG, "apiSetNetworkConfig bad response: ${r.responseType} ${r.details}")
@@ -2209,6 +2242,18 @@ object ChatController {
     return r.result is CR.CmdOk
   }
 
+  /** Têkilî: send a chunk of radio audio (without an entry in the command log). */
+  suspend fun tekiliFunkSend(rh: Long?, contact: Contact, payload: String): Boolean {
+    val r = sendCmd(rh, CC.ApiSendCallExtraInfo(contact, WebRTCExtraInfo(null, payload)), log = false)
+    return r.result is CR.CmdOk
+  }
+
+  /** Têkilî: delete items on this device only, without an error message (cleanup after a radio session). */
+  suspend fun tekiliDeleteItemsQuiet(rh: Long?, type: ChatType, id: Long, itemIds: List<Long>): Boolean {
+    val r = sendCmd(rh, CC.ApiDeleteChatItem(type, id, null, itemIds, CIDeleteMode.cidmInternal))
+    return r is API.Result && r.res is CR.ChatItemsDeleted
+  }
+
   suspend fun apiEndCall(rh: Long?, contact: Contact): Boolean {
     val r = sendCmd(rh, CC.ApiEndCall(contact))
     return r.result is CR.CmdOk
@@ -2698,6 +2743,7 @@ object ChatController {
   }
 
   suspend fun startRemoteHost(rhId: Long?, multicast: Boolean = true, address: RemoteCtrlAddress?, port: Int?): CR.RemoteHostStarted? {
+    if (!TEKILI_REMOTE_DESKTOP_ENABLED) return null // Têkilî: the LAN connection phone to computer does not go over Tor
     val r = sendCmd(null, CC.StartRemoteHost(rhId, multicast, address, port))
     if (r is API.Result && r.res is CR.RemoteHostStarted) return r.res
     apiErrorAlert("startRemoteHost", generalGetString(MR.strings.error_alert_title), r)
@@ -2736,6 +2782,7 @@ object ChatController {
   suspend fun getRemoteFile(rhId: Long, file: RemoteFile): Boolean = sendCmd(null, CC.GetRemoteFile(rhId, file)).result is CR.CmdOk
 
   suspend fun connectRemoteCtrl(desktopAddress: String): Pair<SomeRemoteCtrl?, ChatError?> {
+    if (!TEKILI_REMOTE_DESKTOP_ENABLED) return null to null // Têkilî
     val r = sendCmd(null, CC.ConnectRemoteCtrl(desktopAddress))
     return when {
       r is API.Result && r.res is CR.RemoteCtrlConnecting -> SomeRemoteCtrl(r.res.remoteCtrl_, r.res.ctrlAppInfo, r.res.appVersion) to null
@@ -2747,7 +2794,7 @@ object ChatController {
     }
   }
 
-  suspend fun findKnownRemoteCtrl(): Boolean = sendCommandOkResp(null, CC.FindKnownRemoteCtrl())
+  suspend fun findKnownRemoteCtrl(): Boolean = if (!TEKILI_REMOTE_DESKTOP_ENABLED) false else sendCommandOkResp(null, CC.FindKnownRemoteCtrl()) // Têkilî
 
   suspend fun confirmRemoteCtrl(rcId: Long): Pair<SomeRemoteCtrl?, ChatError?> {
     val r = sendCmd(null, CC.ConfirmRemoteCtrl(remoteCtrlId = rcId))
@@ -2954,7 +3001,7 @@ object ChatController {
     lastMsgReceivedTimestamp = System.currentTimeMillis()
     val rhId = msg.rhId
     fun active(user: UserLike): Boolean = activeUser(rhId, user)
-    chatModel.addTerminalItem(TerminalItem.resp(rhId, msg))
+    if (msg.result !is CR.CallExtraInfo) chatModel.addTerminalItem(TerminalItem.resp(rhId, msg)) // Têkilî: do not log radio audio
     val r = msg.result
     when (r) {
       is CR.ContactDeletedByContact -> {
@@ -3065,6 +3112,11 @@ object ChatController {
         r.chatItems.forEach { chatItem ->
           val cInfo = chatItem.chatInfo
           val cItem = chatItem.chatItem
+          if (!TEKILI_CALLS_ENABLED && TekiliFunk.isCallItem(cItem)) {
+            // Têkilî: the radio session item never appears in the chat and is deleted after the session
+            TekiliFunk.noteCallItem(cInfo, cItem)
+            return@forEach
+          }
           if (active(r.user)) {
             withContext(Dispatchers.Main) {
               chatModel.chatsContext.addChatItem(rhId, cInfo, cItem)
@@ -3095,6 +3147,7 @@ object ChatController {
         r.chatItems.forEach { chatItem ->
           val cInfo = chatItem.chatInfo
           val cItem = chatItem.chatItem
+          if (!TEKILI_CALLS_ENABLED && TekiliFunk.isCallItem(cItem)) return@forEach // Têkilî: never show the radio item
           if (!cItem.isDeletedContent && active(r.user)) {
             withContext(Dispatchers.Main) {
               chatModel.chatsContext.upsertChatItem(rhId, cInfo, cItem)
@@ -3434,9 +3487,14 @@ object ChatController {
         }
       }
       is CR.CallInvitation -> {
-        chatModel.callManager.reportNewIncomingCall(r.callInvitation.copy(remoteHostId = rhId))
+        if (TEKILI_CALLS_ENABLED) {
+          chatModel.callManager.reportNewIncomingCall(r.callInvitation.copy(remoteHostId = rhId))
+        } else {
+          // Têkilî: calls bypassed the Tor network. Radio invitations open the radio session, real calls are rejected silently.
+          TekiliFunk.onInvitation(r.callInvitation.copy(remoteHostId = rhId))
+        }
       }
-      is CR.CallOffer -> {
+      is CR.CallOffer -> if (!TEKILI_CALLS_ENABLED) TekiliFunk.onOffer(rhId, r.contact, r.offer) else {
         withCall(r, r.contact) { call ->
           chatModel.activeCall.value = call.copy(callState = CallState.OfferReceived, hasSharedKey = r.sharedKey != null)
           if (r.askConfirmation) {
@@ -3446,18 +3504,18 @@ object ChatController {
           }
         }
       }
-      is CR.CallAnswer -> {
+      is CR.CallAnswer -> if (!TEKILI_CALLS_ENABLED) TekiliFunk.onAnswer(r.contact) else {
         withCall(r, r.contact) { call ->
           chatModel.activeCall.value = call.copy(callState = CallState.AnswerReceived)
           chatModel.callCommand.add(WCallCommand.Answer(answer = r.answer.rtcSession, iceCandidates = r.answer.rtcIceCandidates))
         }
       }
-      is CR.CallExtraInfo -> {
+      is CR.CallExtraInfo -> if (!TEKILI_CALLS_ENABLED) TekiliFunk.onExtra(r.contact, r.extraInfo.rtcIceCandidates) else {
         withCall(r, r.contact) { _ ->
           chatModel.callCommand.add(WCallCommand.Ice(iceCandidates = r.extraInfo.rtcIceCandidates, session = r.extraInfo.rtcSession))
         }
       }
-      is CR.CallEnded -> {
+      is CR.CallEnded -> if (!TEKILI_CALLS_ENABLED) TekiliFunk.onEnded(rhId, r.contact) else {
         val invitation = chatModel.callInvitations.remove(r.contact.id)
         if (invitation != null) {
           chatModel.callManager.reportCallRemoteEnded(invitation = invitation)
@@ -3747,6 +3805,7 @@ object ChatController {
   }
 
   private suspend fun chatItemSimpleUpdate(rh: Long?, user: UserLike, aChatItem: AChatItem) {
+    if (!TEKILI_CALLS_ENABLED && TekiliFunk.isCallItem(aChatItem.chatItem)) return // Têkilî: never show the radio item
     if (activeUser(rh, user)) {
       val cInfo = aChatItem.chatInfo
       val cItem = aChatItem.chatItem
@@ -3815,6 +3874,7 @@ object ChatController {
   }
 
   private suspend fun chatItemUpdateNotify(rh: Long?, user: UserLike, aChatItem: AChatItem) {
+    if (!TEKILI_CALLS_ENABLED && TekiliFunk.isCallItem(aChatItem.chatItem)) return // Têkilî: never show the radio item
     val cInfo = aChatItem.chatInfo
     val cItem = aChatItem.chatItem
     val notify = { ntfManager.notifyMessageReceived(rh, user, cInfo, cItem) }
@@ -3881,30 +3941,38 @@ object ChatController {
     }
   }
 
+  /**
+   * Têkilî: the core's network configuration is fixed to "Tor only" (fail-closed).
+   * - The SOCKS proxy is always the embedded Tor (127.0.0.1:[TekiliTor.socksPort]); socksMode stays "always",
+   *   so every core connection goes through it, including name resolution. Without Tor: no connection, no fallback.
+   * - hostMode onionViaSocks + requiredHostMode: only .onion server addresses, servers without .onion are refused.
+   * The old settings (useSocksProxy, networkProxy, hostMode, requiredHostMode) are ignored on purpose.
+   */
   fun getNetCfg(): NetCfg {
-    val useSocksProxy = appPrefs.networkUseSocksProxy.get()
-    val networkProxy  = appPrefs.networkProxy.get()
-    val socksProxy = if (useSocksProxy) {
-      networkProxy.toProxyString()
-    } else {
-      null
-    }
-    val hostMode = appPrefs.networkHostMode.get()
-    val requiredHostMode = appPrefs.networkRequiredHostMode.get()
+    val socksProxy: String? = TekiliTor.proxy().toProxyString()
+    val hostMode = HostMode.OnionViaSocks
+    val requiredHostMode = true
     val sessionMode = appPrefs.networkSessionMode.get()
     val smpProxyMode = appPrefs.networkSMPProxyMode.get()
     val smpProxyFallback = appPrefs.networkSMPProxyFallback.get()
     val smpWebPortServers = appPrefs.networkSMPWebPortServers.get()
-    val tcpConnectTimeout = NetworkTimeout(
+    val def = NetCfg.defaults
+    val proxyDef = NetCfg.proxyDefaults
+    var tcpConnectTimeout = NetworkTimeout(
       backgroundTimeout = appPrefs.networkTCPConnectTimeoutBackground.get(),
       interactiveTimeout = appPrefs.networkTCPConnectTimeoutInteractive.get()
     )
-    val tcpTimeout = NetworkTimeout(
+    // Têkilî: the earlier, too tight Tor defaults (60/30 s, 40/20 s, 15 ms per kB) also count as "not set by the user"
+    if (tcpConnectTimeout == def.tcpConnectTimeout || tcpConnectTimeout == NetworkTimeout(backgroundTimeout = 60_000_000, interactiveTimeout = 30_000_000)) tcpConnectTimeout = proxyDef.tcpConnectTimeout
+    var tcpTimeout = NetworkTimeout(
       backgroundTimeout = appPrefs.networkTCPTimeoutBackground.get(),
       interactiveTimeout = appPrefs.networkTCPTimeoutInteractive.get()
     )
-    val tcpTimeoutPerKb = appPrefs.networkTCPTimeoutPerKb.get()
-    val rcvConcurrency = appPrefs.networkRcvConcurrency.get()
+    if (tcpTimeout == def.tcpTimeout || tcpTimeout == NetworkTimeout(backgroundTimeout = 40_000_000, interactiveTimeout = 20_000_000)) tcpTimeout = proxyDef.tcpTimeout
+    var tcpTimeoutPerKb = appPrefs.networkTCPTimeoutPerKb.get()
+    if (tcpTimeoutPerKb == def.tcpTimeoutPerKb || tcpTimeoutPerKb == 15_000L) tcpTimeoutPerKb = proxyDef.tcpTimeoutPerKb
+    var rcvConcurrency = appPrefs.networkRcvConcurrency.get()
+    if (rcvConcurrency == def.rcvConcurrency) rcvConcurrency = proxyDef.rcvConcurrency
     val smpPingInterval = appPrefs.networkSMPPingInterval.get()
     val smpPingCount = appPrefs.networkSMPPingCount.get()
     val enableKeepAlive = appPrefs.networkEnableKeepAlive.get()
@@ -3938,9 +4006,7 @@ object ChatController {
    * [AppPreferences.networkProxy] is not changed here, use appPrefs to set it
    * */
   fun setNetCfg(cfg: NetCfg) {
-    appPrefs.networkUseSocksProxy.set(cfg.useSocksProxy)
-    appPrefs.networkHostMode.set(cfg.hostMode)
-    appPrefs.networkRequiredHostMode.set(cfg.requiredHostMode)
+    // Têkilî: proxy and the .onion requirement are fixed (see getNetCfg) and are not stored
     appPrefs.networkSessionMode.set(cfg.sessionMode)
     appPrefs.networkSMPProxyMode.set(cfg.smpProxyMode)
     appPrefs.networkSMPProxyFallback.set(cfg.smpProxyFallback)
@@ -4337,7 +4403,7 @@ sealed class CC {
     is APIConnectPlan -> {
       val resolveStr = if (resolveMode != PlanResolveMode.PRMUnknown) " resolve=${resolveMode.cmdString}" else ""
       val sigStr = if (linkOwnerSig != null) " sig=${json.encodeToString(linkOwnerSig)}" else ""
-      "/_connect plan $userId $connLink$resolveStr$sigStr"
+      "/_connect plan $userId ${tekiliCoreLink(connLink)}$resolveStr$sigStr"
     }
     is APIPrepareContact -> "/_prepare contact $userId ${connLink.cmdString}${verifiedDomain?.let { " ${it.cmdString}" } ?: ""} ${json.encodeToString(contactShortLinkData)}"
     is APIPrepareGroup -> "/_prepare group $userId ${connLink.cmdString} direct=${onOff(directLink)}${verifiedDomain?.let { " ${it.cmdString}" } ?: ""} ${json.encodeToString(groupShortLinkData)}"
@@ -4345,7 +4411,7 @@ sealed class CC {
     is APIChangePreparedGroupUser -> "/_set group user #$groupId $newUserId"
     is APIConnectPreparedContact -> "/_connect contact @$contactId incognito=${onOff(incognito)}${maybeContent(msg)}"
     is APIConnectPreparedGroup -> "/_connect group #$groupId incognito=${onOff(incognito)}${maybeContent(msg)}"
-    is APIConnect -> "/_connect $userId incognito=${onOff(incognito)} ${connLink.connFullLink} ${connLink.connShortLink ?: ""}"
+    is APIConnect -> "/_connect $userId incognito=${onOff(incognito)} ${tekiliCoreLink(connLink.connFullLink)} ${connLink.connShortLink ?: ""}"
     is ApiConnectContactViaAddress -> "/_connect contact $userId incognito=${onOff(incognito)} $contactId"
     is ApiDeleteChat -> "/_delete ${chatRef(type, id, scope = null)} ${chatDeleteMode.cmdString}"
     is ApiClearChat -> "/_clear chat ${chatRef(type, id, scope = null)}"
@@ -4405,8 +4471,8 @@ sealed class CC {
     is StopRemoteCtrl -> "/stop remote ctrl"
     is DeleteRemoteCtrl -> "/delete remote ctrl $remoteCtrlId"
     is ApiUploadStandaloneFile -> "/_upload $userId ${file.filePath}"
-    is ApiDownloadStandaloneFile -> "/_download $userId $url ${file.filePath}"
-    is ApiStandaloneFileInfo -> "/_download info $url"
+    is ApiDownloadStandaloneFile -> "/_download $userId ${tekiliCoreLink(url)} ${file.filePath}"
+    is ApiStandaloneFileInfo -> "/_download info ${tekiliCoreLink(url)}"
     is ApiRedeemBadgeCode -> "/_redeem_badge_code $userId $code"
     is ApiPurchaseBadge -> "/_badge purchase $userId${echoedInvoiceId?.let { " invoice=$it" } ?: ""}${storeReceiptOriginParam(origin)} ${json.encodeToString(payment)}"
     is ApiSetBadgeSubscriptionStatus -> "/_badge subscription ${status.text} ${json.encodeToString(payment)}"
@@ -4774,10 +4840,11 @@ val operatorsInfo: Map<OperatorTag, ServerOperatorInfo> = mapOf(
       "SimpleX Chat Ltd develops the communication software for SimpleX network."
     ),
     website = "https://simplex.chat",
+    // Têkilî: the operator SimpleX Chat gets its own logo, not the Têkilî logo
     logo = MR.images.decentralized,
-    largeLogo = MR.images.logo,
+    largeLogo = MR.images.decentralized,
     logoDarkMode = MR.images.decentralized_light,
-    largeLogoDarkMode = MR.images.logo_light
+    largeLogoDarkMode = MR.images.decentralized_light
   ),
   OperatorTag.Flux to ServerOperatorInfo(
     description = listOf(
@@ -4873,9 +4940,9 @@ data class ServerOperator(
       description = listOf("Default"),
       website = "https://simplex.chat",
       logo = MR.images.decentralized,
-      largeLogo = MR.images.logo,
+      largeLogo = MR.images.decentralized,
       logoDarkMode = MR.images.decentralized_light,
-      largeLogoDarkMode = MR.images.logo_light
+      largeLogoDarkMode = MR.images.decentralized_light
     )
 
     val sampleData1 = ServerOperator(
@@ -5359,6 +5426,14 @@ data class NetCfg(
   val useSocksProxy: Boolean get() = socksProxy != null
   val enableKeepAlive: Boolean get() = tcpKeepAlive != null
 
+  /** Têkilî: fail-closed; embedded Tor as SOCKS proxy for everything, only .onion servers, no fallback. */
+  fun torOnly(): NetCfg = copy(
+    socksProxy = TekiliTor.proxy().toProxyString(),
+    socksMode = SocksMode.Always,
+    hostMode = HostMode.OnionViaSocks,
+    requiredHostMode = true,
+  )
+
   fun withProxy(proxy: NetworkProxy?, default: String? = ":9050"): NetCfg {
     return copy(socksProxy = proxy?.toProxyString() ?: default)
   }
@@ -5377,9 +5452,11 @@ data class NetCfg(
     val proxyDefaults: NetCfg =
       NetCfg(
         socksProxy = ":9050",
-        tcpConnectTimeout = NetworkTimeout(backgroundTimeout = 60_000_000, interactiveTimeout = 30_000_000),
-        tcpTimeout = NetworkTimeout(backgroundTimeout = 40_000_000, interactiveTimeout = 20_000_000),
-        tcpTimeoutPerKb = 15_000,
+        // Têkilî: everything goes over Tor to onion servers (six hops). Building the route often takes 10 to 40 s; with the tight
+        // SimpleX timeouts, e.g. creating an invitation failed with "timeout" although only patience was missing.
+        tcpConnectTimeout = NetworkTimeout(backgroundTimeout = 90_000_000, interactiveTimeout = 60_000_000),
+        tcpTimeout = NetworkTimeout(backgroundTimeout = 60_000_000, interactiveTimeout = 40_000_000),
+        tcpTimeoutPerKb = 25_000,
         rcvConcurrency = 8,
         smpPingInterval = 1200_000_000
       )
@@ -7475,8 +7552,25 @@ data class CreatedConnLink(val connFullLink: String, val connShortLink: String?)
   val cmdString: String get() = connFullLink + (if (connShortLink == null) "" else " $connShortLink")
 }
 
+/** Têkilî: full invitation links show our own onion website as host (in a browser: explanation page, the # part stays local). */
+const val TEKILI_LINK_HOST = "http://$TEKILI_ONION/"
+/** Older Têkilî links (before 38107): still recognised, but no longer created. */
+const val TEKILI_LINK_HOST_ALT = "https://tekili.netlify.app/"
+
+fun isTekiliLink(uri: String, pfad: String = ""): Boolean =
+  uri.startsWith(TEKILI_LINK_HOST + pfad, true) || uri.startsWith(TEKILI_LINK_HOST_ALT + pfad, true)
+
+/** Real connection links only (invitation, address, group, short links), not the website's start page. */
+fun isTekiliConnLink(uri: String): Boolean =
+  listOf("invitation", "contact", "a#", "a/", "c#", "c/", "g#", "g/", "i#", "i/").any { isTekiliLink(uri, it) }
+
+/** The core only reads full links with an https host: map the http onion host back to the SimpleX default before passing it on. */
+fun tekiliCoreLink(uri: String): String =
+  if (uri.startsWith(TEKILI_LINK_HOST, true)) "https://simplex.chat/" + uri.substring(TEKILI_LINK_HOST.length) else uri
+
 fun simplexChatLink(uri: String): String =
-  if (uri.startsWith("simplex:/")) uri.replace("simplex:/", "https://simplex.chat/")
+  if (uri.startsWith("simplex:/")) uri.replace("simplex:/", TEKILI_LINK_HOST)
+  else if (uri.startsWith("https://simplex.chat/")) uri.replace("https://simplex.chat/", TEKILI_LINK_HOST)
   else uri
 
 @Serializable

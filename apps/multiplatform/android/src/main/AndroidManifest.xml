@@ -7,6 +7,8 @@
 
   <uses-permission android:name="android.permission.CAMERA" />
   <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+  <!-- Têkilî: the app's own updater (TekiliNuvekirin) opens the installer for new versions -->
+  <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
   <uses-permission android:name="android.permission.VIDEO_CAPTURE" />
   <uses-permission android:name="android.permission.RECORD_AUDIO" />
   <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
@@ -40,6 +42,7 @@
   <application
       android:name="SimplexApp"
       android:allowBackup="false"
+      android:networkSecurityConfig="@xml/network_security_config"
       android:fullBackupOnly="false"
       android:icon="@mipmap/icon"
       android:label="${app_name}"
@@ -83,7 +86,8 @@
 
         <data android:scheme="simplexchat" />
       </intent-filter>
-      <intent-filter android:autoVerify="true">
+            <!-- Têkilî: no autoVerify, otherwise Android would fetch assetlinks.json from these hosts outside of Tor -->
+      <intent-filter>
         <action android:name="android.intent.action.VIEW" />
 
         <category android:name="android.intent.category.DEFAULT" />
@@ -92,6 +96,8 @@
         <data android:scheme="http" />
         <data android:scheme="https" />
         <data android:host="simplex.chat" />
+        <data android:host="tekilig2i5n5uxlpegusjlc3zca4xctoykyy3x2qis5w3u46gxginbad.onion" />
+        <data android:host="${tekili_smp_host}" />
         <data android:host="smp4.simplex.im" />
         <data android:host="smp5.simplex.im" />
         <data android:host="smp6.simplex.im" />

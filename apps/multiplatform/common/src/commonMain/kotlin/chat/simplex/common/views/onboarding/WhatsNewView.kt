@@ -209,7 +209,7 @@ fun ModalData.WhatsNewView(updatedConditions: Boolean = false, viaSettings: Bool
         }
       }
 
-      if (v.post != null) {
+      if (v.post != null && TEKILI_SHOW_SIMPLEX_EXTRAS) { // Têkilî: no SimpleX blog links
         ReadMoreButton(v.post)
       }
 
@@ -1119,6 +1119,9 @@ else
 // Google Play policy restricts promoting investments, so Play builds only show it in the US
 @Composable
 fun crowdfundingAvailable(): Boolean {
+  // Têkilî: SimpleX donation call (Wefunder) hidden; under our name it would be misleading
+  return false
+  @Suppress("UNREACHABLE_CODE")
   if (!platform.androidIsPlayStoreBuild) return true
   if (androidPlayStoreCountry.value == null) {
     LaunchedEffect(Unit) {

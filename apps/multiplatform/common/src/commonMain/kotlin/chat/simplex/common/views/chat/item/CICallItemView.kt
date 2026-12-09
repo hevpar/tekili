@@ -12,6 +12,7 @@ import androidx.compose.ui.unit.dp
 import chat.simplex.common.ui.theme.*
 import chat.simplex.common.model.*
 import chat.simplex.common.views.helpers.SimpleButton
+import chat.simplex.common.platform.TEKILI_CALLS_ENABLED
 import chat.simplex.res.*
 
 @Composable
@@ -56,7 +57,7 @@ fun CICallItemView(
 
 @Composable
 fun AcceptCallButton(cInfo: ChatInfo, acceptCall: (Contact) -> Unit) {
-  if (cInfo is ChatInfo.Direct) {
+  if (cInfo is ChatInfo.Direct && TEKILI_CALLS_ENABLED) {
     SimpleButton(stringResource(MR.strings.answer_call), painterResource(MR.images.ic_ring_volume)) { acceptCall(cInfo.contact) }
   } else {
     Icon(painterResource(MR.images.ic_ring_volume), stringResource(MR.strings.answer_call), tint = MaterialTheme.colors.secondary)

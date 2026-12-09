@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+  <!-- Têkilî: tor-android 0.4.9.14 (Guardian Project), Java-Hülle für Java 11 neu übersetzt, libtor.so byte-gleich mit dem signierten Original.
+       Siehe ~/projekte/messenger/vorlagen/tor-bibliotheken/LIESMICH.md -->
+  <groupId>chat.tekili.vendor</groupId>
+  <artifactId>tor-android</artifactId>
+  <version>0.4.9.14</version>
+  <packaging>aar</packaging>
+  <dependencies>
+    <dependency><groupId>info.guardianproject</groupId><artifactId>jtorctl</artifactId><version>0.4.5.7</version><scope>compile</scope></dependency>
+    <dependency><groupId>androidx.localbroadcastmanager</groupId><artifactId>localbroadcastmanager</artifactId><version>1.1.0</version><scope>compile</scope></dependency>
+  </dependencies>
+</project>

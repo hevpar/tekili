@@ -13,6 +13,7 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.*
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.focus.*
 import androidx.compose.ui.graphics.*
 import androidx.compose.ui.text.font.FontStyle
@@ -240,8 +241,12 @@ fun ChatListView(chatModel: ChatModel, userPickerState: MutableStateFlow<Animate
 
   LaunchedEffect(Unit) {
     if (noticesShown) return@LaunchedEffect
-    val showWhatsNew = shouldShowWhatsNew(chatModel)
-    val showUpdatedConditions = chatModel.conditions.value.conditionsAction?.shouldShowNotice ?: false
+    // Têkilî: never show SimpleX news; operator conditions only if a preset operator is active
+    val showWhatsNew = shouldShowWhatsNew(chatModel) && TEKILI_SHOW_SIMPLEX_EXTRAS
+    // (never with own servers, since you operate them yourself; the SimpleX operators are disabled at start)
+    val showUpdatedConditions = !TekiliServers.configured &&
+      (chatModel.conditions.value.conditionsAction?.shouldShowNotice ?: false) &&
+      chatModel.conditions.value.serverOperators.any { it.enabled }
     if (showWhatsNew || showUpdatedConditions) {
       // Requested here, so that the country is known by the time the modal opens
       platform.androidLoadPlayStoreCountry()
@@ -495,33 +500,29 @@ private fun AndroidOnboardingCards() {
     WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
   }
   Box(Modifier.fillMaxSize().padding(top = topPad, bottom = bottomPad)) {
-    ConnectOnboardingView()
+    TekiliStartPage() // Têkilî: two clear ways instead of the SimpleX cards
   }
 }
 
 @Composable
 private fun BoxScope.NewChatSheetFloatingButton(oneHandUI: State<Boolean>, stopped: Boolean) {
-  FloatingActionButton(
-    onClick = {
-      if (!stopped) {
-        showNewChatSheet(oneHandUI)
-      }
-    },
+  // Têkilî: the "new chat" button is a golden diamond (kilim sign), large enough for the thumb
+  val size = 76.dp * fontSizeSqrtMultiplier
+  Box(
     Modifier
       .navigationBarsPadding()
-      .padding(end = DEFAULT_PADDING, bottom = DEFAULT_PADDING)
+      .padding(end = DEFAULT_PADDING_HALF, bottom = DEFAULT_PADDING_HALF)
       .align(Alignment.BottomEnd)
-      .size(AppBarHeight * fontSizeSqrtMultiplier),
-    elevation = FloatingActionButtonDefaults.elevation(
-      defaultElevation = 0.dp,
-      pressedElevation = 0.dp,
-      hoveredElevation = 0.dp,
-      focusedElevation = 0.dp,
-    ),
-    backgroundColor = if (!stopped) MaterialTheme.colors.primary else MaterialTheme.colors.secondary,
-    contentColor = Color.White
+      .size(size)
+      .clip(CircleShape)
+      .clickable(enabled = !stopped, role = Role.Button) { showNewChatSheet(oneHandUI) },
+    contentAlignment = Alignment.Center
   ) {
-    Icon(painterResource(MR.images.ic_edit_filled), stringResource(MR.strings.add_contact_or_create_group), Modifier.size(22.dp * fontSizeSqrtMultiplier))
+    // darker gold border so the button also stands out clearly from the light background
+    TekiliDiamond(size, TekiliGoldDeep)
+    TekiliDiamond(size - 5.dp, if (!stopped) TekiliGold else MaterialTheme.colors.secondary) {
+      Icon(painterResource(MR.images.ic_add), stringResource(MR.strings.add_contact_or_create_group), Modifier.size(30.dp * fontSizeSqrtMultiplier), tint = TekiliInk)
+    }
   }
 }
 
@@ -582,6 +583,18 @@ private fun ChatListToolbar(userPickerState: MutableStateFlow<AnimatedViewState>
       }
     }
   } else {
+    // Têkilî: Tor state always visible (green connected, gold connecting, red off); tapping opens the Tor view
+    barButtons.add {
+      val torStatus by TekiliTor.status.collectAsState()
+      IconButton(onClick = { ModalManager.start.showModalCloseable { _ -> TorSettingsView() } }) {
+        Box(contentAlignment = Alignment.Center) {
+          Icon(painterResource(MR.images.ic_shield), torStateText(torStatus), tint = torStateColor(torStatus))
+          if (torStatus.state == TorState.STARTING) {
+            CircularProgressIndicator(Modifier.size(30.dp), color = torStateColor(torStatus), strokeWidth = 2.dp)
+          }
+        }
+      }
+    }
     if (connectProgressManager.showConnectProgress != null) {
       barButtons.add {
         Box(Modifier.padding(horizontal = DEFAULT_PADDING_HALF)) {
@@ -653,13 +666,18 @@ private fun ChatListToolbar(userPickerState: MutableStateFlow<AnimatedViewState>
     },
     title = {
       if (!shouldShowOnboarding()) {
+        Column { // Têkilî: below the title the small Tor line with the current relay
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(DEFAULT_SPACE_AFTER_ICON)) {
+          // Têkilî: word mark with golden diamond instead of the "Chats" heading
           Text(
-            stringResource(MR.strings.your_chats),
-            color = MaterialTheme.colors.onBackground,
-            fontWeight = FontWeight.SemiBold,
+            "Têkilî",
+            color = tekiliTextGreen(),
+            fontWeight = FontWeight.Bold,
+            fontSize = 22.sp,
           )
-          SubscriptionStatusIndicator(
+          TekiliDiamond(11.dp, TekiliGold)
+          // Têkilî: the SimpleX server indicator only for developers; for everyone else the Tor line below is enough
+          if (appPrefs.developerTools.get()) SubscriptionStatusIndicator(
             click = {
               ModalManager.start.closeModals()
               val summary = serversSummary.value
@@ -678,6 +696,16 @@ private fun ChatListToolbar(userPickerState: MutableStateFlow<AnimatedViewState>
               ) { ServersSummaryView(chatModel.currentRemoteHost.value, serversSummary) }
             }
           )
+        }
+        TorRouteLine()
+        }
+      } else {
+        Column { // Têkilî: word mark and Tor line also without chats
+          Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(DEFAULT_SPACE_AFTER_ICON)) {
+            Text("Têkilî", color = tekiliTextGreen(), fontWeight = FontWeight.Bold, fontSize = 22.sp)
+            TekiliDiamond(11.dp, TekiliGold)
+          }
+          TorRouteLine()
         }
       }
     },
@@ -1092,11 +1120,7 @@ private fun BoxScope.ChatList(searchText: MutableState<TextFieldValue>, listStat
         }
       }
     }
-    if (!oneHandUICardShown.value) {
-      item {
-        ToggleChatListCard()
-      }
-    }
+    // Têkilî: no "toolbar top/bottom" card in the list any more (the choice is under Appearance)
     // one slot: an alert about a badge the user paid for outranks the pitch to get one
     val alert = bannerBadgeAlert()
     if (alert != null) {
@@ -1166,6 +1190,8 @@ private fun BoxScope.ChatList(searchText: MutableState<TextFieldValue>, listStat
     if (appPlatform.isAndroid) {
       item { Spacer(if (oneHandUI.value) Modifier.windowInsetsTopHeight(WindowInsets.statusBars) else Modifier.windowInsetsBottomHeight(WindowInsets.navigationBars)) }
     }
+    // Têkilî: space below the list so the golden button never covers the last row
+    if (!oneHandUI.value) item { Spacer(Modifier.height(96.dp)) }
   }
   if (chats.isEmpty() && chatModel.chats.value.isNotEmpty()) {
     Box(Modifier.fillMaxSize().imePadding().padding(horizontal = DEFAULT_PADDING), contentAlignment = Alignment.Center) {
@@ -1253,7 +1279,8 @@ private fun TagsOrConnectByName(
 ) {
   val candidate = connectNameCandidate.value
   when {
-    candidate == null -> TagsView(searchText)
+    // Têkilî: the filter row only appears once there are own lists or many chats; before that it only distracts
+    candidate == null -> if (chatModel.userTags.value.isNotEmpty() || chatModel.activeChatTagFilter.value != null || chatModel.chats.value.size >= 12) TagsView(searchText)
     !appPlatform.isDesktop -> ConnectByNameRow(candidate, searchText, connectNameCandidate, close = null)
     else -> desktopView(candidate)
   }
@@ -1326,7 +1353,7 @@ private fun ChatListFeatureCards() {
 
   if (!addressCreationCardShown.value && hasConversations(chatModel.chats.value)) {
     Column(modifier = Modifier.padding(16.dp)) {
-      ConnectBannerCard()
+      TekiliStartCard(onDismiss = { appPrefs.addressCreationCardShown.set(true) }) // Têkilî
     }
   }
 }
@@ -1602,6 +1629,7 @@ fun filteredChats(
   activeFilter: ActiveFilter? = null,
 ): List<Chat> {
   val linkChatIds = searchChatFilteredBySimplexLink.value
+  @Suppress("NAME_SHADOWING") val chats = chats.filterNot { TekiliCleanup.isSimplexTeamChat(it) } // Têkilî: no SimpleX team card
   return if (linkChatIds.isNotEmpty()) {
     chats.filter { it.id in linkChatIds }
   } else {

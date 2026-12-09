@@ -252,7 +252,6 @@
     <string name="rcv_group_event_group_deleted">törölte a csoportot</string>
     <string name="full_deletion">Törlés az összes tagnál</string>
     <string name="button_create_group_link">Hivatkozás létrehozása</string>
-    <string name="chat_preferences">Csevegési beállítások</string>
     <string name="delete_profile">Profil törlése</string>
     <string name="la_current_app_passcode">Jelenlegi jelkód</string>
     <string name="group_member_status_connecting">kapcsolódás</string>

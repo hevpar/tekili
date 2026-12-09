@@ -5538,7 +5538,7 @@ enum class FormatColor(val color: String) {
   val uiColor: Color @Composable get() = when (this) {
     red -> Color.Red
     green -> SimplexGreen
-    blue -> SimplexBlue
+    blue -> Color(0xFF1E88E5) // Têkilî: real blue (SimplexBlue is now the Têkilî green)
     yellow -> WarningYellow
     cyan -> Color.Cyan
     magenta -> Color.Magenta

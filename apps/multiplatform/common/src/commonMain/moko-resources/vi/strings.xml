@@ -229,7 +229,6 @@
     <string name="chat_database_imported">Cơ sở dữ liệu trò chuyện đã được nhập</string>
     <string name="chat_is_stopped_indication">Kết nối trò chuyện đã được dừng lại</string>
     <string name="snd_conn_event_switch_queue_phase_changing_for_member">đang thay đổi địa chỉ cho %s…</string>
-    <string name="chat_preferences">Tùy chọn trò chuyện</string>
     <string name="settings_section_title_chat_colors">Màu trò chuyện</string>
     <string name="chat_database_section">Cơ sở dữ liệu trò chuyện</string>
     <string name="chat_is_stopped">Kết nối trò chuyện đã được dừng lại</string>

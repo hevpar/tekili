@@ -160,6 +160,8 @@ fun showAppUpdateNotice() {
 private var updateCheckerJob: Job = Job()
 fun setupUpdateChecker() = withLongRunningApi {
   updateCheckerJob.cancel()
+  // Têkilî: do not offer SimpleX updates; the desktop app is updated by installing the new package.
+  return@withLongRunningApi
   if (appPrefs.appUpdateChannel.get() == AppUpdatesChannel.DISABLED) {
     return@withLongRunningApi
   }
@@ -177,6 +179,7 @@ private fun createUpdateJob() {
 
 
 fun checkForUpdate() {
+  if (true) return // Têkilî: no SimpleX updater (GitHub); updates come over Tor from the Têkilî site
   Log.d(TAG, "Checking for update")
   val currentSemVer = SemVer.fromCurrentVersionName()
   if (currentSemVer == null) {

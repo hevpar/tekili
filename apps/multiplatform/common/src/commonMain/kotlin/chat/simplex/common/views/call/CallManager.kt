@@ -9,6 +9,7 @@ import kotlin.time.Duration.Companion.minutes
 
 class CallManager(val chatModel: ChatModel) {
   fun reportNewIncomingCall(invitation: RcvCallInvitation) {
+    if (!TEKILI_CALLS_ENABLED) return // Têkilî
     Log.d(TAG, "CallManager.reportNewIncomingCall")
     with (chatModel) {
       callInvitations[invitation.contact.id] = invitation
@@ -25,6 +26,7 @@ class CallManager(val chatModel: ChatModel) {
   }
 
   fun acceptIncomingCall(invitation: RcvCallInvitation) = withBGApi {
+    if (!TEKILI_CALLS_ENABLED) return@withBGApi // Têkilî
     val call = chatModel.activeCall.value
     val contactInfo = chatModel.controller.apiContactInfo(invitation.remoteHostId, invitation.contact.contactId)
     val profile = contactInfo?.second ?: invitation.user.profile.toProfile()

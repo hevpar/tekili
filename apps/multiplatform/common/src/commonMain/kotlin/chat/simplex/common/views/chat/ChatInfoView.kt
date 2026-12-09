@@ -573,9 +573,11 @@ fun ChatInfoLayout(
         horizontalArrangement = Arrangement.SpaceEvenly,
         verticalAlignment = Alignment.CenterVertically
       ) {
-        SearchButton(modifier = Modifier.fillMaxWidth(0.25f), chat, contact, close, onSearchClicked)
-        AudioCallButton(modifier = Modifier.fillMaxWidth(0.33f), chat, contact, connStats)
-        VideoButton(modifier = Modifier.fillMaxWidth(0.5f), chat, contact, connStats)
+        SearchButton(modifier = Modifier.fillMaxWidth(if (TEKILI_CALLS_ENABLED) 0.25f else 0.5f), chat, contact, close, onSearchClicked)
+        if (TEKILI_CALLS_ENABLED) { // Têkilî: no calls (not possible over Tor)
+          AudioCallButton(modifier = Modifier.fillMaxWidth(0.33f), chat, contact, connStats)
+          VideoButton(modifier = Modifier.fillMaxWidth(0.5f), chat, contact, connStats)
+        }
         MuteButton(modifier = Modifier.fillMaxWidth(1f), chat, contact)
       }
     }

@@ -109,6 +109,7 @@ fun SettingsLayout(
     }
     SectionDividerSpaced()
 
+    if (TEKILI_SHOW_SIMPLEX_EXTRAS) { // Têkilî: SimpleX badges (bought from SimpleX) do not belong in this app
     val (badgeLabel, badgeBenefits) = when (currentShownBadge()?.badgeType) {
       null -> MR.strings.badges_support_simplex_title to MR.strings.v7_1_supporter_badge_descr
       is BadgeType.Legend -> MR.strings.badges_your_legend_badge to MR.strings.badges_legend_benefits
@@ -126,13 +127,19 @@ fun SettingsLayout(
     }
     SectionTextFooter(stringResource(badgeBenefits))
     SectionDividerSpaced()
+    }
 
     SectionView(stringResource(MR.strings.advanced_settings)) {
+      TorSettingsItem() // Têkilî: Tor state and bridges
+      if (appPlatform == AppPlatform.ANDROID && chat.simplex.common.views.chat.tekiliFunkSupported) {
+        // Têkilî: volume-down key as push-to-talk in radio mode
+        SettingsPreferenceItem(painterResource(MR.images.ic_volume_down), stringResource(MR.strings.tekili_funk_volume_key), appPrefs.tekiliFunkVolumeKey)
+      }
       SettingsActionItem(painterResource(MR.images.ic_wifi_tethering), stringResource(MR.strings.network_and_servers), showCustomModal { _, close -> NetworkAndServersView(close) }, disabled = stopped)
       if (appPlatform == AppPlatform.ANDROID) {
         SettingsActionItem(painterResource(if (notificationsMode.value == NotificationsMode.OFF) MR.images.ic_bolt_off else MR.images.ic_bolt), stringResource(MR.strings.notifications), showSettingsModal { NotificationsSettingsView(it) }, disabled = stopped)
       }
-      SettingsActionItem(painterResource(MR.images.ic_videocam), stringResource(MR.strings.settings_audio_video_calls), showSettingsModal { CallSettingsView(it, showModal) }, disabled = stopped)
+      if (TEKILI_CALLS_ENABLED) SettingsActionItem(painterResource(MR.images.ic_videocam), stringResource(MR.strings.settings_audio_video_calls), showSettingsModal { CallSettingsView(it, showModal) }, disabled = stopped)
       AppShutdownItem()
       AppVersionItem(showVersion)
     }
@@ -165,28 +172,21 @@ fun HelpAndSupportView(
 
     SectionView(stringResource(MR.strings.settings_section_title_help)) {
       SettingsActionItem(painterResource(MR.images.ic_help), stringResource(MR.strings.how_to_use_simplex_chat), showModal { HelpView(userDisplayName) }, disabled = stopped)
-      SettingsActionItem(painterResource(MR.images.ic_add), stringResource(MR.strings.whats_new), showCustomModal { _, close -> WhatsNewView(viaSettings = true, close = close) }, disabled = stopped)
+      if (TEKILI_SHOW_SIMPLEX_EXTRAS) SettingsActionItem(painterResource(MR.images.ic_add), stringResource(MR.strings.whats_new), showCustomModal { _, close -> WhatsNewView(viaSettings = true, close = close) }, disabled = stopped)
       SettingsActionItem(painterResource(MR.images.ic_info), stringResource(MR.strings.about_simplex_chat), showModal { SimpleXInfo(it, onboarding = false) })
     }
     SectionDividerSpaced()
 
+    // Têkilî: no SimpleX contacts/links; instead website and license notice (AGPLv3, source code)
     SectionView(stringResource(MR.strings.settings_section_title_contact)) {
-      if (!chatModel.desktopNoUserNoRemote) {
-        SettingsActionItem(painterResource(MR.images.ic_bigtop_updates), stringResource(MR.strings.follow_simplex_network_news), { uriHandler.openVerifiedSimplexUri(simplexNewsUri) }, textColor = MaterialTheme.colors.primary, disabled = stopped)
-        SettingsActionItem(painterResource(MR.images.ic_tag), stringResource(MR.strings.chat_with_the_founder), { uriHandler.openVerifiedSimplexUri(simplexTeamUri) }, textColor = MaterialTheme.colors.primary, disabled = stopped)
-      }
-      SettingsActionItem(painterResource(MR.images.ic_mail), stringResource(MR.strings.send_us_an_email), { uriHandler.openUriCatching("mailto:chat@simplex.chat") }, textColor = MaterialTheme.colors.primary)
+      SettingsActionItem(painterResource(MR.images.ic_travel_explore), stringResource(MR.strings.tekili_website), { uriHandler.openExternalLink(TEKILI_WEBSITE) }, textColor = MaterialTheme.colors.primary)
     }
     SectionDividerSpaced()
 
-    SectionView(stringResource(MR.strings.settings_section_title_support_project)) {
-      if (!platform.androidIsPlayStoreBuild) {
-        ContributeItem(uriHandler)
-      }
-      if (appPlatform.isAndroid) {
-        RateAppItem(uriHandler)
-      }
-      StarOnGithubItem(uriHandler)
+    SectionView(stringResource(MR.strings.tekili_license_section)) {
+      SettingsActionItem(painterResource(MR.images.ic_info), stringResource(MR.strings.tekili_based_on_simplex), {
+        AlertManager.shared.showAlertMsg(generalGetString(MR.strings.tekili_based_on_simplex), generalGetString(MR.strings.tekili_based_on_simplex_text))
+      })
     }
     SectionBottomSpacer()
   }

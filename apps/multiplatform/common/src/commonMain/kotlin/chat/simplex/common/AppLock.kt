@@ -57,6 +57,29 @@ object AppLock {
     }
   }
 
+  /**
+   * Têkilî: the app lock is mandatory. After setup (and on every start without a lock) the choice
+   * PIN/system lock is offered; there is no dismiss, only the two ways to set it up.
+   */
+  fun requireLA() {
+    if (appPrefs.performLA.get()) return
+    appPrefs.laNoticeShown.set(true)
+    AlertManager.shared.showAlertDialogStacked(
+      title = generalGetString(MR.strings.la_notice_title_simplex_lock),
+      text = generalGetString(MR.strings.tekili_lock_required_text),
+      confirmText = generalGetString(MR.strings.la_lock_mode_passcode),
+      dismissText = generalGetString(MR.strings.la_lock_mode_system),
+      onConfirm = {
+        AlertManager.shared.hideAlert()
+        setPasscode()
+      },
+      onDismiss = {
+        AlertManager.shared.hideAlert()
+        if (appPlatform.isAndroid) initialEnableLA() else setPasscode()
+      }
+    )
+  }
+
   private fun showChooseLAMode() {
     Log.d(TAG, "showLANotice")
     if (appPrefs.performLA.get()) return

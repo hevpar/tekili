@@ -2,7 +2,7 @@
 <resources>
     <string name="thousand_abbreviation">k</string>
     <string name="connect_via_contact_link">Se connecter via l\'adresse du contact ?</string>
-    <string name="app_name" translatable="false">SimpleX</string>
+    <string name="app_name" translatable="false">Têkilî</string>
     <string name="profile_will_be_sent_to_contact_sending_link">Votre profil va être envoyé au contact qui vous a envoyé ce lien.</string>
     <string name="you_will_join_group">Vous vous connecterez à tous les membres du groupe.</string>
     <string name="connect_via_group_link">Rejoindre le groupe ?</string>
@@ -726,7 +726,6 @@
     <string name="chat_preferences_default">par défaut (%s)</string>
     <string name="chat_preferences_no">non</string>
     <string name="chat_preferences_always">toujours</string>
-    <string name="chat_preferences">Préférences de chat</string>
     <string name="contact_preferences">Préférences de contact</string>
     <string name="group_preferences">Préférences du groupe</string>
     <string name="set_group_preferences">Définir les préférences du groupe</string>

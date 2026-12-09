@@ -1,9 +1,12 @@
 package chat.simplex.common.views.usersettings
 
+import chat.simplex.common.platform.TEKILI_SHOW_SIMPLEX_EXTRAS
+
 import SectionBottomSpacer
 import SectionDividerSpaced
 import SectionView
 import itemHPadding
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.Text
@@ -29,10 +32,14 @@ fun VersionInfoView(
   LaunchedEffect(Unit) {
     versionInfo.value = chatModel.controller.apiGetVersion()
   }
+  // Têkilî: developer tools (console etc.) are hidden; seven taps on the version info show them
+  // until the view is closed. Whoever has turned on developer options permanently always sees them.
+  val devTools = remember { chatModel.controller.appPrefs.developerTools.state }
+  var tipp by remember { mutableStateOf(0) }
   ColumnWithScrollBar {
     AppBarTitle(stringResource(MR.strings.app_version_title))
     SectionView {
-      Column(Modifier.padding(horizontal = itemHPadding, vertical = DEFAULT_PADDING_HALF)) {
+      Column(Modifier.clickable { if (tipp < 7) tipp += 1 }.padding(horizontal = itemHPadding, vertical = DEFAULT_PADDING_HALF)) {
         if (appPlatform.isAndroid) {
           Text(String.format(stringResource(MR.strings.app_version_name), BuildConfigCommon.ANDROID_VERSION_NAME))
           Text(String.format(stringResource(MR.strings.app_version_code), BuildConfigCommon.ANDROID_VERSION_CODE))
@@ -43,13 +50,14 @@ fun VersionInfoView(
         versionInfo.value?.let { info ->
           Text(String.format(stringResource(MR.strings.core_version), info.version))
           val simplexmqCommit = if (info.simplexmqCommit.length >= 7) info.simplexmqCommit.substring(startIndex = 0, endIndex = 7) else info.simplexmqCommit
-          Text(String.format(stringResource(MR.strings.core_simplexmq_version), info.simplexmqVersion, simplexmqCommit))
+          if (TEKILI_SHOW_SIMPLEX_EXTRAS) Text(String.format(stringResource(MR.strings.core_simplexmq_version), info.simplexmqVersion, simplexmqCommit)) // Têkilî: no name of the underlying project in the version display
         }
       }
     }
-    SectionDividerSpaced()
-
-    AdvancedSettingsAppSection(showSettingsModal, withAuth)
+    if (devTools.value || tipp >= 7) {
+      SectionDividerSpaced()
+      AdvancedSettingsAppSection(showSettingsModal, withAuth)
+    }
     SectionBottomSpacer()
   }
 }

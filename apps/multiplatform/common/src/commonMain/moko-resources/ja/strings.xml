@@ -166,7 +166,6 @@
     <string name="chat_database_section">チャットのデータベース</string>
     <string name="chat_is_stopped_indication">チャットが停止してます。</string>
     <string name="network_disable_socks_info">承諾すると、メッセージのサーバがIPアドレス、ISP、接続サーバを特定できます。</string>
-    <string name="chat_preferences">チャット設定</string>
     <string name="clear_chat_button">チャットを削除</string>
     <string name="icon_descr_close_button">閉じるボタン</string>
     <string name="clear_verification">未検証の状態に戻す</string>
@@ -608,7 +607,7 @@
     <string name="incognito_info_share">連絡相手にシークレットモードのプロフィールを共有すると、その連絡相手に招待されたグループでも同じプロフィールが使われます。</string>
     <string name="theme">テーマ</string>
     <string name="voice_messages">音声メッセージ</string>
-    <string name="app_name" translatable="false">SimpleX</string>
+    <string name="app_name" translatable="false">Têkilî</string>
     <string name="you_will_join_group">グループメンバー全員と接続する。</string>
     <string name="connected_to_server_to_receive_messages_from_contact">この連絡先から受信するメッセージのサーバに既に接続してます。</string>
     <string name="sending_files_not_yet_supported">ファイル送信機能がまだ実装されてません</string>

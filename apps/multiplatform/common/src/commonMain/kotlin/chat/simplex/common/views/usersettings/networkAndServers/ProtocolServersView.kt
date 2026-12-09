@@ -331,6 +331,7 @@ fun ProtocolServerViewLink(serverProtocol: ServerProtocol, srv: UserServer, dupl
 
 @Composable
 private fun HowToButton() {
+  if (!TEKILI_SHOW_SIMPLEX_EXTRAS) return // Têkilî: no links to SimpleX or GitHub
   val uriHandler = LocalUriHandler.current
   SettingsActionItem(
     painterResource(MR.images.ic_open_in_new),

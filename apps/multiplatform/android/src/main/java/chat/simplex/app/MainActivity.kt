@@ -3,6 +3,7 @@ package chat.simplex.app
 import android.content.Intent
 import android.net.Uri
 import android.os.*
+import android.view.KeyEvent
 import android.view.View
 import android.view.WindowManager
 import androidx.activity.compose.setContent
@@ -14,6 +15,7 @@ import chat.simplex.common.*
 import chat.simplex.common.helpers.*
 import chat.simplex.common.model.*
 import chat.simplex.common.ui.theme.*
+import chat.simplex.common.views.chat.TekiliFunk
 import chat.simplex.common.views.chatlist.*
 import chat.simplex.common.views.helpers.*
 import chat.simplex.common.views.onboarding.*
@@ -59,10 +61,12 @@ class MainActivity: FragmentActivity() {
     }
     SimplexApp.context.schedulePeriodicServiceRestartWorker()
     SimplexApp.context.schedulePeriodicWakeUp()
+    TekiliNuvekirin.liSerDestpeke(this, intent?.getBooleanExtra(TekiliNuvekirin.EXTRA, false) == true)
   }
 
   override fun onNewIntent(intent: Intent) {
     super.onNewIntent(intent)
+    if (intent.getBooleanExtra(TekiliNuvekirin.EXTRA, false)) TekiliNuvekirin.liSerDestpeke(this, true)
     processIntent(intent)
     processExternalIntent(intent)
   }
@@ -70,6 +74,7 @@ class MainActivity: FragmentActivity() {
   override fun onResume() {
     super.onResume()
     AppLock.recheckAuthState()
+    TekiliNuvekirin.liSerVegere(this)
   }
 
   override fun onPause() {
@@ -80,12 +85,27 @@ class MainActivity: FragmentActivity() {
      * unwanted multiple auth dialogs from [runAuthenticate]
      * */
     AppLock.appWasHidden()
+    TekiliFunk.releasePttKey()
+  }
+
+  override fun onWindowFocusChanged(hasFocus: Boolean) {
+    super.onWindowFocusChanged(hasFocus)
+    if (!hasFocus) TekiliFunk.releasePttKey()
   }
 
   override fun onStop() {
     super.onStop()
     VideoPlayerHolder.stopAll()
     AppLock.appWasHidden()
+  }
+
+  // Têkilî: in radio mode the volume-down key is the push-to-talk key (hold = talk); otherwise it lowers the volume as usual
+  override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+    if (event.keyCode == KeyEvent.KEYCODE_VOLUME_DOWN && (event.action == KeyEvent.ACTION_DOWN || event.action == KeyEvent.ACTION_UP)) {
+      val down = event.action == KeyEvent.ACTION_DOWN
+      if (TekiliFunk.onPttKey(down = down, repeat = down && event.repeatCount > 0)) return true
+    }
+    return super.dispatchKeyEvent(event)
   }
 
   override fun onBackPressed() {
