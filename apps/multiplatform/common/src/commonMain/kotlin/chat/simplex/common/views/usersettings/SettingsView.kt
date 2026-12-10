@@ -99,6 +99,7 @@ fun SettingsLayout(
   val notificationsMode = remember { chatModel.controller.appPrefs.notificationsMode.state }
   ColumnWithScrollBar {
     AppBarTitle(stringResource(MR.strings.your_settings))
+    TekiliBackgroundHint() // Têkilî: permanent notice with a button while messages could arrive late
 
     SectionView {
       SettingsActionItem(painterResource(MR.images.ic_light_mode), stringResource(MR.strings.appearance_settings), showSettingsModal { AppearanceView(it) })
@@ -174,6 +175,14 @@ fun HelpAndSupportView(
       SettingsActionItem(painterResource(MR.images.ic_help), stringResource(MR.strings.how_to_use_simplex_chat), showModal { HelpView(userDisplayName) }, disabled = stopped)
       if (TEKILI_SHOW_SIMPLEX_EXTRAS) SettingsActionItem(painterResource(MR.images.ic_add), stringResource(MR.strings.whats_new), showCustomModal { _, close -> WhatsNewView(viaSettings = true, close = close) }, disabled = stopped)
       SettingsActionItem(painterResource(MR.images.ic_info), stringResource(MR.strings.about_simplex_chat), showModal { SimpleXInfo(it, onboarding = false) })
+      // Têkilî: report a problem to the help contact Hevpar (only if a help address is built in)
+      if (TekiliHelp.configured) {
+        SettingsActionItem(painterResource(MR.images.ic_report), stringResource(MR.strings.tekili_report_problem), { ModalManager.start.showModalCloseable { close -> TekiliReportView(close) } }, disabled = stopped)
+      }
+      // Têkilî: support by donation (only if a donation address is built in; nothing is loaded or sent)
+      if (TekiliSupport.configured) {
+        SettingsActionItem(painterResource(MR.images.ic_redeem), stringResource(MR.strings.tekili_support), { ModalManager.start.showModalCloseable { _ -> TekiliSupportView() } })
+      }
     }
     SectionDividerSpaced()
 

@@ -15,13 +15,15 @@ actual fun SetNotificationsModeAdditions() {
     LaunchedEffect(notificationsPermissionState.status == PermissionStatus.Granted) {
       val canAsk = appPrefs.canAskToEnableNotifications.get()
       if (notificationsPermissionState.status is PermissionStatus.Denied) {
-        if (notificationsPermissionState.status.shouldShowRationale || !canAsk) {
+        // Têkilî: ask on the first start and once after every update; otherwise the settings show a permanent notice
+        if (appPrefs.tekiliNotificationsAskedVersion.get() != TEKILI_VERSION_CODE) {
+          appPrefs.tekiliNotificationsAskedVersion.set(TEKILI_VERSION_CODE)
+          notificationsPermissionState.launchPermissionRequest()
+        } else {
           if (canAsk) {
             appPrefs.canAskToEnableNotifications.set(false)
           }
-          Log.w(TAG, "Notifications are disabled and nobody will ask to enable them")
-        } else {
-          notificationsPermissionState.launchPermissionRequest()
+          Log.w(TAG, "Notifications are disabled; the settings show a notice")
         }
       } else {
         if (!canAsk) {

@@ -41,12 +41,7 @@ fun SetNotificationsMode(currentMode: MutableState<NotificationsMode>, onDone: (
           SelectableCard(currentMode, NotificationsMode.SERVICE, stringResource(MR.strings.onboarding_notifications_mode_service), annotatedStringResource(MR.strings.onboarding_notifications_mode_service_desc_short), icon = painterResource(MR.images.ic_bolt)) {
             currentMode.value = NotificationsMode.SERVICE
           }
-          SelectableCard(currentMode, NotificationsMode.PERIODIC, stringResource(MR.strings.onboarding_notifications_mode_periodic), annotatedStringResource(MR.strings.onboarding_notifications_mode_periodic_desc_short), icon = painterResource(MR.images.ic_timer)) {
-            currentMode.value = NotificationsMode.PERIODIC
-          }
-          SelectableCard(currentMode, NotificationsMode.OFF, stringResource(MR.strings.onboarding_notifications_mode_off), annotatedStringResource(MR.strings.onboarding_notifications_mode_off_desc_short), icon = painterResource(MR.images.ic_bolt_off)) {
-            currentMode.value = NotificationsMode.OFF
-          }
+          // Têkilî: "periodic" and "off" are not offered; messages always arrive via the background service
         }
         Spacer(Modifier.weight(1f))
         Column(Modifier.widthIn(max = if (appPlatform.isAndroid) 450.dp else 1000.dp).padding(bottom = DEFAULT_PADDING * 2).align(Alignment.CenterHorizontally), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -110,12 +105,6 @@ fun NotificationBatteryUsageInfo() {
     AppBarTitle(stringResource(MR.strings.onboarding_notifications_mode_battery), withPadding = false)
     Text(stringResource(MR.strings.onboarding_notifications_mode_service), style = MaterialTheme.typography.h3, color = MaterialTheme.colors.secondary)
     ReadableText(MR.strings.onboarding_notifications_mode_service_desc)
-    Spacer(Modifier.height(DEFAULT_PADDING_HALF))
-    Text(stringResource(MR.strings.onboarding_notifications_mode_periodic), style = MaterialTheme.typography.h3, color = MaterialTheme.colors.secondary)
-    ReadableText(MR.strings.onboarding_notifications_mode_periodic_desc)
-    Spacer(Modifier.height(DEFAULT_PADDING_HALF))
-    Text(stringResource(MR.strings.onboarding_notifications_mode_off), style = MaterialTheme.typography.h3, color = MaterialTheme.colors.secondary)
-    ReadableText(MR.strings.onboarding_notifications_mode_off_desc)
   }
 }
 

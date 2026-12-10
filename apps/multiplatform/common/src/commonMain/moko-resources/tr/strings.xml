@@ -2981,7 +2981,6 @@
 
   <!-- Têkilî -->
   <string name="tekili_intro_tagline">Sana ait kalan bağlantı.</string>
-  <string name="read_more_in_github_with_link"><![CDATA[<font color="#0FA369">GitHub repomuzda</font> daha fazlasını okuyun.]]></string>
   <string name="to_protect_privacy_simplex_has_ids_for_queues">Gizliliği korumak için, Têkilî her bir konuşma için farklı bir ID kullanır.</string>
   <string name="you_can_make_address_visible_via_settings">Ayarlardan Têkilî kişilerinize görünür yapabilirsiniz.</string>
   <string name="address_creation_instruction">Daha sonra oluşturmak için menüden Têkilî adresi oluştur seçeneğine dokunun.</string>

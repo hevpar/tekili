@@ -432,41 +432,27 @@ class SimplexService: Service() {
       val appPrefs = ChatController.appPrefs
       val mode = appPrefs.notificationsMode.get()
       Log.d(TAG, "showBackgroundServiceNoticeIfNeeded")
-      // Nothing to do if mode is OFF. Can be selected on on-boarding stage
       if (mode == NotificationsMode.OFF) return
-
-      if (!appPrefs.backgroundServiceNoticeShown.get()) {
-        // the branch for the new users who have never seen service notice
-        if (!mode.requiresIgnoringBattery || isBackgroundAllowed()) {
-          showBGServiceNotice(mode)
-        } else if (isBackgroundRestricted()) {
-          showBGServiceNoticeSystemRestricted(mode, showOffAlert)
-        } else if (!isIgnoringBatteryOptimizations()) {
-          showBGServiceNoticeIgnoreOptimization(mode, showOffAlert)
-        }
-        // set both flags, so that if the user doesn't allow ignoring optimizations, the service will be disabled without additional notice
-        appPrefs.backgroundServiceNoticeShown.set(true)
-        appPrefs.backgroundServiceBatteryNoticeShown.set(true)
-      } else if (mode.requiresIgnoringBattery && isBackgroundRestricted()) {
-        // the branch for users who have app installed, and have seen the service notice,
-        // but the service is running AND system background restriction is on OR the battery optimization for the app is in RESTRICTED state
+      // Têkilî: the service always stays on (no switching to OFF). The workers check themselves whether they may run.
+      SimplexApp.context.schedulePeriodicServiceRestartWorker()
+      SimplexApp.context.schedulePeriodicWakeUp()
+      if (isBackgroundAllowed()) return
+      // Têkilî: ask on the first start and once after every update, never on every return to the app.
+      // It counts as asked only when the user answers (tekiliBackgroundAnswered); an alert that was covered
+      // or closed by other screens comes back on the next return. Afterwards the settings show a permanent notice.
+      if (appPrefs.tekiliBackgroundAskedVersion.get() == TEKILI_VERSION_CODE) return
+      appPrefs.backgroundServiceNoticeShown.set(true)
+      appPrefs.backgroundServiceBatteryNoticeShown.set(true)
+      if (isBackgroundRestricted()) {
+        if (showingIgnoreNotification && AlertManager.shared.hasAlertsShown()) return
+        showingIgnoreNotification = true
         showBGServiceNoticeSystemRestricted(mode, showOffAlert)
-        if (!appPrefs.backgroundServiceBatteryNoticeShown.get()) {
-          appPrefs.backgroundServiceBatteryNoticeShown.set(true)
-        }
-      } else if (mode.requiresIgnoringBattery && !isIgnoringBatteryOptimizations()) {
-        // the branch for users who have app installed, and have seen the service notice,
-        // but the battery optimization for the app is in OPTIMIZED state (Android 12+) AND the service is running
-        showBGServiceNoticeIgnoreOptimization(mode, showOffAlert)
-        if (!appPrefs.backgroundServiceBatteryNoticeShown.get()) {
-          appPrefs.backgroundServiceBatteryNoticeShown.set(true)
-        }
       } else {
-        // service or periodic mode was chosen and battery optimization is disabled
-        SimplexApp.context.schedulePeriodicServiceRestartWorker()
-        SimplexApp.context.schedulePeriodicWakeUp()
+        showBGServiceNoticeIgnoreOptimization(mode, showOffAlert)
       }
     }
+
+    private fun tekiliBackgroundAnswered() = ChatController.appPrefs.tekiliBackgroundAskedVersion.set(TEKILI_VERSION_CODE)
 
     private fun showBGServiceNotice(mode: NotificationsMode) = AlertManager.shared.showAlert {
       AlertDialog(
@@ -506,7 +492,7 @@ class SimplexService: Service() {
     private fun showBGServiceNoticeIgnoreOptimization(mode: NotificationsMode, showOffAlert: Boolean) {
       // that's workaround for situation when the app receives onPause/onResume events multiple times
       // (for example, after showing system alert for enabling notifications) which triggers showing that alert multiple times
-      if (showingIgnoreNotification) {
+      if (showingIgnoreNotification && AlertManager.shared.hasAlertsShown()) {
         return
       }
       showingIgnoreNotification = true
@@ -514,35 +500,26 @@ class SimplexService: Service() {
         val ignoreOptimization = {
           AlertManager.shared.hideAlert()
           showingIgnoreNotification = false
+          tekiliBackgroundAnswered()
           askAboutIgnoringBatteryOptimization()
         }
-        val disableNotifications = {
+        // Têkilî: "Later" only closes the question; the service stays on and the settings keep a notice
+        val later = {
           AlertManager.shared.hideAlert()
           showingIgnoreNotification = false
-          disableNotifications(mode, showOffAlert)
+          tekiliBackgroundAnswered()
         }
         AlertDialog(
-          onDismissRequest = disableNotifications,
+          onDismissRequest = later,
           title = {
             Row {
-              Icon(
-                painterResource(MR.images.ic_bolt),
-                contentDescription =
-                  if (mode == NotificationsMode.SERVICE) stringResource(MR.strings.icon_descr_instant_notifications) else stringResource(MR.strings.periodic_notifications),
-              )
-              Text(
-                if (mode == NotificationsMode.SERVICE) stringResource(MR.strings.service_notifications) else stringResource(MR.strings.periodic_notifications),
-                fontWeight = FontWeight.Bold
-              )
+              Icon(painterResource(MR.images.ic_bolt), contentDescription = null)
+              Text(stringResource(MR.strings.tekili_bg_title), fontWeight = FontWeight.Bold)
             }
           },
           text = {
             Column {
-              Text(
-                if (mode == NotificationsMode.SERVICE) annotatedStringResource(MR.strings.to_preserve_privacy_simplex_has_background_service_instead_of_push_notifications_it_uses_a_few_pc_battery) else annotatedStringResource(MR.strings.periodic_notifications_desc),
-                Modifier.padding(bottom = 8.dp)
-              )
-              Text(annotatedStringResource(MR.strings.turn_off_battery_optimization))
+              Text(stringResource(MR.strings.tekili_bg_text))
 
               if (platform.androidIsXiaomiDevice() && (mode == NotificationsMode.PERIODIC || mode == NotificationsMode.SERVICE)) {
                 Text(
@@ -553,10 +530,10 @@ class SimplexService: Service() {
             }
           },
           dismissButton = {
-            TextButton(onClick = disableNotifications) { Text(stringResource(MR.strings.disable_notifications_button), color = MaterialTheme.colors.error) }
+            TextButton(onClick = later) { Text(stringResource(MR.strings.tekili_bg_later)) }
           },
           confirmButton = {
-            TextButton(onClick = ignoreOptimization) { Text(stringResource(MR.strings.turn_off_battery_optimization_button)) }
+            TextButton(onClick = ignoreOptimization) { Text(stringResource(MR.strings.tekili_bg_allow)) }
           },
           shape = RoundedCornerShape(corner = CornerSize(25.dp))
         )
@@ -566,41 +543,34 @@ class SimplexService: Service() {
     private fun showBGServiceNoticeSystemRestricted(mode: NotificationsMode, showOffAlert: Boolean) = AlertManager.shared.showAlert {
       val unrestrict = {
         AlertManager.shared.hideAlert()
+        showingIgnoreNotification = false
+        tekiliBackgroundAnswered()
         askToUnrestrictBackground()
       }
-      val disableNotifications = {
+      // Têkilî: "Later" only closes the question; the service stays on and the settings keep a notice
+      val later = {
         AlertManager.shared.hideAlert()
-        disableNotifications(mode, showOffAlert)
+        showingIgnoreNotification = false
+        tekiliBackgroundAnswered()
       }
       AlertDialog(
-        onDismissRequest = disableNotifications,
+        onDismissRequest = later,
         title = {
           Row {
-            Icon(
-              painterResource(MR.images.ic_bolt),
-              contentDescription =
-              if (mode == NotificationsMode.SERVICE) stringResource(MR.strings.icon_descr_instant_notifications) else stringResource(MR.strings.periodic_notifications),
-            )
-            Text(
-              if (mode == NotificationsMode.SERVICE) stringResource(MR.strings.service_notifications) else stringResource(MR.strings.periodic_notifications),
-              fontWeight = FontWeight.Bold
-            )
+            Icon(painterResource(MR.images.ic_bolt), contentDescription = null)
+            Text(stringResource(MR.strings.tekili_bg_title), fontWeight = FontWeight.Bold)
           }
         },
         text = {
           Column {
-            Text(
-              annotatedStringResource(MR.strings.system_restricted_background_desc),
-              Modifier.padding(bottom = 8.dp)
-            )
-            Text(annotatedStringResource(MR.strings.system_restricted_background_warn))
+            Text(stringResource(MR.strings.tekili_bg_restricted_text))
           }
         },
         dismissButton = {
-          TextButton(onClick = disableNotifications) { Text(stringResource(MR.strings.disable_notifications_button), color = MaterialTheme.colors.error) }
+          TextButton(onClick = later) { Text(stringResource(MR.strings.tekili_bg_later)) }
         },
         confirmButton = {
-          TextButton(onClick = unrestrict) { Text(stringResource(MR.strings.turn_off_system_restriction_button)) }
+          TextButton(onClick = unrestrict) { Text(stringResource(MR.strings.tekili_bg_allow)) }
         },
         shape = RoundedCornerShape(corner = CornerSize(25.dp))
       )
@@ -681,7 +651,7 @@ class SimplexService: Service() {
 
     fun isBackgroundAllowed(): Boolean = isIgnoringBatteryOptimizations() && !isBackgroundRestricted()
 
-    private fun isIgnoringBatteryOptimizations(): Boolean {
+    fun isIgnoringBatteryOptimizations(): Boolean {
       val powerManager = androidAppContext.getSystemService(Application.POWER_SERVICE) as PowerManager
       return powerManager.isIgnoringBatteryOptimizations(androidAppContext.packageName)
     }
@@ -695,7 +665,7 @@ class SimplexService: Service() {
       }
     }
 
-    private fun askAboutIgnoringBatteryOptimization() {
+    fun askAboutIgnoringBatteryOptimization() {
       Intent().apply {
         @SuppressLint("BatteryLife")
         action = Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS
@@ -706,7 +676,7 @@ class SimplexService: Service() {
       }
     }
 
-    private fun askToUnrestrictBackground() {
+    fun askToUnrestrictBackground() {
       Intent().apply {
         action = Settings.ACTION_APPLICATION_DETAILS_SETTINGS
         data = Uri.parse("package:${androidAppContext.packageName}")

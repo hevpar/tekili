@@ -166,6 +166,9 @@ class AppPreferences {
   val tekiliWallpaperApplied = mkBoolPreference(SHARED_PREFS_TEKILI_WALLPAPER_APPLIED, false)
   val tekiliKilimApplied = mkBoolPreference(SHARED_PREFS_TEKILI_KILIM_APPLIED, false)
   val tekiliFunkVolumeKey = mkBoolPreference(SHARED_PREFS_TEKILI_FUNK_VOLUME_KEY, true) // Têkilî: volume-down key as push-to-talk in radio mode (on by default)
+  val tekiliErrorLog = mkStrPreference(SHARED_PREFS_TEKILI_ERROR_LOG, null) // Têkilî: last errors for "Report a problem" (TekiliErrorLog)
+  val tekiliBackgroundAskedVersion = mkIntPreference(SHARED_PREFS_TEKILI_BACKGROUND_ASKED_VERSION, 0) // Têkilî: app version that last asked about battery optimization
+  val tekiliNotificationsAskedVersion = mkIntPreference(SHARED_PREFS_TEKILI_NOTIFICATIONS_ASKED_VERSION, 0) // Têkilî: app version that last asked for the notification permission
   val networkShowSubscriptionPercentage = mkBoolPreference(SHARED_PREFS_NETWORK_SHOW_SUBSCRIPTION_PERCENTAGE, false)
   private val _networkProxy = mkStrPreference(SHARED_PREFS_NETWORK_PROXY_HOST_PORT, json.encodeToString(NetworkProxy()))
   val networkProxy: SharedPreference<NetworkProxy> = SharedPreference(
@@ -477,6 +480,9 @@ class AppPreferences {
     private const val SHARED_PREFS_TEKILI_WALLPAPER_APPLIED = "TekiliWallpaperApplied"
     private const val SHARED_PREFS_TEKILI_KILIM_APPLIED = "TekiliKilimApplied"
     private const val SHARED_PREFS_TEKILI_FUNK_VOLUME_KEY = "TekiliFunkVolumeKey"
+    private const val SHARED_PREFS_TEKILI_ERROR_LOG = "TekiliErrorLog"
+    private const val SHARED_PREFS_TEKILI_BACKGROUND_ASKED_VERSION = "TekiliBackgroundAskedVersion"
+    private const val SHARED_PREFS_TEKILI_NOTIFICATIONS_ASKED_VERSION = "TekiliNotificationsAskedVersion"
     private const val SHARED_PREFS_NETWORK_SHOW_SUBSCRIPTION_PERCENTAGE = "ShowSubscriptionPercentage"
     private const val SHARED_PREFS_NETWORK_PROXY_HOST_PORT = "NetworkProxyHostPort"
     private const val SHARED_PREFS_NETWORK_SESSION_MODE = "NetworkSessionMode"
@@ -1028,6 +1034,7 @@ object ChatController {
       // coroutine was cancelled already, no need to process response (helps with apiListMembers - very heavy query in large groups)
       interruptIfCancelled()
       val r = json.decodeFromString<API>(rStr)
+      if (r is API.Error) TekiliErrorLog.api(cmd.cmdType, r.err) // Têkilî: only command type and error class, never content
       if (log) {
         Log.d(TAG, "sendCmd response type ${r.responseType}")
         if (r is API.Result && ((r.res is CR.Response && !r.res.type.startsWith("call")) || r.res is CR.Invalid)) {
@@ -8946,7 +8953,8 @@ data class AppSettings(
     privacySaveLastDraft?.let { def.privacySaveLastDraft.set(it) }
     privacyProtectScreen?.let { def.privacyProtectScreen.set(it) }
     privacyMediaBlurRadius?.let { def.privacyMediaBlurRadius.set(it) }
-    notificationMode?.let { def.notificationsMode.set(it.toNotificationsMode()) }
+    // Têkilî: messages are always received by the background service; an imported OFF or PERIODIC is ignored
+    notificationMode?.let { def.notificationsMode.set(NotificationsMode.SERVICE) }
     notificationPreviewMode?.let { def.notificationPreviewMode.set(it.toNotificationPreviewMode().name) }
     webrtcPolicyRelay?.let { def.webrtcPolicyRelay.set(it) }
     webrtcICEServers?.let { def.webrtcIceServers.set(it.joinToString(separator = "\n")) }

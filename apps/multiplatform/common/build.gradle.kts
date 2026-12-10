@@ -191,6 +191,41 @@ buildConfig {
     // Têkilî: own onion servers (gradle.properties tekili.smp / tekili.xftp)
     buildConfigField("String", "TEKILI_SMP", "\"${(extra["tekili.smp"] as String).trim()}\"")
     buildConfigField("String", "TEKILI_XFTP", "\"${(extra["tekili.xftp"] as String).trim()}\"")
+    // Têkilî: address of the help contact for "Report a problem" (gradle.properties tekili.hilfe; empty = entry hidden)
+    val tekiliHilfe = (extra["tekili.hilfe"] as String).trim()
+    if (!Regex("[A-Za-z0-9:/._#=?&%+-]*").matches(tekiliHilfe)) throw GradleException("tekili.hilfe contains unexpected characters")
+    buildConfigField("String", "TEKILI_HILFE", "\"$tekiliHilfe\"")
+    // Têkilî: donation addresses for "Support" (gradle.properties tekili.spende.xmr / .btc / .sol; empty = way hidden)
+    val spendeXmr = ((extra.properties["tekili.spende.xmr"] as String?) ?: "").trim()
+    val spendeBtc = ((extra.properties["tekili.spende.btc"] as String?) ?: "").trim()
+    val spendeSol = ((extra.properties["tekili.spende.sol"] as String?) ?: "").trim()
+    val base58 = "[1-9A-HJ-NP-Za-km-z]"
+    if (spendeXmr.isNotEmpty() && !Regex("[48]$base58{94}|4$base58{105}").matches(spendeXmr)) throw GradleException("tekili.spende.xmr is not a Monero address")
+    if (spendeBtc.isNotEmpty() && !Regex("bc1[ac-hj-np-z02-9]{11,71}|[13]$base58{25,34}").matches(spendeBtc)) throw GradleException("tekili.spende.btc is not a Bitcoin address")
+    // A Solana address is a public key of 32 bytes in Base58 (usually 43 or 44 characters)
+    fun base58Length(s: String): Int? {
+      val alphabet = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz"
+      val bytes = ArrayList<Int>() // the number in base 256, lowest byte first, without leading zero bytes
+      for (c in s) {
+        var carry = alphabet.indexOf(c)
+        if (carry < 0) return null
+        for (j in bytes.indices) {
+          carry += bytes[j] * 58
+          bytes[j] = carry and 0xff
+          carry = carry shr 8
+        }
+        while (carry > 0) {
+          bytes.add(carry and 0xff)
+          carry = carry shr 8
+        }
+      }
+      return s.takeWhile { it == '1' }.length + bytes.size
+    }
+    if (spendeSol.isNotEmpty() && (spendeSol.length !in 32..44 || base58Length(spendeSol) != 32)) throw GradleException("tekili.spende.sol is not a Solana address")
+    buildConfigField("String", "TEKILI_SPENDE_XMR", "\"$spendeXmr\"")
+    buildConfigField("String", "TEKILI_SPENDE_BTC", "\"$spendeBtc\"")
+    buildConfigField("String", "TEKILI_SPENDE_SOL", "\"$spendeSol\"")
+    buildConfigField("int", "TEKILI_REVISION", "${extra["tekili.revision"]}")
   }
 }
 

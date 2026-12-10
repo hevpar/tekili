@@ -36,6 +36,8 @@ The complete list of Go modules compiled into `lyrebird` can be printed with `go
 | tor-android by the Guardian Project (`apps/multiplatform/vendor-maven/`) | 0.4.9.14 | BSD-3-Clause, with the licenses of the included parts | [tor-android-LICENSE.txt](docs/dependencies/tor/tor-android-LICENSE.txt) |
 | IPtProxy (obfs4 and Snowflake), from Maven Central | 5.7.0 | MIT | [iptproxy-LICENSE.txt](docs/dependencies/tor/iptproxy-LICENSE.txt) |
 
+Only the Java wrapper of tor-android was recompiled for Java 11. Its source (`TorService.java` from tag `v0.4.9.14`, `BuildConfig.java`) and the steps to rebuild the AAR are in `apps/multiplatform/vendor-maven/chat/tekili/vendor/tor-android/0.4.9.14/source/`; the rebuilt class files are byte-identical with javac 17.
+
 ## Typeface
 
 Albert Sans, SIL Open Font License 1.1 ([apps/multiplatform/common/AlbertSans-OFL.txt](apps/multiplatform/common/AlbertSans-OFL.txt)).

@@ -5,6 +5,15 @@ import SectionTextFooter
 import SectionView
 import SectionViewSelectable
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import dev.icerock.moko.resources.compose.painterResource
 import androidx.compose.material.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
@@ -24,55 +33,78 @@ import kotlin.collections.ArrayList
 fun NotificationsSettingsView(
   chatModel: ChatModel,
 ) {
-  NotificationsSettingsLayout(
-    notificationsMode = remember { chatModel.controller.appPrefs.notificationsMode.state },
-    showNotificationsMode = {
-      ModalManager.start.showModalCloseable(true) {
-        NotificationsModeView(chatModel.controller.appPrefs.notificationsMode.state) { changeNotificationsMode(it, chatModel) }
-      }
-    },
-  )
-}
-
-@Composable
-fun NotificationsSettingsLayout(
-  notificationsMode: State<NotificationsMode>,
-  showNotificationsMode: () -> Unit,
-) {
-  val modes = remember { notificationModes() }
-
+  // Têkilî: no choice of mode any more. Messages always arrive through the background service (NotificationsMode.SERVICE);
+  // "off" and "periodic" are gone from the interface. Here only the state and, if needed, the button to allow it.
   ColumnWithScrollBar {
     AppBarTitle(stringResource(MR.strings.notifications))
-    SectionView(null) {
-      if (appPlatform == AppPlatform.ANDROID) {
-        SettingsActionItemWithContent(null, stringResource(MR.strings.settings_notifications_mode_title), showNotificationsMode) {
-          Text(
-            modes.firstOrNull { it.value == notificationsMode.value }?.title ?: "",
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            color = MaterialTheme.colors.secondary
-          )
-        }
-      }
-    }
-    if (platform.androidIsXiaomiDevice() && (notificationsMode.value == NotificationsMode.PERIODIC || notificationsMode.value == NotificationsMode.SERVICE)) {
+    TekiliBackgroundHint(showWhenOk = true)
+    SectionTextFooter(stringResource(MR.strings.tekili_notifications_always))
+    if (platform.androidIsXiaomiDevice()) {
       SectionTextFooter(annotatedStringResource(MR.strings.xiaomi_ignore_battery_optimization))
     }
     SectionBottomSpacer()
   }
 }
 
+/**
+ * Têkilî: permanent, clearly visible notice while something keeps messages from arriving in the background
+ * (notifications off, background restricted, battery optimization). One button solves it; no repeated alerts.
+ * The state is checked again every two seconds while the notice is on screen, so it disappears right after allowing.
+ */
 @Composable
-fun NotificationsModeView(
-  notificationsMode: State<NotificationsMode>,
-  onNotificationsModeSelected: (NotificationsMode) -> Unit,
-) {
-  val modes = remember { notificationModes() }
-  ColumnWithScrollBar {
-    AppBarTitle(stringResource(MR.strings.settings_notifications_mode_title).lowercase().capitalize(Locale.current))
-    SectionViewSelectable(null, notificationsMode, modes, onNotificationsModeSelected)
-    if (platform.androidIsXiaomiDevice() && (notificationsMode.value == NotificationsMode.PERIODIC || notificationsMode.value == NotificationsMode.SERVICE)) {
-      SectionTextFooter(annotatedStringResource(MR.strings.xiaomi_ignore_battery_optimization))
+fun TekiliBackgroundHint(showWhenOk: Boolean = false) {
+  if (appPlatform != AppPlatform.ANDROID) return
+  var problem by remember { mutableStateOf(platform.androidTekiliBackgroundProblem()) }
+  LaunchedEffect(Unit) {
+    while (true) {
+      kotlinx.coroutines.delay(2000)
+      problem = platform.androidTekiliBackgroundProblem()
+    }
+  }
+  val p = problem
+  if (p == null) {
+    if (showWhenOk) {
+      Row(
+        Modifier.padding(horizontal = DEFAULT_PADDING, vertical = DEFAULT_PADDING_HALF).fillMaxWidth()
+          .background(TekiliGreen.copy(alpha = 0.12f), RoundedCornerShape(18.dp)).padding(14.dp),
+        verticalAlignment = Alignment.CenterVertically
+      ) {
+        Icon(painterResource(MR.images.ic_check), null, tint = tekiliTextGreen(), modifier = Modifier.size(22.dp))
+        Spacer(Modifier.width(12.dp))
+        Text(stringResource(MR.strings.tekili_notifications_ok), color = MaterialTheme.colors.onBackground, lineHeight = 21.sp)
+      }
+    }
+    return
+  }
+  Column(
+    Modifier.padding(horizontal = DEFAULT_PADDING, vertical = DEFAULT_PADDING_HALF).fillMaxWidth()
+      .background(TekiliGold.copy(alpha = 0.16f), RoundedCornerShape(18.dp))
+      .border(1.dp, TekiliGoldDeep.copy(alpha = 0.55f), RoundedCornerShape(18.dp))
+      .padding(14.dp)
+  ) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+      Icon(painterResource(MR.images.ic_warning), null, tint = TekiliGoldDeep, modifier = Modifier.size(22.dp))
+      Spacer(Modifier.width(10.dp))
+      Text(stringResource(MR.strings.tekili_bg_hint_title), fontWeight = FontWeight.SemiBold, color = MaterialTheme.colors.onBackground)
+    }
+    Spacer(Modifier.height(6.dp))
+    Text(
+      stringResource(when (p) {
+        TekiliBackgroundProblem.NOTIFICATIONS_OFF -> MR.strings.tekili_bg_hint_notifications
+        TekiliBackgroundProblem.RESTRICTED -> MR.strings.tekili_bg_hint_restricted
+        TekiliBackgroundProblem.BATTERY -> MR.strings.tekili_bg_hint_battery
+      }),
+      color = MaterialTheme.colors.onBackground, lineHeight = 21.sp
+    )
+    Spacer(Modifier.height(10.dp))
+    Button(
+      onClick = { platform.androidTekiliFixBackground(p) },
+      modifier = Modifier.heightIn(min = 44.dp),
+      shape = RoundedCornerShape(50),
+      elevation = null,
+      colors = ButtonDefaults.buttonColors(backgroundColor = TekiliGreenDeep, contentColor = Color.White)
+    ) {
+      Text(stringResource(MR.strings.tekili_bg_fix), fontWeight = FontWeight.SemiBold)
     }
   }
 }
@@ -87,33 +119,6 @@ fun NotificationPreviewView(
     AppBarTitle(stringResource(MR.strings.settings_notification_preview_title))
     SectionViewSelectable(null, notificationPreviewMode, previewModes, onNotificationPreviewModeSelected)
   }
-}
-
-// mode, name, description
-private fun notificationModes(): List<ValueTitleDesc<NotificationsMode>> {
-  val res = ArrayList<ValueTitleDesc<NotificationsMode>>()
-  res.add(
-    ValueTitleDesc(
-      NotificationsMode.OFF,
-      generalGetString(MR.strings.notifications_mode_off),
-      AnnotatedString(generalGetString(MR.strings.notifications_mode_off_desc)),
-    )
-  )
-  res.add(
-    ValueTitleDesc(
-      NotificationsMode.PERIODIC,
-      generalGetString(MR.strings.notifications_mode_periodic),
-      AnnotatedString(generalGetString(MR.strings.notifications_mode_periodic_desc)),
-    )
-  )
-  res.add(
-    ValueTitleDesc(
-      NotificationsMode.SERVICE,
-      generalGetString(MR.strings.notifications_mode_service),
-      AnnotatedString(generalGetString(MR.strings.notifications_mode_service_desc)),
-    )
-  )
-  return res
 }
 
 // preview mode, name, description

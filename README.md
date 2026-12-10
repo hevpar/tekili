@@ -14,7 +14,9 @@ Têkilî is a private messenger in Kurmanji, German and English, published by He
 
 ## Based on SimpleX Chat
 
-Têkilî is a modified version of the app of [SimpleX Chat](https://github.com/simplex-chat/simplex-chat) 7.1.3 by SimpleX Chat Ltd and contributors, licensed under the AGPL-3.0. The core libraries (encryption and protocol) are taken unchanged from the official signed SimpleX Chat **7.1.2** release; their complete source code is in this repository at tag `v7.1.2` (`git checkout v7.1.2`), and in the core it differs from `v7.1.3` only by a comment. `git diff v7.1.3 main -- apps/multiplatform` shows every change to the app. Têkilî is not affiliated with or endorsed by SimpleX Chat Ltd; how the encryption and the protocol work is documented at <https://simplex.chat>. Licenses of all included third-party components: [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
+Têkilî is a modified version of the app of [SimpleX Chat](https://github.com/simplex-chat/simplex-chat) 7.1.3 by SimpleX Chat Ltd and contributors, licensed under the AGPL-3.0. The core libraries (encryption and protocol) are taken unchanged from the official signed SimpleX Chat **7.1.2** release; their complete source code is in this repository at tag `v7.1.2` (`git checkout v7.1.2`), and in the core it differs from `v7.1.3` only by a comment. `git diff v7.1.3 main -- apps/multiplatform` shows every change to the app. Têkilî is not affiliated with or endorsed by SimpleX Chat Ltd; how the encryption and the protocol work is documented at <https://simplex.chat>. Licenses of all included third-party components: [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md). The Haskell dependencies of the core are the ones pinned in `cabal.project` at tags `v7.1.2` and `v7.1.3`.
+
+Modified by Hevpar, 2026.
 
 ## Download and verification
 
@@ -52,7 +54,7 @@ unzip -j simplex-aarch64.apk 'lib/arm64-v8a/libsimplex.so' 'lib/arm64-v8a/libsup
 
 SHA-256 of the release files: `simplex-aarch64.apk` 1ce128d20ba2eb5c15117fa9cd3017d90481d161b3681b6fa95c1ad4dd107e3a, `simplex-armv7a.apk` 8c79b41586c881073f141494828580c804375621f3786bc460f8c081511d572c, `simplex-desktop-ubuntu-24_04-x86_64.deb` 9185b6fe3bc19e5f2104b7679ac03a7fd07ef5d608d1e42fe686f8cbabdfabdb.
 
-**3. Android.** `scripts/build.sh android` runs `./gradlew assembleFossRelease` in `apps/multiplatform`. The unsigned APKs are in `apps/multiplatform/android/build/outputs/apk/foss/release/`. Sign them with your own key (`apksigner sign`); installed copies of Têkilî only accept updates signed with the key above.
+**3. Android.** `scripts/build.sh android` runs `./gradlew assembleFossRelease` in `apps/multiplatform`. The release builds set the Hevpar servers with `-Ptekili.smp=… -Ptekili.xftp=…` (and the help contact and donation addresses with `-Ptekili.hilfe=…`, `-Ptekili.spende.xmr=…`, `-Ptekili.spende.btc=…`, `-Ptekili.spende.sol=…`). Without the server values the app uses the preset SimpleX servers over Tor. Without `tekili.hilfe` it hides “Report a problem”; “Support” is hidden only when all three donation values are empty. The unsigned APKs are in `apps/multiplatform/android/build/outputs/apk/foss/release/`. Sign them with your own key (`apksigner sign`); installed copies of Têkilî only accept updates signed with the key above.
 
 To get compressed and signed packages like the releases, set the compression level in `apps/multiplatform/local.properties` and build there with your keystore. `scripts/android/compress-and-sign-apk.sh` then repacks, aligns and signs the packages; the result is `tekili.apk` (arm64) and `tekili-armv7a.apk` in the same folder:
 

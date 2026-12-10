@@ -77,6 +77,7 @@ class SimplexApp: Application(), LifecycleEventObserver {
     initMultiplatform()
     reconfigureBroadcastReceivers()
     runMigrations()
+    tekiliAlwaysService()
     tmpDir.deleteRecursively()
     tmpDir.mkdir()
     deleteOldChatArchive()
@@ -187,6 +188,20 @@ class SimplexApp: Application(), LifecycleEventObserver {
       return@launch
     }
     MessagesFetcherWorker.scheduleWork()
+  }
+
+  /**
+   * Têkilî: messages always arrive via the background service, without a choice.
+   * Installations that had "off" or "periodic" are switched to the service on start (once, afterwards nothing changes).
+   * The service itself is started later as usual, when the chat is running (androidChatInitializedAndStarted).
+   */
+  private fun tekiliAlwaysService() {
+    if (appPrefs.notificationsMode.get() == NotificationsMode.SERVICE) return
+    Log.i(TAG, "Têkilî: switching notifications mode to SERVICE")
+    appPrefs.notificationsMode.set(NotificationsMode.SERVICE)
+    SimplexService.StartReceiver.toggleReceiver(true)
+    SimplexService.AppUpdateReceiver.toggleReceiver(true)
+    MessagesFetcherWorker.cancelAll(withLog = false)
   }
 
   companion object {
@@ -394,6 +409,29 @@ class SimplexApp: Application(), LifecycleEventObserver {
       }
 
       override fun androidCreateActiveCallState(): Closeable = ActiveCallState()
+
+      override fun androidTekiliBackgroundProblem(): TekiliBackgroundProblem? = when {
+        !androidx.core.app.NotificationManagerCompat.from(androidAppContext).areNotificationsEnabled() -> TekiliBackgroundProblem.NOTIFICATIONS_OFF
+        SimplexService.isBackgroundRestricted() -> TekiliBackgroundProblem.RESTRICTED
+        !SimplexService.isIgnoringBatteryOptimizations() -> TekiliBackgroundProblem.BATTERY
+        else -> null
+      }
+
+      override fun androidTekiliFixBackground(problem: TekiliBackgroundProblem) {
+        try {
+          when (problem) {
+            TekiliBackgroundProblem.NOTIFICATIONS_OFF -> androidAppContext.startActivity(
+              Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                .putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, androidAppContext.packageName)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            )
+            TekiliBackgroundProblem.RESTRICTED -> SimplexService.askToUnrestrictBackground()
+            TekiliBackgroundProblem.BATTERY -> SimplexService.askAboutIgnoringBatteryOptimization()
+          }
+        } catch (e: Exception) {
+          Log.e(TAG, "androidTekiliFixBackground: ${e.javaClass.simpleName}")
+        }
+      }
 
       override val androidApiLevel: Int get() = Build.VERSION.SDK_INT
 

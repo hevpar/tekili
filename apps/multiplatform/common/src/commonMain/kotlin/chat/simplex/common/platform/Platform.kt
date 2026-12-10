@@ -54,8 +54,15 @@ interface PlatformInterface {
   val androidIsPlayStoreBuild: Boolean get() = false
   @Composable fun androidLockPortraitOrientation() {}
   suspend fun androidAskToAllowBackgroundCalls(): Boolean = true
+  // Têkilî: what still keeps messages from arriving in the background (null = everything allowed)
+  fun androidTekiliBackgroundProblem(): TekiliBackgroundProblem? = null
+  // Têkilî: opens the system question or settings page that solves [problem]
+  fun androidTekiliFixBackground(problem: TekiliBackgroundProblem) {}
   @Composable fun desktopShowAppUpdateNotice() {}
 }
+/** Têkilî: reasons why messages can arrive late (Android only). */
+enum class TekiliBackgroundProblem { NOTIFICATIONS_OFF, RESTRICTED, BATTERY }
+
 /**
  * Multiplatform project has separate directories per platform + common directory that contains directories per platform + common for all of them.
  * This means that we can not call code from `android` directory via code from `common/androidMain` directory. So this is a way to do it:

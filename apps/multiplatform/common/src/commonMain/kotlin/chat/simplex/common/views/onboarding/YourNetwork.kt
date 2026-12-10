@@ -53,7 +53,7 @@ fun YourNetworkView(chatModel: ChatModel) {
     OnboardingSharedState.selectedOperatorIds = selectedOperatorIds.value
   }
 
-  val notificationMode = rememberSaveable { mutableStateOf(NotificationsMode.default) }
+  val notificationMode = rememberSaveable { mutableStateOf(NotificationsMode.SERVICE) }
 
   if (appPlatform.isDesktop) {
     YourNetworkDesktop(serverOperators, selectedOperatorIds)
@@ -102,11 +102,7 @@ fun YourNetworkView(chatModel: ChatModel) {
                     ChooseServerOperators(serverOperators, selectedOperatorIds, close)
                   }
                 }
-                ConfigureNotificationsButton(notificationMode) {
-                  ModalManager.fullscreen.showModalCloseable { close ->
-                    SetNotificationsMode(notificationMode, close)
-                  }
-                }
+                // Têkilî: no choice of notification mode, messages always arrive via the background service
               }
             }
           },
