@@ -165,6 +165,7 @@ class AppPreferences {
   val tekiliServersApplied = mkStrPreference(SHARED_PREFS_TEKILI_SERVERS_APPLIED, null)
   val tekiliWallpaperApplied = mkBoolPreference(SHARED_PREFS_TEKILI_WALLPAPER_APPLIED, false)
   val tekiliKilimApplied = mkBoolPreference(SHARED_PREFS_TEKILI_KILIM_APPLIED, false)
+  val tekiliHausApplied = mkBoolPreference(SHARED_PREFS_TEKILI_HAUS_APPLIED, false) // Têkilî: house photo back as default (39507)
   val tekiliFunkVolumeKey = mkBoolPreference(SHARED_PREFS_TEKILI_FUNK_VOLUME_KEY, true) // Têkilî: volume-down key as push-to-talk in radio mode (on by default)
   val tekiliErrorLog = mkStrPreference(SHARED_PREFS_TEKILI_ERROR_LOG, null) // Têkilî: last errors for "Report a problem" (TekiliErrorLog)
   val tekiliBackgroundAskedVersion = mkIntPreference(SHARED_PREFS_TEKILI_BACKGROUND_ASKED_VERSION, 0) // Têkilî: app version that last asked about battery optimization
@@ -479,6 +480,7 @@ class AppPreferences {
     private const val SHARED_PREFS_TEKILI_SERVERS_APPLIED = "TekiliServersApplied"
     private const val SHARED_PREFS_TEKILI_WALLPAPER_APPLIED = "TekiliWallpaperApplied"
     private const val SHARED_PREFS_TEKILI_KILIM_APPLIED = "TekiliKilimApplied"
+    private const val SHARED_PREFS_TEKILI_HAUS_APPLIED = "TekiliHausApplied"
     private const val SHARED_PREFS_TEKILI_FUNK_VOLUME_KEY = "TekiliFunkVolumeKey"
     private const val SHARED_PREFS_TEKILI_ERROR_LOG = "TekiliErrorLog"
     private const val SHARED_PREFS_TEKILI_BACKGROUND_ASKED_VERSION = "TekiliBackgroundAskedVersion"
@@ -778,7 +780,7 @@ object ChatController {
       TekiliServers.applyIfNeeded(null, user.userId)
       TekiliCleanup.removeSimplexTeamCard(null) // Têkilî: no "Ask SimpleX Team" card
       TekiliFunk.sweepStale(null) // Têkilî: leftovers of an aborted radio session
-      withContext(Dispatchers.Main) { TekiliCleanup.applyWallpaperOnce() } // Têkilî: photo as chat background // Têkilî: preset own onion servers (once per user)
+      withContext(Dispatchers.Main) { TekiliCleanup.applyWallpaperOnce() } // Têkilî: house photo as chat background where nobody chose another one
     } catch (e: Throwable) {
       Log.e(TAG, "failed starting chat $e")
       throw e

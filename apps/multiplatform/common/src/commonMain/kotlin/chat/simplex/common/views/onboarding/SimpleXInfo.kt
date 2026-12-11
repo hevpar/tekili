@@ -48,10 +48,8 @@ fun SimpleXInfo(chatModel: ChatModel, onboarding: Boolean = true) {
     } else {
       CompositionLocalProvider(LocalAppBarHandler provides rememberAppBarHandler()) {
         ModalView({}, showClose = false, showAppBar = false) {
-          SimpleXInfoLayout(
-            user = chatModel.currentUser.value,
-            onboardingStage = chatModel.controller.appPrefs.onboardingStage
-          )
+          // Têkilî: first screen "Deng" (greetings become one sign, motto card, start, languages)
+          TekiliWelcome(chatModel, chatModel.currentUser.value, chatModel.controller.appPrefs.onboardingStage)
         }
       }
     }

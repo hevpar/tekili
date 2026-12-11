@@ -4,7 +4,8 @@ import chat.simplex.common.BuildConfigCommon
 import chat.simplex.common.model.*
 import chat.simplex.common.ui.theme.*
 import chat.simplex.common.views.helpers.TEKILI_WALLPAPER
-import chat.simplex.common.views.helpers.PresetWallpaper
+import chat.simplex.common.views.helpers.TEKILI_KILIM
+import chat.simplex.common.views.helpers.WallpaperScaleType
 import chat.simplex.common.model.ChatController.appPrefs
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -82,22 +83,41 @@ object TekiliServers {
  */
 object TekiliCleanup {
   /**
-   * One-time: set the chat background in stored app themes to the "Kilîm" pattern.
-   * Only the earlier Têkilî photo or a missing background is replaced; user-chosen images and patterns stay.
+   * One-time (39507): the house photo is the default chat background again.
+   * Stored app themes that still show the untouched "Kilîm" pattern (set automatically in 39501) get the photo.
+   * Kept: own images, every other pattern, "no background", changed scale or colours of the pattern,
+   * and the pattern when an own image is also stored for the same theme (then the person used the picker).
+   * Per-profile and per-chat themes are always a choice and stay as they are.
    */
   fun applyWallpaperOnce() {
-    if (appPrefs.tekiliKilimApplied.get()) return
+    if (appPrefs.tekiliHausApplied.get()) return
     runCatching {
-      val wp = ThemeWallpaper(preset = PresetWallpaper.KILIM.filename)
-      val updated = appPrefs.themeOverrides.get().map {
-        if (it.wallpaper == null || it.wallpaper.imageFile == TEKILI_WALLPAPER) it.copy(wallpaper = wp) else it
-      }
-      appPrefs.themeOverrides.set(updated)
+      val neverMigrated = !appPrefs.tekiliWallpaperApplied.get() && !appPrefs.tekiliKilimApplied.get()
+      val before = appPrefs.themeOverrides.get()
+      val updated = withHausDefault(before, neverMigrated)
+      if (updated != before) appPrefs.themeOverrides.set(updated)
+      appPrefs.tekiliHausApplied.set(true)
       appPrefs.tekiliKilimApplied.set(true)
       appPrefs.tekiliWallpaperApplied.set(true)
-      ThemeManager.applyTheme(appPrefs.currentTheme.get() ?: DefaultTheme.SYSTEM_THEME_NAME)
+      if (updated != before) ThemeManager.applyTheme(appPrefs.currentTheme.get() ?: DefaultTheme.SYSTEM_THEME_NAME)
     }.onFailure { Log.e(TAG, "Têkilî: wallpaper default failed: ${it.javaClass.simpleName}") }
   }
+
+  val hausWallpaper = ThemeWallpaper(imageFile = TEKILI_WALLPAPER, scaleType = WallpaperScaleType.FILL)
+
+  /** Pure part of [applyWallpaperOnce], see there. [neverMigrated]: no earlier Têkilî background step ran on this device. */
+  fun withHausDefault(overrides: List<ThemeOverrides>, neverMigrated: Boolean): List<ThemeOverrides> =
+    overrides.map { o ->
+      val w = o.wallpaper
+      val ownImageInSameTheme = overrides.any { it.themeId != o.themeId && it.base == o.base && it.wallpaper?.imageFile != null }
+      val untouchedKilim = w != null && w.preset == TEKILI_KILIM &&
+          w.scale == null && w.background == null && w.tint == null
+      when {
+        untouchedKilim && !ownImageInSameTheme -> o.copy(wallpaper = hausWallpaper)
+        w == null && neverMigrated && !ownImageInSameTheme -> o.copy(wallpaper = hausWallpaper)
+        else -> o
+      }
+    }
 
   private const val SIMPLEX_TEAM_LINK_PART = "PQUV2eL0t7OStZOoAsPEV2QYWt4-xilbakvGUGOItUo"
 

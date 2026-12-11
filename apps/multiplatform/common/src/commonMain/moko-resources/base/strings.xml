@@ -3525,4 +3525,6 @@
   <string name="tekili_support_copy">Copy</string>
   <string name="tekili_support_sol_text">Solana payments are publicly visible in the blockchain.</string>
   <string name="tekili_support_use_monero">For an anonymous donation, use Monero.</string>
+  <string name="tekili_welcome_motto">We began with the youth, and with the youth we will prevail!</string>
+  <string name="tekili_welcome_greetings">Greetings from Amed, Hewlêr, Qamişlo, Mehabad, Paris and Stockholm come together in Têkilî.</string>
 </resources>

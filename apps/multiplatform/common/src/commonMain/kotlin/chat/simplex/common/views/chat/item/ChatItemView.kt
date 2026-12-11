@@ -48,7 +48,8 @@ val msgTailWidthDp = 9.dp
 private val msgTailMinHeightDp = msgTailWidthDp * 1.254f // ~56deg
 private val msgTailMaxHeightDp = msgTailWidthDp * 1.732f // 60deg
 
-val chatEventStyle = SpanStyle(fontSize = 12.sp, fontWeight = FontWeight.Light, color = CurrentColors.value.colors.secondary)
+// Têkilî: event lines lie on the house photo; darker grey in light themes and normal weight keep them readable (WCAG AA on their plate)
+val chatEventStyle: SpanStyle get() = SpanStyle(fontSize = 12.sp, fontWeight = FontWeight.Normal, color = tekiliEventColor())
 
 fun chatEventText(ci: ChatItem, isChannel: Boolean = false, ts: AnnotatedString): AnnotatedString =
   chatEventText(ci.content.text(isChannel), ts)
@@ -657,7 +658,7 @@ fun ChatItemView(
                 buildAnnotatedString {
                   withStyle(chatEventStyle.copy(fontWeight = FontWeight.Bold)) { append(cItem.content.text(cInfo.isChannel)) }
                 },
-                Modifier.padding(chatEventPadding()),
+                Modifier.tekiliEventPlate().padding(chatEventPadding()),
                 style = chatEventTextStyle()
               )
             }
@@ -688,7 +689,7 @@ fun ChatItemView(
                 buildAnnotatedString {
                   withStyle(chatEventStyle) { append(annotatedStringResource(sId)) }
                 },
-                Modifier.padding(chatEventPadding()),
+                Modifier.tekiliEventPlate().padding(chatEventPadding()),
                 style = chatEventTextStyle()
               )
             }

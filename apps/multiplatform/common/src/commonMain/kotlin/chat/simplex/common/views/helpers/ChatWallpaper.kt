@@ -31,7 +31,7 @@ enum class PresetWallpaper(
   val colors: Map<DefaultTheme, ThemeColors>,
 ) {
   // Têkilî: own background "Kilîm" (stepped diamonds as in a woven kilim), calm enough for any text
-  KILIM(MR.images.wallpaper_kilim, "kilim", 0.36f,
+  KILIM(MR.images.wallpaper_kilim, TEKILI_KILIM, 0.36f,
     mapOf(
       DefaultTheme.LIGHT to "#ffF7F3E8".colorFromReadableHex(),
       DefaultTheme.DARK to "#ff0D1A14".colorFromReadableHex(),
@@ -303,10 +303,24 @@ fun wallpaperBackgrounds(light: String): Map<DefaultTheme, Color> =
   )
 
 @Serializable
-/** Têkilî: earlier default background (photo). Kept as a resource so stored themes keep working. */
+/** Têkilî: default chat background, the house photo. Built into the app as a resource, never a file in the wallpaper folder. */
 const val TEKILI_WALLPAPER = "tekili_haus"
-/** Têkilî: the default chat background is the "Kilîm" pattern (text stays readable in light and dark). */
-fun tekiliWallpaperType(): WallpaperType = WallpaperType.Preset(PresetWallpaper.KILIM.filename, null)
+/** Têkilî: file name of the "Kilîm" pattern (default from 39501 to 39506). */
+const val TEKILI_KILIM = "kilim"
+/** Têkilî: the default chat background is the house photo (filled), dimmed in dark themes by [tekiliHausTint]. */
+fun tekiliWallpaperType(): WallpaperType = WallpaperType.Image(TEKILI_WALLPAPER, null, WallpaperScaleType.FILL)
+
+fun WallpaperType?.isTekiliHaus(): Boolean = this is WallpaperType.Image && filename == TEKILI_WALLPAPER
+
+/**
+ * Têkilî: veil over the house photo so that text drawn directly on the background (dates, group events) stays readable.
+ * Light: a little white over the photo; dark themes: mostly black, the photo stays recognisable.
+ */
+fun tekiliHausTint(theme: DefaultTheme): Color = when (theme) {
+  DefaultTheme.LIGHT -> Color(0x33FFFFFF)
+  DefaultTheme.DARK, DefaultTheme.SIMPLEX -> Color(0xA6000000)
+  DefaultTheme.BLACK -> Color(0xBF000000)
+}
 
 enum class WallpaperScaleType(val contentScale: ContentScale, val text: StringResource) {
   @SerialName("fill") FILL(ContentScale.Crop, MR.strings.wallpaper_scale_fill),
@@ -380,6 +394,8 @@ sealed class WallpaperType {
   fun defaultTintColor(theme: DefaultTheme): Color =
     if (this is Preset) {
       (PresetWallpaper.from(filename) ?: PresetWallpaper.CATS).tint[theme]!!
+    } else if (this.isTekiliHaus()) {
+      tekiliHausTint(theme)
     } else if (this is Image && scaleType == WallpaperScaleType.REPEAT) {
       Color.Transparent
     } else {

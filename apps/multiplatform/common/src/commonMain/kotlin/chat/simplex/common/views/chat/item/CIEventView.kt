@@ -1,11 +1,14 @@
 package chat.simplex.common.views.chat.item
 
 import androidx.compose.desktop.ui.tooling.preview.Preview
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.*
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -14,12 +17,20 @@ import chat.simplex.common.ui.theme.*
 
 @Composable
 fun CIEventView(text: AnnotatedString) {
-  Text(text, Modifier.padding(chatEventPadding()), style = chatEventTextStyle(MaterialTheme.typography.body1.copy(lineHeight = 22.sp)), maxLines = if (LocalTerminalLayout.current) Int.MAX_VALUE else 4)
+  Text(text, Modifier.tekiliEventPlate().padding(chatEventPadding()), style = chatEventTextStyle(MaterialTheme.typography.body1.copy(lineHeight = 22.sp)), maxLines = if (LocalTerminalLayout.current) Int.MAX_VALUE else 4)
 }
 
 @Composable
 fun chatEventTextStyle(base: TextStyle = LocalTextStyle.current): TextStyle =
   base.merge(chatTextStyle(12.sp, MaterialTheme.colors.secondary))
+
+/** Têkilî: calm plate behind event lines and dates, so they stay readable on the chat background photo. */
+@Composable
+fun Modifier.tekiliEventPlate(): Modifier =
+  if (LocalTerminalLayout.current) this else this.background(MaterialTheme.colors.background.copy(alpha = 0.86f), RoundedCornerShape(12.dp))
+
+/** Têkilî: grey of event lines, darker in light themes (the SimpleX grey reaches only about 3.5:1 on white). */
+fun tekiliEventColor(): Color = if (CurrentColors.value.colors.isLight) Color(0xFF5C5857) else CurrentColors.value.colors.secondary
 
 @Composable
 fun chatEventPadding(): PaddingValues =

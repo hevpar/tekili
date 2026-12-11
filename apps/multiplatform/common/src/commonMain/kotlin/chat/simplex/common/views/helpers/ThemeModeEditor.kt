@@ -88,9 +88,15 @@ fun ModalData.UserWallpaperEditor(
     }
     val onChooseType: (WallpaperType?) -> Unit = { type: WallpaperType? ->
       when {
+        // Têkilî: house photo (built in), set directly instead of copying the image slot of the app theme
+        type.isTekiliHaus() -> {
+          globalThemeUsed.value = false
+          ThemeManager.applyWallpaper(type, themeModeOverride)
+          withBGApi { save(applyToMode.value, themeModeOverride.value) }
+        }
         // don't have image in parent or already selected wallpaper with custom image
         type is WallpaperType.Image && chatModel.remoteHostId() != null -> { /* do nothing */ }
-        type is WallpaperType.Image && (wallpaperType is WallpaperType.Image || currentColors(type).wallpaper.type.image == null) -> withLongRunningApi { importWallpaperLauncher.launch("image/*") }
+        type is WallpaperType.Image && (wallpaperType is WallpaperType.Image || currentColors(type).wallpaper.type.image == null || currentColors(type).wallpaper.type.isTekiliHaus()) -> withLongRunningApi { importWallpaperLauncher.launch("image/*") }
         type is WallpaperType.Image -> onTypeCopyFromSameTheme(currentColors(type).wallpaper.type)
         themeModeOverride.value.type != type || currentTheme.wallpaper.type != type -> onTypeCopyFromSameTheme(type)
         else -> onTypeChange(type)
@@ -359,8 +365,14 @@ fun ModalData.ChatWallpaperEditor(
         currentColors = { type -> currentColors(type) },
         onChooseType = { type ->
           when {
+            // Têkilî: house photo (built in), set directly instead of copying the image slot of the app theme
+            type.isTekiliHaus() -> {
+              globalThemeUsed.value = false
+              ThemeManager.applyWallpaper(type, themeModeOverride)
+              withBGApi { save(applyToMode.value, themeModeOverride.value) }
+            }
             type is WallpaperType.Image && chatModel.remoteHostId() != null -> { /* do nothing */ }
-            type is WallpaperType.Image && ((themeModeOverride.value.type is WallpaperType.Image && !globalThemeUsed.value) || currentColors(type).wallpaper.type.image == null) -> {
+            type is WallpaperType.Image && ((themeModeOverride.value.type is WallpaperType.Image && !globalThemeUsed.value) || currentColors(type).wallpaper.type.image == null || currentColors(type).wallpaper.type.isTekiliHaus()) -> {
               withLongRunningApi { importWallpaperLauncher.launch("image/*") }
             }
             type is WallpaperType.Image -> {

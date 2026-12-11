@@ -34,7 +34,7 @@ fun CIMemberCreatedContactView(
 
   ChatEventWithMeta(chatItem) { separator, ts ->
     Row(
-      Modifier.padding(chatEventPadding()),
+      Modifier.tekiliEventPlate().padding(chatEventPadding()),
       verticalAlignment = Alignment.CenterVertically,
       horizontalArrangement = Arrangement.spacedBy(4.dp)
     ) {

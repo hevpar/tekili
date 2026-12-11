@@ -598,7 +598,7 @@ data class ThemeModeOverride (
       ThemeModeOverride(
         mode = mode,
         colors = ThemeOverrides(base = base).withFilledColors(base, null, null, null, null, null),
-        wallpaper = ThemeWallpaper(preset = PresetWallpaper.KILIM.filename) // Têkilî
+        wallpaper = ThemeWallpaper(imageFile = TEKILI_WALLPAPER, scaleType = WallpaperScaleType.FILL) // Têkilî: house photo
       )
   }
 }
@@ -693,7 +693,7 @@ val DarkColorPaletteApp = AppColors(
 val LightColorPalette = lightColors(
   primary = SimplexBlue,  // If this value changes also need to update #0088ff in string resource files
   primaryVariant = SimplexBlue,
-  secondary = HighOrLowlight,
+  secondary = Color(0xFF6B6766), // Têkilî: darker grey, about 5:1 on white and paper (SimpleX grey reaches only 3.5:1)
   secondaryVariant = LightGray,
   error = Color.Red,
 //  background = Color.White,

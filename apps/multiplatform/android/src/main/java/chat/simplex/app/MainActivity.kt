@@ -59,9 +59,18 @@ class MainActivity: FragmentActivity() {
     setContent {
       AppScreen()
     }
+    // Têkilî: after a language change (recreate) the system bar insets reached the screens as zero; ask for them again
+    window.decorView.post { window.decorView.requestApplyInsets() }
     SimplexApp.context.schedulePeriodicServiceRestartWorker()
     SimplexApp.context.schedulePeriodicWakeUp()
     TekiliNuvekirin.liSerDestpeke(this, intent?.getBooleanExtra(TekiliNuvekirin.EXTRA, false) == true)
+  }
+
+  // Têkilî: the activity handles uiMode itself (no recreate). Android then hands over the system configuration,
+  // so the pages fell back to the phone language until restart. Apply the chosen app language again.
+  override fun onConfigurationChanged(newConfig: android.content.res.Configuration) {
+    super.onConfigurationChanged(newConfig)
+    applyAppLocale(ChatModel.controller.appPrefs.appLanguage)
   }
 
   override fun onNewIntent(intent: Intent) {

@@ -395,6 +395,30 @@ object AppearanceScope {
         }
       }
 
+      // Têkilî: the house photo has its own tile, so it can be chosen again after any other background
+      @Composable
+      fun HausItem() {
+        val checked = selectedWallpaper.isTekiliHaus()
+        val haus = tekiliWallpaperType()
+        Box(
+          Modifier
+            .size(width, height)
+            .clip(RoundedCornerShape(percent = cornerRadius))
+            .border(1.dp, if (checked) MaterialTheme.colors.primary.copy(0.8f) else MaterialTheme.colors.onBackground.copy(if (isInDarkTheme()) 0.2f else 0.1f), RoundedCornerShape(percent = cornerRadius))
+            .clickable { onChooseType(haus) },
+          contentAlignment = Alignment.Center
+        ) {
+          ChatThemePreview(
+            baseTheme,
+            haus.image,
+            haus,
+            withMessages = false,
+            backgroundColor = if (checked) activeBackgroundColor ?: MaterialTheme.wallpaper.background else null,
+            tintColor = if (checked) activeTintColor ?: MaterialTheme.wallpaper.tint else null
+          )
+        }
+      }
+
       @Composable
       fun OwnBackgroundItem(type: WallpaperType?) {
         val overrides = remember(type, baseTheme, CurrentColors.collectAsState().value.wallpaper) {
@@ -403,14 +427,15 @@ object AppearanceScope {
         val appWallpaper = overrides.wallpaper
         val backgroundColor = appWallpaper.background
         val tintColor = appWallpaper.tint
-        val wallpaperImage = appWallpaper.type.image
-        val checked = type is WallpaperType.Image && wallpaperImage != null
+        // Têkilî: the house photo is shown by its own tile; this tile is only for a photo from the phone
+        val wallpaperImage = if (appWallpaper.type.isTekiliHaus()) null else appWallpaper.type.image
+        val checked = type is WallpaperType.Image && !type.isTekiliHaus() && wallpaperImage != null
         val remoteHostConnected = chatModel.remoteHostId != null
         Box(
           Modifier
             .size(width, height)
             .clip(RoundedCornerShape(percent = cornerRadius))
-            .border(1.dp, if (type is WallpaperType.Image) MaterialTheme.colors.primary.copy(0.8f) else MaterialTheme.colors.onBackground.copy(0.1f), RoundedCornerShape(percent = cornerRadius))
+            .border(1.dp, if (checked) MaterialTheme.colors.primary.copy(0.8f) else MaterialTheme.colors.onBackground.copy(0.1f), RoundedCornerShape(percent = cornerRadius))
             .clickable { onChooseType(WallpaperType.Image("", null, null)) },
           contentAlignment = Alignment.Center
         ) {
@@ -434,6 +459,9 @@ object AppearanceScope {
 
       item {
         BackgroundItem(null)
+      }
+      item {
+        HausItem()
       }
       items(items = backgrounds) { background ->
         BackgroundItem(background)
@@ -459,7 +487,7 @@ object AppearanceScope {
       val gridPadding = 12.dp
       val cardPadding = if (LocalCardScreen.current) CARD_PADDING * 2 else 0.dp
       val itemSize = (DEFAULT_START_MODAL_WIDTH * fontSizeSqrtMultiplier - cardPadding - gridPadding * 5) / 4
-      val rows = ceil((PresetWallpaper.entries.size + if (terminal) 1 else 2) / 4f).roundToInt()
+      val rows = ceil((PresetWallpaper.entries.size + if (terminal) 2 else 3) / 4f).roundToInt()
       LazyVerticalGrid(
         columns = GridCells.Fixed(4),
         Modifier.height(itemSize * rows + gridPadding * (rows + 1)),
@@ -556,10 +584,17 @@ object AppearanceScope {
 
     val onChooseType: (WallpaperType?, FileChooserLauncher) -> Unit = { type: WallpaperType?, importWallpaperLauncher: FileChooserLauncher ->
       when {
+        // Têkilî: house photo (built in). It takes the image place of the app theme, so an own photo stored there is removed.
+        type.isTekiliHaus() -> {
+          val ownImage = if (themeUserDestination.value == null) appPrefs.themeOverrides.get().sameTheme(type, baseTheme.themeName)?.wallpaper?.imageFile else null
+          onTypeChange(type)
+          if (ownImage != null && ownImage != TEKILI_WALLPAPER) removeWallpaperFile(ownImage)
+        }
         // don't have image in parent or already selected wallpaper with custom image
         type is WallpaperType.Image &&
             ((wallpaperType is WallpaperType.Image && themeUserDestination.value?.second != null && chatModel.remoteHostId() == null) ||
                 currentColors(type).wallpaper.type.image == null ||
+                currentColors(type).wallpaper.type.isTekiliHaus() || // Têkilî: "+" always picks a photo from the phone
                 (currentColors(type).wallpaper.type.image != null && CurrentColors.value.wallpaper.type is WallpaperType.Image && themeUserDestination.value == null)) ->
           withLongRunningApi { importWallpaperLauncher.launch("image/*") }
         type is WallpaperType.Image && themeUserDestination.value == null -> onTypeChange(currentColors(type).wallpaper.type)
@@ -589,7 +624,7 @@ object AppearanceScope {
         )
       }
       val type = MaterialTheme.wallpaper.type
-      if (type is WallpaperType.Image && (themeUserDestination.value == null || perUserTheme.value.wallpaper?.imageFile != null)) {
+      if (type is WallpaperType.Image && !type.isTekiliHaus() && (themeUserDestination.value == null || perUserTheme.value.wallpaper?.imageFile != null)) {
         SectionItemView(disabled = chatModel.remoteHostId != null && themeUserDestination.value != null, click = {
           if (themeUserDestination.value == null) {
             val defaultActiveTheme = ThemeManager.defaultActiveTheme(appPrefs.themeOverrides.get())
@@ -690,7 +725,7 @@ object AppearanceScope {
           onChooseType = onChooseType
         )
         val type = MaterialTheme.wallpaper.type
-        if (type is WallpaperType.Image) {
+        if (type is WallpaperType.Image && !type.isTekiliHaus()) {
           SectionItemView(disabled = chatModel.remoteHostId != null, click = {
             val defaultActiveTheme = ThemeManager.defaultActiveTheme(appPrefs.themeOverrides.get())
             ThemeManager.saveAndApplyWallpaper(baseTheme, null)

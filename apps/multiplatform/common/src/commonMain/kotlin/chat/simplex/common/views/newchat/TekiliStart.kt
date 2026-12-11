@@ -4,6 +4,7 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.*
@@ -46,7 +47,7 @@ private fun StartButtons() {
   Button(
     onClick = { tekiliInviteFriend() },
     modifier = Modifier.fillMaxWidth().heightIn(min = 54.dp),
-    shape = RoundedCornerShape(16.dp),
+    shape = CircleShape, // Têkilî: buttons as pills
     elevation = null,
     colors = ButtonDefaults.buttonColors(backgroundColor = TekiliGreenDeep, contentColor = Color.White)
   ) {
@@ -58,7 +59,7 @@ private fun StartButtons() {
   OutlinedButton(
     onClick = { tekiliOpenInvitation() },
     modifier = Modifier.fillMaxWidth().heightIn(min = 54.dp),
-    shape = RoundedCornerShape(16.dp),
+    shape = CircleShape, // Têkilî: buttons as pills
     border = BorderStroke(1.5.dp, tekiliTextGreen()),
     colors = ButtonDefaults.outlinedButtonColors(backgroundColor = Color.Transparent, contentColor = tekiliTextGreen())
   ) {

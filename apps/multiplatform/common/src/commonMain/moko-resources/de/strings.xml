@@ -3143,7 +3143,7 @@
     <string name="v7_1_flat_layout_descr">In den Einstellungen unter \"Darstellung\" aktivieren.</string>
 
   <!-- Têkilî -->
-  <string name="tekili_intro_tagline">Eine Verbindung, die dir gehört.</string>
+  <string name="tekili_intro_tagline">Eine Verbindung, die deine bleibt.</string>
   <string name="to_protect_privacy_simplex_has_ids_for_queues">Têkilî nutzt individuelle Kennungen für jeden Ihrer Kontakte, um Ihre Privatsphäre zu schützen.</string>
   <string name="you_can_make_address_visible_via_settings">Sie können sie über Einstellungen für Ihre Têkilî-Kontakte sichtbar machen.</string>
   <string name="address_creation_instruction">Tippen Sie im Menü auf Têkilî-Adresse erstellen, um sie später zu erstellen.</string>
@@ -3299,4 +3299,6 @@
   <string name="tekili_support_copy">Kopieren</string>
   <string name="tekili_support_sol_text">Solana-Zahlungen sind öffentlich in der Blockchain sichtbar.</string>
   <string name="tekili_support_use_monero">Für eine anonyme Spende nimm Monero.</string>
+  <string name="tekili_welcome_motto">Mit der Jugend haben wir begonnen, mit der Jugend werden wir siegen!</string>
+  <string name="tekili_welcome_greetings">Grüße aus Amed, Hewlêr, Qamişlo, Mehabad, Paris und Stockholm kommen in Têkilî zusammen.</string>
 </resources>

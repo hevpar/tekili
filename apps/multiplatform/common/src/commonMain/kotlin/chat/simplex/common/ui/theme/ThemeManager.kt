@@ -158,7 +158,8 @@ object ThemeManager {
       return true
     }
     var type = sameWallpaper.toAppWallpaper().type
-    if (type is WallpaperType.Image && sameWallpaper.imageFile == type.filename) {
+    // Têkilî: the house photo is a built-in resource, there is no file to copy
+    if (type is WallpaperType.Image && !type.isTekiliHaus() && sameWallpaper.imageFile == type.filename) {
       // same image file. Needs to be copied first in order to be able to remove the file once it's not needed anymore without affecting main theme override
       val filename = saveWallpaperFile(File(getWallpaperFilePath(type.filename)).toURI())
       if (filename != null) {

@@ -39,7 +39,7 @@ fun CIChatFeatureView(
     if (!revealed.value && merged != null) {
       val chatTypography = usesChatTypography()
       Row(
-        Modifier.padding(chatEventPadding()).then(if (chatTypography) Modifier.height(chatEventTextStyle().lineHeight.toDp()) else Modifier),
+        Modifier.tekiliEventPlate().padding(chatEventPadding()).then(if (chatTypography) Modifier.height(chatEventTextStyle().lineHeight.toDp()) else Modifier),
         horizontalArrangement = Arrangement.spacedBy(4.dp),
         verticalAlignment = if (chatTypography) Alignment.CenterVertically else Alignment.Top
       ) {
@@ -126,7 +126,7 @@ private fun FullFeatureView(
 ) {
   ChatEventWithMeta(chatItem) { separator, ts ->
     Row(
-      Modifier.padding(chatEventPadding()),
+      Modifier.tekiliEventPlate().padding(chatEventPadding()),
       verticalAlignment = Alignment.CenterVertically,
       horizontalArrangement = Arrangement.spacedBy(4.dp)
     ) {

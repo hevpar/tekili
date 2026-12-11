@@ -43,6 +43,8 @@ private fun CardColumnLayout(
   cardShape: Shape = SectionCardShape,
   content: @Composable () -> Unit
 ) {
+  // Têkilî: read the theme as state, so the cards follow a light/dark switch while the screen is open
+  @Suppress("UNUSED_VARIABLE") val theme = CurrentColors.collectAsState().value
   val dividerColor = canvasColorForCurrentTheme()
   val dividerPx = with(LocalDensity.current) { 2.dp.toPx() }
   val childBottoms = remember { mutableListOf<Float>() }

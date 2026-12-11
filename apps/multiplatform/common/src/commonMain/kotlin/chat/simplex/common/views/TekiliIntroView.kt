@@ -40,6 +40,9 @@ import kotlinx.coroutines.delay
  * Only opacity/scale/translation are animated (no blur, no relayout), smooth even on old phones.
  */
 private const val SILAV_MIN_VISIBLE_MS = 2000L
+
+/** True while the intro lies above the app; the first screen waits for it before its own motion starts. */
+val tekiliIntroShowing = mutableStateOf(false)
 private const val OPEN_ANYWAY_AFTER_MS = 30_000L
 
 @Composable
@@ -47,6 +50,10 @@ fun TekiliIntro(visible: MutableState<Boolean>, waitForTor: () -> Boolean = { tr
   var phase by remember { mutableStateOf(0) } // 0 start, 1 logo, 2 greeting, 3 motto, 4 fade out
   var showOpenAnyway by remember { mutableStateOf(false) }
   val torStatus by TekiliTor.status.collectAsState()
+  DisposableEffect(Unit) {
+    tekiliIntroShowing.value = true
+    onDispose { tekiliIntroShowing.value = false }
+  }
 
   val logoScale by animateFloatAsState(
     targetValue = if (phase >= 1) 1f else 0.72f,
