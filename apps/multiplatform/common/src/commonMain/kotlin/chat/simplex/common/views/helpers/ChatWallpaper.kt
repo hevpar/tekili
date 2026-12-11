@@ -309,8 +309,12 @@ const val TEKILI_WALLPAPER = "tekili_haus"
 const val TEKILI_KILIM = "kilim"
 /** Têkilî: the default chat background is the house photo (filled), dimmed in dark themes by [tekiliHausTint]. */
 fun tekiliWallpaperType(): WallpaperType = WallpaperType.Image(TEKILI_WALLPAPER, null, WallpaperScaleType.FILL)
+/** Têkilî: the earlier house photo (default until 39508), still selectable by its own tile. Built in like [TEKILI_WALLPAPER]. */
+const val TEKILI_WALLPAPER_ALT = "tekili_haus_alt"
+fun tekiliWallpaperAltType(): WallpaperType = WallpaperType.Image(TEKILI_WALLPAPER_ALT, null, WallpaperScaleType.FILL)
 
-fun WallpaperType?.isTekiliHaus(): Boolean = this is WallpaperType.Image && filename == TEKILI_WALLPAPER
+/** True for both built-in house photos: never files in the wallpaper folder, dimmed in dark themes. */
+fun WallpaperType?.isTekiliHaus(): Boolean = this is WallpaperType.Image && (filename == TEKILI_WALLPAPER || filename == TEKILI_WALLPAPER_ALT)
 
 /**
  * Têkilî: veil over the house photo.
@@ -358,6 +362,8 @@ sealed class WallpaperType {
       val res = if (this is Image && filename == TEKILI_WALLPAPER) {
         // Têkilî: tall picture on phones, wide on desktop; the chat background picks the shape again by its size
         return@lazy tekiliHausImage(landscape = !appPlatform.isAndroid)
+      } else if (this is Image && filename == TEKILI_WALLPAPER_ALT) {
+        MR.images.wallpaper_tekili_haus_alt.toComposeImageBitmap()
       } else if (this is Preset) {
         (PresetWallpaper.from(filename) ?: PresetWallpaper.CATS).res.toComposeImageBitmap()!!
       } else {
@@ -479,7 +485,7 @@ fun CacheDrawScope.chatViewBackground(
   }
   val image = if (imageType is WallpaperType.Preset || (imageType is WallpaperType.Image && imageType.scaleType == WallpaperScaleType.REPEAT)) {
     drawToBitmap(image, imageScale, tint, size, density, layoutDirection)
-  } else if (imageType.isTekiliHaus()) {
+  } else if (imageType is WallpaperType.Image && imageType.filename == TEKILI_WALLPAPER) {
     // Têkilî: wide picture for wide areas (tablet, phone sideways, desktop), tall picture for upright phones
     tekiliHausImage(landscape = size.width > size.height) ?: image
   } else {

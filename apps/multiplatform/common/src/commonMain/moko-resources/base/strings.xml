@@ -1339,7 +1339,7 @@
   <string name="get_started">Get started</string>
   <string name="why_simplex_is_built">Why Têkilî is built.</string>
   <string name="onboarding_your_profile">Your profile</string>
-  <string name="onboarding_on_your_phone">On your phone, not on servers.</string>
+  <string name="onboarding_on_your_phone">On your device, not on servers.</string>
   <string name="onboarding_no_account">No account. No phone. No email. No ID.\nThe most secure encryption.</string>
   <string name="enter_profile_name">Enter profile name…</string>
   <string name="migrate">Migrate</string>
@@ -3433,7 +3433,7 @@
   <string name="tekili_update_verifying">Checking the update…</string>
   <string name="tekili_update_via_tor">The update is downloaded over Tor. This can take a few minutes.</string>
   <string name="tekili_update_ready_tap">The update has been checked. Tap to install.</string>
-  <string name="tekili_intro_quote">Me bi ciwantî destpêkir, em ê bi ciwantî serbikevin!</string>
+  <string name="tekili_intro_quote">By communalist young people, together, for everyone.</string>
   <string name="tekili_intro_open_anyway">Open anyway</string>
   <string name="tor_route_building">Building a Tor route…</string>
   <string name="tor_route_title">Current Tor route</string>

@@ -15,6 +15,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
@@ -40,6 +43,60 @@ import kotlinx.coroutines.delay
  * Only opacity/scale/translation are animated (no blur, no relayout), smooth even on old phones.
  */
 private const val SILAV_MIN_VISIBLE_MS = 2000L
+
+private const val SLOGAN_LINE_1 = "JI ALIYÊ CIWANÊN KOMÛNALÎST VE"
+private const val SLOGAN_LINE_2 = "BI HEV RE, JI BO HER KESÎ"
+
+/**
+ * The motto of the intro: first line rises in, a thin gold rule grows from the centre, then the second line follows.
+ * Read by screen readers as one sentence.
+ */
+@Composable
+private fun IntroSlogan(show: Boolean) {
+  val first by animateFloatAsState(if (show) 1f else 0f, tween(520, easing = LinearOutSlowInEasing), label = "sloganFirst")
+  val rule by animateFloatAsState(if (show) 1f else 0f, tween(640, delayMillis = 260, easing = FastOutSlowInEasing), label = "sloganRule")
+  val second by animateFloatAsState(if (show) 1f else 0f, tween(520, delayMillis = 520, easing = LinearOutSlowInEasing), label = "sloganSecond")
+  val description = stringResource(MR.strings.tekili_intro_quote)
+  // both lines share one size, which shrinks until the longer line fits on one row (narrow phones)
+  var size by remember { mutableStateOf(17f) }
+  val shrink = { if (size > 11f) size -= 0.5f }
+  Column(
+    Modifier.padding(horizontal = 28.dp).clearAndSetSemantics { contentDescription = description },
+    horizontalAlignment = Alignment.CenterHorizontally
+  ) {
+    SloganLine(SLOGAN_LINE_1, first, size, shrink)
+    Spacer(Modifier.height(10.dp))
+    Box(
+      Modifier
+        .width(132.dp)
+        .height(2.dp)
+        .graphicsLayer { scaleX = rule; alpha = rule }
+        .clip(CircleShape)
+        .background(Brush.horizontalGradient(listOf(Color(0x00F5B301), Color(0xFFF5B301), Color(0x00F5B301))))
+    )
+    Spacer(Modifier.height(10.dp))
+    SloganLine(SLOGAN_LINE_2, second, size, shrink)
+  }
+}
+
+@Composable
+private fun SloganLine(text: String, p: Float, size: Float, onOverflow: () -> Unit) {
+  Text(
+    text,
+    color = Color.White,
+    fontSize = size.sp,
+    fontWeight = FontWeight.Bold,
+    letterSpacing = (size * 0.13f).sp,
+    textAlign = TextAlign.Center,
+    maxLines = 1,
+    softWrap = false,
+    onTextLayout = { if (it.didOverflowWidth) onOverflow() },
+    modifier = Modifier.graphicsLayer {
+      alpha = p
+      translationY = (1f - p) * 10.dp.toPx()
+    }
+  )
+}
 
 /** True while the intro lies above the app; the first screen waits for it before its own motion starts. */
 val tekiliIntroShowing = mutableStateOf(false)
@@ -126,17 +183,9 @@ fun TekiliIntro(visible: MutableState<Boolean>, waitForTor: () -> Boolean = { tr
         modifier = Modifier.offset(y = greetOffset.dp)
       )
       Spacer(Modifier.height(14.dp))
-      // Motto (always in Kurmanji): "Me bi ciwantî destpêkir, em ê bi ciwantî serbikevin!"
-      Text(
-        stringResource(MR.strings.tekili_intro_quote),
-        color = Color.White.copy(alpha = 0.95f * lineAlpha),
-        fontSize = 18.sp,
-        fontWeight = FontWeight.SemiBold,
-        textAlign = TextAlign.Center,
-        lineHeight = 25.sp,
-        modifier = Modifier.padding(horizontal = 36.dp).offset(y = ((1f - lineAlpha) * 10f).dp)
-      )
-      Spacer(Modifier.height(8.dp))
+      // Motto (always in Kurmanji), two lines with a gold rule growing between them
+      IntroSlogan(phase >= 3)
+      Spacer(Modifier.height(14.dp))
       Text(
         stringResource(MR.strings.tekili_intro_tagline),
         color = Color(0xFFF5B301).copy(alpha = 0.9f * lineAlpha),

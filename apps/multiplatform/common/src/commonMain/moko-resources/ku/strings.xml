@@ -1301,7 +1301,7 @@
   <string name="la_notice_title_simplex_lock">Kilîta Têkilî</string>
   <string name="la_notice_to_protect_your_information_turn_on_simplex_lock_you_will_be_prompted_to_complete_authentication_before_this_feature_is_enabled">Ji bo parastina agahiyên xwe, Kilîta Têkilî çalak bike.\nBerî ku ev taybetî çalak bibe, divê tu nasnameya xwe piştrast bikî.</string>
   <string name="la_lock_mode">Moda Kilîta Têkilî</string>
-  <string name="la_lock_mode_system">Kilîta telefonê</string>
+  <string name="la_lock_mode_system">Kilîta cîhazê</string>
   <string name="la_lock_mode_passcode">Têketina kodê</string>
   <string name="la_auth_failed">Piştrastkirin bi ser neket</string>
   <string name="la_could_not_be_verified">Tu nehatî piştrastkirin; ji kerema xwe dîsa biceribîne.</string>
@@ -1313,13 +1313,13 @@
   <string name="auth_simplex_lock_turned_on">Kilîta Têkilî hat çalakkirin</string>
   <string name="auth_you_will_be_required_to_authenticate_when_you_start_or_resume">Dema tu sepanê vekî an piştî 30 çirkeyan li paş vegerî ser wê, divê tu nasnameya xwe piştrast bikî.</string>
   <string name="auth_unlock">Veke</string>
-  <string name="auth_log_in_using_credential">Bi kilîta telefonê têkeve</string>
+  <string name="auth_log_in_using_credential">Bi kilîta cîhazê têkeve</string>
   <string name="auth_enable_simplex_lock">Kilîta Têkilî çalak bike</string>
   <string name="auth_disable_simplex_lock">Kilîta Têkilî neçalak bike</string>
   <string name="auth_confirm_credential">Nasnameya xwe piştrast bike</string>
   <string name="auth_unavailable">Piştrastkirin ne berdest e</string>
-  <string name="auth_device_authentication_is_not_enabled_you_can_turn_on_in_settings_once_enabled">Kilîta telefonê ne çalak e. Piştî ku tu kilîta telefonê çalak bikî, tu dikarî Kilîta Têkilî di Mîhengan de çalak bikî.</string>
-  <string name="auth_device_authentication_is_disabled_turning_off">Kilîta telefonê neçalak e. Kilîta Têkilî tê neçalakkirin.</string>
+  <string name="auth_device_authentication_is_not_enabled_you_can_turn_on_in_settings_once_enabled">Kilîta cîhazê ne çalak e. Piştî ku tu kilîta cîhazê çalak bikî, tu dikarî Kilîta Têkilî di Mîhengan de çalak bikî.</string>
+  <string name="auth_device_authentication_is_disabled_turning_off">Kilîta cîhazê neçalak e. Kilîta Têkilî tê neçalakkirin.</string>
   <string name="auth_open_chat_console">Konsola sohbetê veke</string>
   <string name="auth_open_migration_to_another_device">Ekrana veguhestinê veke</string>
   <string name="lock_not_enabled">Kilîta Têkilî ne çalak e!</string>
@@ -1772,7 +1772,7 @@
   <string name="onboarding_private_and_secure">Peyamên taybet û ewle.</string>
   <string name="onboarding_first_network">Tora yekem ku tu xwediyê\nkontakt û komên xwe yî.</string>
   <string name="get_started">Dest pê bike</string>
-  <string name="onboarding_on_your_phone">Li ser telefona te, ne li ser serveran.</string>
+  <string name="onboarding_on_your_phone">Li ser cîhaza te, ne li ser serveran.</string>
   <string name="onboarding_no_account">Bê hesab. Bê telefon. Bê e-name. Bê ID.\nŞîfrekirina herî ewle.</string>
   <string name="enter_profile_name">Navê profîlê binivîse…</string>
   <string name="migrate">Veguhêze</string>
@@ -2880,7 +2880,7 @@
   <string name="tekili_update_verifying">Tê kontrolkirin…</string>
   <string name="tekili_update_via_tor">Nûkirin bi rêya Tor tê daxistin. Dibe ku çend deqeyan bidome.</string>
   <string name="tekili_update_ready_tap">Nûkirin hat kontrolkirin. Ji bo sazkirinê bitikîne.</string>
-  <string name="tekili_intro_quote">Me bi ciwantî destpêkir, em ê bi ciwantî serbikevin!</string>
+  <string name="tekili_intro_quote">Ji aliyê ciwanên komûnalîst ve, bi hev re, ji bo her kesî.</string>
   <string name="tekili_intro_open_anyway">Dîsa jî veke</string>
   <string name="tor_route_building">Rêya Tor tê avakirin…</string>
   <string name="tor_route_title">Rêya Tor a niha</string>

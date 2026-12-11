@@ -136,21 +136,8 @@ fun DesktopOnboardingShell(stage: OnboardingStage, content: @Composable () -> Un
                 .padding(horizontal = DEFAULT_PADDING),
             contentAlignment = Alignment.Center
         ) {
-            when (stage) {
-                OnboardingStage.Step1_SimpleXInfo ->
-                    OnboardingImage(MR.images.intro, MR.images.intro_light, MR.images.ic_forum, Modifier.fillMaxWidth())
-                OnboardingStage.Step2_CreateProfile,
-                OnboardingStage.Step2_5_SetupDatabasePassphrase,
-                OnboardingStage.LinkAMobile ->
-                    OnboardingImage(MR.images.your_profile, MR.images.your_profile_light, MR.images.ic_person, Modifier.fillMaxWidth())
-                OnboardingStage.Step3_ChooseServerOperators,
-                OnboardingStage.Step3_CreateSimpleXAddress,
-                OnboardingStage.Step4_SetNotificationsMode ->
-                    OnboardingImage(MR.images.your_network, MR.images.your_network_light, MR.images.ic_dns, Modifier.fillMaxWidth())
-                OnboardingStage.Step4_NetworkCommitments ->
-                    OnboardingImage(MR.images.network_commitments, MR.images.network_commitments_light, MR.images.ic_shield, Modifier.fillMaxWidth(), aspectRatio = 1.5f)
-                else -> {}
-            }
+            // Têkilî: the same motto panel through every setup step (the step pictures of the original are not shipped)
+            TekiliCiwantiPanel(Modifier.fillMaxWidth().heightIn(max = 620.dp).aspectRatio(0.82f))
         }
         Divider(Modifier.fillMaxHeight().width(1.dp))
         Box(Modifier.weight(0.618f).fillMaxHeight().clipToBounds()) {

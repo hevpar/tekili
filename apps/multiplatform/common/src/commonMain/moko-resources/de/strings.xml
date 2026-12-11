@@ -3204,7 +3204,7 @@
   <string name="tekili_update_verifying">Wird geprüft…</string>
   <string name="tekili_update_via_tor">Das Update wird über Tor geladen. Das kann ein paar Minuten dauern.</string>
   <string name="tekili_update_ready_tap">Das Update ist geprüft. Zum Installieren antippen.</string>
-  <string name="tekili_intro_quote">Me bi ciwantî destpêkir, em ê bi ciwantî serbikevin!</string>
+  <string name="tekili_intro_quote">Von kommunalistischen Jugendlichen, gemeinsam, für alle.</string>
   <string name="tekili_intro_open_anyway">Trotzdem öffnen</string>
   <string name="tor_route_building">Tor-Weg wird aufgebaut…</string>
   <string name="tor_route_title">Aktueller Tor-Weg</string>
