@@ -2,6 +2,8 @@
 
 Têkilî is a private messenger in Kurmanji, German and English, published by Hevpar.
 
+A Hevpar program. Developed and published by Senar Zagros.
+
 * Messages are end-to-end encrypted.
 * Every connection goes through the embedded Tor network. If Tor is not connected, the app does not connect at all.
 * No phone number, no e-mail address, no account.
