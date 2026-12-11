@@ -598,6 +598,7 @@
   <string name="emoji_category_objects">Objects</string>
   <string name="emoji_category_symbols">Symbols</string>
   <string name="emoji_category_flags">Flags</string>
+  <string name="emoji_category_kurdistan">Kurdistan</string>
   <string name="no_emoji_found">No emoji found</string>
   <string name="icon_descr_context">Context icon</string>
   <string name="icon_descr_cancel_image_preview">Cancel image preview</string>
@@ -3534,4 +3535,6 @@
   <string name="tekili_support_use_monero">For an anonymous donation, use Monero.</string>
   <string name="tekili_welcome_motto">We began with the youth, and with the youth we will prevail!</string>
   <string name="tekili_welcome_greetings">Greetings from Amed, Hewlêr, Qamişlo, Mehabad, Paris and Stockholm come together in Têkilî.</string>
+  <string name="tekili_developer_title">Lead developer</string>
+  <string name="tekili_developer_text">A Hevpar program. Developed and published by Senar Zagros.</string>
 </resources>

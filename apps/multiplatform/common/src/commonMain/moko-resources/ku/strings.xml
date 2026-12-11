@@ -2914,6 +2914,7 @@
   <string name="emoji_category_objects">Tişt</string>
   <string name="emoji_category_symbols">Sembol</string>
   <string name="emoji_category_flags">Al</string>
+  <string name="emoji_category_kurdistan">Kurdistan</string>
   <string name="no_emoji_found">Emoji nehat dîtin</string>
   <string name="supporter_badge">nîşana piştgiriyê</string>
   <string name="legend_badge">nîşana efsaneyê</string>
@@ -3233,4 +3234,6 @@
   <string name="tekili_support_use_monero">Ji bo bexşeke bênav Monero bi kar bîne.</string>
   <string name="tekili_welcome_motto">Me bi ciwantî destpêkir, em ê bi ciwantî serbikevin!</string>
   <string name="tekili_welcome_greetings">Silavên ji Amed, Hewlêr, Qamişlo, Mehabad, Parîs û Stockholmê di Têkilî de digihîjin hev.</string>
+  <string name="tekili_developer_title">Pêşdebirê sereke</string>
+  <string name="tekili_developer_text">Bernameyeke Hevparê. Senar Zagros ew pêş xist û belav kir.</string>
 </resources>

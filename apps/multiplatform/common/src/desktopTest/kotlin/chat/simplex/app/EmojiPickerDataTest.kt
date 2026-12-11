@@ -1,6 +1,8 @@
 package chat.simplex.app
 
 import chat.simplex.common.views.chat.*
+import chat.simplex.common.views.chat.item.isShortEmoji
+import chat.simplex.common.views.helpers.*
 import kotlin.test.*
 
 // use this command for testing:
@@ -12,7 +14,7 @@ class EmojiPickerDataTest {
   fun testBundledDataHasAllCategoriesInOrder() {
     assertEquals(EmojiCategory.entries.toList(), emojiSections.map { it.category })
     emojiSections.forEach { assertTrue(it.emojis.isNotEmpty(), "empty category ${it.category}") }
-    assertEquals(1870, emojiSections.sumOf { it.emojis.size })
+    assertEquals(1872, emojiSections.sumOf { it.emojis.size })
   }
 
   @Test
@@ -23,7 +25,8 @@ class EmojiPickerDataTest {
       assertTrue(it.emoji.isNotEmpty() && it.name.isNotBlank(), "bad entry $it")
       assertFalse(it.emoji.codePoints().anyMatch { cp -> cp in skinToneModifiers }, "skin tone variant ${it.name}")
     }
-    assertEquals(EmojiData("😀", "grinning face"), emojiSections.first().emojis.first())
+    assertEquals(listOf(KURDISTAN_FLAG, KURDISH_TRICOLOR), emojiSections.first().emojis.map { it.emoji })
+    assertEquals(EmojiData("😀", "grinning face"), emojiSections[1].emojis.first())
     assertEquals(EmojiData("🏴󠁧󠁢󠁷󠁬󠁳󠁿", "flag: Wales"), emojiSections.last().emojis.last())
   }
 
@@ -37,6 +40,23 @@ class EmojiPickerDataTest {
       ),
       sections
     )
+  }
+
+  @Test
+  fun testTekiliFlags() {
+    assertEquals(TekiliFlagKind.Kurdistan, tekiliFlagKind(KURDISTAN_FLAG))
+    assertEquals(TekiliFlagKind.Tricolor, tekiliFlagKind(KURDISH_TRICOLOR))
+    assertEquals(6, KURDISTAN_FLAG.codePointCount(0, KURDISTAN_FLAG.length))
+    val text = "a $KURDISTAN_FLAG b $KURDISH_TRICOLOR"
+    assertEquals(
+      listOf(TekiliFlagKind.Kurdistan to 2, TekiliFlagKind.Tricolor to 17),
+      findTekiliFlags(text).map { it.kind to it.range.first }
+    )
+    assertEquals(1, tekiliEmojiCount(KURDISTAN_FLAG))
+    assertEquals(3, tekiliEmojiCount(KURDISTAN_FLAG + KURDISH_TRICOLOR + "😀"))
+    assertTrue(searchEmoji(emojiSections, "kurd").size == 2)
+    assertTrue(isShortEmoji(KURDISTAN_FLAG) && isShortEmoji(KURDISH_TRICOLOR) && isShortEmoji(KURDISTAN_FLAG.repeat(5)))
+    assertFalse(isShortEmoji(KURDISTAN_FLAG.repeat(6)) || isShortEmoji(text))
   }
 
   @Test

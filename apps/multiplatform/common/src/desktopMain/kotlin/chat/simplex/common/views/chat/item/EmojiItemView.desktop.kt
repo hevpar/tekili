@@ -2,12 +2,13 @@ package chat.simplex.common.views.chat.item
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
-import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import chat.simplex.common.model.MREmojiChar
 import chat.simplex.common.platform.desktopPlatform
+import chat.simplex.common.views.helpers.TextWithTekiliFlags
+import chat.simplex.common.views.helpers.tekiliEmojiCount
 import chat.simplex.res.*
 import dev.icerock.moko.resources.compose.painterResource
 
@@ -17,7 +18,7 @@ actual fun EmojiText(text: String) {
   if (desktopPlatform.isMac() && isHeartEmoji(s)) {
     Image(painterResource(MR.images.ic_heart), null, Modifier.height(62.dp).width(54.dp).padding(vertical = 8.dp))
   } else {
-    Text(s, style = if (s.codePoints().count() < 4) largeEmojiFont else mediumEmojiFont)
+    TextWithTekiliFlags(s, style = if (tekiliEmojiCount(s) < 4) largeEmojiFont else mediumEmojiFont)
   }
 }
 

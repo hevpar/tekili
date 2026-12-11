@@ -21,8 +21,13 @@ import androidx.compose.ui.unit.*
 import androidx.compose.ui.window.*
 import chat.simplex.common.ui.theme.DEFAULT_PADDING_HALF
 import chat.simplex.common.ui.theme.EmojiFont
+import chat.simplex.common.views.helpers.KURDISH_TRICOLOR
+import chat.simplex.common.views.helpers.KURDISTAN_FLAG
 import chat.simplex.common.views.helpers.KeyChangeEffect
 import chat.simplex.common.views.helpers.SearchTextField
+import chat.simplex.common.views.helpers.TekiliFlag
+import chat.simplex.common.views.helpers.TekiliSun
+import chat.simplex.common.views.helpers.tekiliFlagKind
 import chat.simplex.res.*
 import dev.icerock.moko.resources.StringResource
 import dev.icerock.moko.resources.compose.painterResource
@@ -40,7 +45,9 @@ private val EMOJI_TAB_ICON_SIZE = 20.dp
 // the buttons left of the message field overlap by 8 dp, this keeps the emoji button a little apart
 private val EMOJI_BUTTON_START_PADDING = 4.dp
 
-enum class EmojiCategory(val unicodeGroup: String, val icon: String, val title: StringResource) {
+enum class EmojiCategory(val unicodeGroup: String?, val icon: String, val title: StringResource) {
+  // Têkilî: own first category, not in the bundled data; its tab shows the sun of the flag
+  Kurdistan(null, KURDISTAN_FLAG, MR.strings.emoji_category_kurdistan),
   Smileys("Smileys & Emotion", "😀", MR.strings.emoji_category_smileys),
   People("People & Body", "👋", MR.strings.emoji_category_people),
   Animals("Animals & Nature", "🐻", MR.strings.emoji_category_animals),
@@ -75,10 +82,16 @@ fun parseEmojiData(lines: Sequence<String>): List<EmojiSection> {
   return sections
 }
 
+// Têkilî: the Kurdish flags, drawn by the app (see TekiliFlags.kt)
+private val kurdistanSection = EmojiSection(
+  EmojiCategory.Kurdistan,
+  listOf(EmojiData(KURDISTAN_FLAG, "flag: Kurdistan"), EmojiData(KURDISH_TRICOLOR, "flag: Kurdish tricolor"))
+)
+
 val emojiSections: List<EmojiSection> by lazy {
   val stream = EmojiCategory::class.java.getResourceAsStream(EMOJI_DATA_RESOURCE)
     ?: throw IllegalStateException("missing resource $EMOJI_DATA_RESOURCE")
-  stream.bufferedReader().useLines(::parseEmojiData)
+  listOf(kurdistanSection) + stream.bufferedReader().useLines(::parseEmojiData)
 }
 
 fun searchEmoji(sections: List<EmojiSection>, query: String): List<EmojiData> {
@@ -186,7 +199,11 @@ private fun EmojiCategoryTabs(sections: List<EmojiSection>, headerIndexes: List<
   Row(Modifier.fillMaxWidth().padding(horizontal = 6.dp), horizontalArrangement = Arrangement.SpaceBetween) {
     sections.forEachIndexed { i, s ->
       EmojiTab(selected = selected.value == i, onClick = { scope.launch { gridState.scrollToItem(headerIndexes[i]) } }) {
-        Text(s.category.icon, fontFamily = EmojiFont, fontSize = with(LocalDensity.current) { EMOJI_TAB_ICON_SIZE.toSp() })
+        if (s.category == EmojiCategory.Kurdistan) {
+          TekiliSun(Modifier.size(EMOJI_TAB_ICON_SIZE))
+        } else {
+          Text(s.category.icon, fontFamily = EmojiFont, fontSize = with(LocalDensity.current) { EMOJI_TAB_ICON_SIZE.toSp() })
+        }
       }
     }
   }
@@ -229,7 +246,12 @@ private fun EmojiCell(emoji: String, onEmoji: (String) -> Unit) {
       .clickable { onEmoji(emoji) },
     contentAlignment = Alignment.Center
   ) {
-    Text(emoji, fontFamily = EmojiFont, fontSize = with(LocalDensity.current) { EMOJI_SIZE.toSp() }, maxLines = 1)
+    val flag = tekiliFlagKind(emoji)
+    if (flag != null) {
+      TekiliFlag(flag, Modifier.width(EMOJI_SIZE))
+    } else {
+      Text(emoji, fontFamily = EmojiFont, fontSize = with(LocalDensity.current) { EMOJI_SIZE.toSp() }, maxLines = 1)
+    }
   }
 }
 

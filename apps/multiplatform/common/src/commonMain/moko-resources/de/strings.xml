@@ -3003,6 +3003,7 @@
     <string name="badges_level_supporter_file_size">Dateien bis zu 2 GB</string>
     <string name="badges_level_legend_file_size">Dateien bis zu 5 GB</string>
     <string name="emoji_category_flags">Flaggen</string>
+    <string name="emoji_category_kurdistan">Kurdistan</string>
     <string name="follow_simplex_network_news">Folgen Sie den Têkilî-Neuigkeiten</string>
     <string name="emoji_category_food">Speisen und Getränke</string>
     <string name="group_invitation_for_member_only">Nur für %1$s</string>
@@ -3308,4 +3309,6 @@
   <string name="tekili_support_use_monero">Für eine anonyme Spende nimm Monero.</string>
   <string name="tekili_welcome_motto">Mit der Jugend haben wir begonnen, mit der Jugend werden wir siegen!</string>
   <string name="tekili_welcome_greetings">Grüße aus Amed, Hewlêr, Qamişlo, Mehabad, Paris und Stockholm kommen in Têkilî zusammen.</string>
+  <string name="tekili_developer_title">Hauptentwickler</string>
+  <string name="tekili_developer_text">Ein Programm von Hevpar. Entwickelt und veröffentlicht von Senar Zagros.</string>
 </resources>

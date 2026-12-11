@@ -54,6 +54,10 @@ fun VersionInfoView(
         }
       }
     }
+    SectionDividerSpaced()
+    SectionView(stringResource(MR.strings.tekili_developer_title)) {
+      Text(stringResource(MR.strings.tekili_developer_text), Modifier.padding(horizontal = itemHPadding, vertical = DEFAULT_PADDING_HALF))
+    }
     if (devTools.value || tipp >= 7) {
       SectionDividerSpaced()
       AdvancedSettingsAppSection(showSettingsModal, withAuth)
