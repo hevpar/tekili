@@ -3196,6 +3196,13 @@
   <string name="tekili_update_downloading">Update wird geladen…</string>
   <string name="tekili_update_failed">Update fehlgeschlagen. Bitte später erneut versuchen.</string>
   <string name="tekili_update_install_failed">Die Installation konnte nicht geöffnet werden.</string>
+  <string name="tekili_update_progress_title">Têkilî wird aktualisiert</string>
+  <string name="tekili_update_connecting">Verbinde über Tor…</string>
+  <string name="tekili_update_progress">Wird geladen: %1$d von %2$d MB</string>
+  <string name="tekili_update_progress_unknown">Wird geladen: %d MB</string>
+  <string name="tekili_update_verifying">Wird geprüft…</string>
+  <string name="tekili_update_via_tor">Das Update wird über Tor geladen. Das kann ein paar Minuten dauern.</string>
+  <string name="tekili_update_ready_tap">Das Update ist geprüft. Zum Installieren antippen.</string>
   <string name="tekili_intro_quote">Me bi ciwantî destpêkir, em ê bi ciwantî serbikevin!</string>
   <string name="tekili_intro_open_anyway">Trotzdem öffnen</string>
   <string name="tor_route_building">Tor-Weg wird aufgebaut…</string>

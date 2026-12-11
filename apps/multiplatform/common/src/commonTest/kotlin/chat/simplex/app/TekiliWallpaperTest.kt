@@ -69,6 +69,6 @@ class TekiliWallpaperTest {
     for (dark in listOf(DefaultTheme.DARK, DefaultTheme.SIMPLEX, DefaultTheme.BLACK)) {
       assertTrue(t.defaultTintColor(dark).alpha >= 0.6f, "$dark")
     }
-    assertTrue(t.defaultTintColor(DefaultTheme.LIGHT).alpha < 0.3f)
+    assertEquals(0f, t.defaultTintColor(DefaultTheme.LIGHT).alpha) // light: the photo stays clear
   }
 }

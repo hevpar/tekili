@@ -313,13 +313,27 @@ fun tekiliWallpaperType(): WallpaperType = WallpaperType.Image(TEKILI_WALLPAPER,
 fun WallpaperType?.isTekiliHaus(): Boolean = this is WallpaperType.Image && filename == TEKILI_WALLPAPER
 
 /**
- * Têkilî: veil over the house photo so that text drawn directly on the background (dates, group events) stays readable.
- * Light: a little white over the photo; dark themes: mostly black, the photo stays recognisable.
+ * Têkilî: veil over the house photo.
+ * Light: none, the photo stays clear and strong; dates and group events have their own calm underlay and the bubbles are opaque.
+ * Dark themes: mostly black, so the dark screen stays calm and the photo stays recognisable.
  */
 fun tekiliHausTint(theme: DefaultTheme): Color = when (theme) {
-  DefaultTheme.LIGHT -> Color(0x33FFFFFF)
-  DefaultTheme.DARK, DefaultTheme.SIMPLEX -> Color(0xA6000000)
-  DefaultTheme.BLACK -> Color(0xBF000000)
+  DefaultTheme.LIGHT -> Color.Transparent
+  DefaultTheme.DARK, DefaultTheme.SIMPLEX -> Color(0x9C000000)
+  DefaultTheme.BLACK -> Color(0xB3000000)
+}
+
+/** Têkilî: cache key of the wide house photo; the tall one uses [TEKILI_WALLPAPER]. */
+private const val TEKILI_WALLPAPER_QUER = "tekili_haus_quer"
+
+/** Têkilî: the house photo in the shape that fits the area, loaded once per shape. */
+fun tekiliHausImage(landscape: Boolean): ImageBitmap? {
+  val key = if (landscape) TEKILI_WALLPAPER_QUER else TEKILI_WALLPAPER
+  WallpaperType.cachedImages[key]?.let { return it }
+  val res = tekiliHausBitmap(landscape) ?: return null
+  res.prepareToDraw()
+  WallpaperType.cachedImages[key] = res
+  return res
 }
 
 enum class WallpaperScaleType(val contentScale: ContentScale, val text: StringResource) {
@@ -342,7 +356,8 @@ sealed class WallpaperType {
       cachedImages[filename]
     } else {
       val res = if (this is Image && filename == TEKILI_WALLPAPER) {
-        MR.images.wallpaper_tekili_haus.toComposeImageBitmap()
+        // Têkilî: tall picture on phones, wide on desktop; the chat background picks the shape again by its size
+        return@lazy tekiliHausImage(landscape = !appPlatform.isAndroid)
       } else if (this is Preset) {
         (PresetWallpaper.from(filename) ?: PresetWallpaper.CATS).res.toComposeImageBitmap()!!
       } else {
@@ -464,6 +479,9 @@ fun CacheDrawScope.chatViewBackground(
   }
   val image = if (imageType is WallpaperType.Preset || (imageType is WallpaperType.Image && imageType.scaleType == WallpaperScaleType.REPEAT)) {
     drawToBitmap(image, imageScale, tint, size, density, layoutDirection)
+  } else if (imageType.isTekiliHaus()) {
+    // Têkilî: wide picture for wide areas (tablet, phone sideways, desktop), tall picture for upright phones
+    tekiliHausImage(landscape = size.width > size.height) ?: image
   } else {
     image
   }

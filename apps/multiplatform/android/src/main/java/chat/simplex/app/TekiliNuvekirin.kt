@@ -9,9 +9,18 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
+import android.os.SystemClock
 import android.provider.Settings
 import android.widget.Toast
+import androidx.compose.foundation.layout.*
+import androidx.compose.material.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.sp
 import androidx.core.app.NotificationCompat
+import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.FileProvider
 import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.Lifecycle
@@ -19,15 +28,18 @@ import androidx.work.*
 import chat.simplex.common.platform.TekiliTor
 import chat.simplex.common.platform.torStart
 import chat.simplex.common.platform.getWorkManagerInstance
+import chat.simplex.common.ui.theme.DEFAULT_PADDING
 import chat.simplex.common.views.helpers.AlertManager
 import chat.simplex.common.views.helpers.generalGetString
 import chat.simplex.res.*
 import kotlinx.coroutines.*
+import kotlinx.coroutines.flow.MutableStateFlow
 import org.json.JSONObject
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.net.InetSocketAddress
 import java.net.Proxy
+import okhttp3.Call
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import java.security.MessageDigest
@@ -54,22 +66,38 @@ object TekiliNuvekirin {
   private const val MAX_APK = 250L * 1024 * 1024
   private const val ABSTAND_MS = 6L * 60 * 60 * 1000   // when the app is opened, ask at most every 6 h
   const val EXTRA = "tekili_nuvekirin"
+  private const val AGAHDARI = 7301
+  private const val AGAHDARI_PESVE = 7302
 
   data class Guherto(val code: Long, val nav: String, val url: String, val sha256: String, val not: String)
 
+  /** Download state, shown in the progress dialog and in the ongoing notification. */
+  sealed class Rews {
+    object GireDide: Rews()
+    data class TeDaxistin(val tev: Long, val hemu: Long): Rews() // hemu <= 0: the server sent no size
+    object TeKontrolkirin: Rews()
+    object Qediya: Rews()
+    object Tekcu: Rews()
+  }
+
   private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
+  private val rews = MutableStateFlow<Rews?>(null)
+  private var kar: Job? = null           // the running download; only one at a time
+  @Volatile private var betal = false    // set by "Cancel", read by the download thread
+  @Volatile private var bang: Call? = null
+  private var dialogVekiri = false        // main thread only
   private fun prefs(ctx: Context) = ctx.getSharedPreferences("tekili_nuvekirin", Context.MODE_PRIVATE)
   private fun hex(b: ByteArray) = b.joinToString("") { "%02x".format(it) }
   private fun toast(ctx: Context, t: String) = Toast.makeText(ctx, t, Toast.LENGTH_LONG).show()
   private fun logFehler(e: Throwable) = android.util.Log.e("TEKILI_UPDATE", "check failed: ${e.javaClass.simpleName}: ${e.message?.take(120)}")
 
   /** HTTP client over Tor: the target host is passed unresolved to the SOCKS proxy (no local DNS lookup). */
-  private fun torClient(leseZeit: Long): OkHttpClient? {
+  private fun torClient(leseZeit: Long, betalDibe: Boolean = false): OkHttpClient? {
     // wait up to 60 s for Tor (cold start, background run)
     if (!TekiliTor.isConnected) {
       runCatching { torStart(allowForeground = true) }
       var waited = 0
-      while (!TekiliTor.isConnected && waited < 60_000) { Thread.sleep(500); waited += 500 }
+      while (!TekiliTor.isConnected && waited < 60_000 && !(betalDibe && betal)) { Thread.sleep(500); waited += 500 }
     }
     if (!TekiliTor.isConnected) return null
     return OkHttpClient.Builder()
@@ -124,27 +152,143 @@ object TekiliNuvekirin {
     }
   }
 
+  /** Notification manager with the update channel, or null without notification permission. */
+  private fun kanal(ctx: Context): NotificationManager? {
+    if (Build.VERSION.SDK_INT >= 33 && ctx.checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) return null
+    val nm = ctx.getSystemService(NotificationManager::class.java) ?: return null
+    if (Build.VERSION.SDK_INT >= 26) nm.createNotificationChannel(NotificationChannel(KANAL, generalGetString(MR.strings.tekili_update_channel), NotificationManager.IMPORTANCE_DEFAULT))
+    return nm
+  }
+
+  /** Opens the app; with [nuvekirin] the update flow (dialog or, during a download, the progress dialog). */
+  private fun vekirin(ctx: Context, kod: Int, nuvekirin: Boolean): PendingIntent {
+    val intent = Intent(ctx, MainActivity::class.java).apply { if (nuvekirin) putExtra(EXTRA, true) }
+      .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+    return PendingIntent.getActivity(ctx, kod, intent, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+  }
+
   /** Notification, only once per version. */
   fun agahdari(ctx: Context, g: Guherto) {
     val sp = prefs(ctx)
     if (sp.getLong("agahdari", 0) == g.code) return
-    if (Build.VERSION.SDK_INT >= 33 && ctx.checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) return
-    val nm = ctx.getSystemService(NotificationManager::class.java) ?: return
-    if (Build.VERSION.SDK_INT >= 26) nm.createNotificationChannel(NotificationChannel(KANAL, generalGetString(MR.strings.tekili_update_channel), NotificationManager.IMPORTANCE_DEFAULT))
-    val intent = Intent(ctx, MainActivity::class.java).putExtra(EXTRA, true)
-      .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
-    val pi = PendingIntent.getActivity(ctx, 7301, intent, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+    val nm = kanal(ctx) ?: return
     val n = NotificationCompat.Builder(ctx, KANAL)
       .setSmallIcon(R.drawable.ntf_icon)
       .setContentTitle(generalGetString(MR.strings.tekili_update_available))
       .setContentText(String.format(generalGetString(MR.strings.tekili_update_tap_to_install), g.nav))
-      .setContentIntent(pi).setAutoCancel(true).build()
-    nm.notify(7301, n)
+      .setContentIntent(vekirin(ctx, AGAHDARI, true)).setAutoCancel(true).build()
+    nm.notify(AGAHDARI, n)
     sp.edit().putLong("agahdari", g.code).apply()
+  }
+
+  private fun rewsNivis(r: Rews?): String = when (r) {
+    is Rews.TeDaxistin -> TekiliNuvekirinPesve.nivis(r.tev, r.hemu,
+      generalGetString(MR.strings.tekili_update_progress), generalGetString(MR.strings.tekili_update_progress_unknown))
+    Rews.TeKontrolkirin, Rews.Qediya -> generalGetString(MR.strings.tekili_update_verifying)
+    Rews.Tekcu -> generalGetString(MR.strings.tekili_update_failed)
+    Rews.GireDide, null -> generalGetString(MR.strings.tekili_update_connecting)
+  }
+
+  /** Sets the download state and mirrors it in the notification. Called from the download thread as well. */
+  @Synchronized
+  private fun rewsBike(ctx: Context, r: Rews?) {
+    if (betal && r != null) return // after "Cancel" no late progress may bring the notification back
+    rews.value = r
+    val nm = kanal(ctx) ?: return
+    when (r) {
+      Rews.GireDide, is Rews.TeDaxistin, Rews.TeKontrolkirin -> {
+        val text = rewsNivis(r)
+        val b = NotificationCompat.Builder(ctx, KANAL)
+          .setSmallIcon(R.drawable.ntf_icon)
+          .setContentTitle(generalGetString(MR.strings.tekili_update_progress_title))
+          .setContentText(text)
+          .setStyle(NotificationCompat.BigTextStyle().bigText(text + "\n" + generalGetString(MR.strings.tekili_update_via_tor)))
+          .setCategory(NotificationCompat.CATEGORY_PROGRESS)
+          .setOngoing(true).setOnlyAlertOnce(true).setSilent(true)
+          // if the process dies mid-download, the notification must not stay forever; every update renews this
+          .setTimeoutAfter(5 * 60_000L)
+          .setContentIntent(vekirin(ctx, AGAHDARI_PESVE, true))
+          .setVisibility(NotificationCompat.VISIBILITY_SECRET)
+        val ji100 = (r as? Rews.TeDaxistin)?.let { TekiliNuvekirinPesve.ji100(it.tev, it.hemu) }
+        if (ji100 != null) b.setProgress(100, ji100, false) else b.setProgress(0, 0, true)
+        nm.notify(AGAHDARI_PESVE, b.build())
+      }
+      Rews.Tekcu -> nm.notify(AGAHDARI_PESVE, NotificationCompat.Builder(ctx, KANAL)
+        .setSmallIcon(R.drawable.ntf_icon)
+        .setContentTitle(generalGetString(MR.strings.tekili_update_progress_title))
+        .setContentText(generalGetString(MR.strings.tekili_update_failed))
+        .setContentIntent(vekirin(ctx, AGAHDARI_PESVE, false)).setAutoCancel(true)
+        .setVisibility(NotificationCompat.VISIBILITY_SECRET).build())
+      Rews.Qediya, null -> nm.cancel(AGAHDARI_PESVE)
+    }
+  }
+
+  /** Verified APK while the app was in the background: installs on the next start, the notification leads there. */
+  private fun amadeAgahdari(ctx: Context) {
+    val nm = kanal(ctx) ?: return
+    nm.notify(AGAHDARI_PESVE, NotificationCompat.Builder(ctx, KANAL)
+      .setSmallIcon(R.drawable.ntf_icon)
+      .setContentTitle(generalGetString(MR.strings.tekili_update_progress_title))
+      .setContentText(generalGetString(MR.strings.tekili_update_ready_tap))
+      .setContentIntent(vekirin(ctx, AGAHDARI_PESVE, false)).setAutoCancel(true)
+      .setVisibility(NotificationCompat.VISIBILITY_SECRET).build())
+  }
+
+  @Synchronized
+  private fun betalBike(ctx: Context) {
+    betal = true
+    bang?.cancel()
+    rews.value = null
+    kanal(ctx)?.cancel(AGAHDARI_PESVE)
+  }
+
+  private fun pesveNisanDe(ctx: Context) {
+    if (dialogVekiri) return
+    dialogVekiri = true
+    // without notifications there is no way back to the dialog, so it can then only be closed by "Cancel"
+    val biAgahdari = NotificationManagerCompat.from(ctx).areNotificationsEnabled()
+    AlertManager.shared.showAlertDialogButtonsColumn(
+      title = generalGetString(MR.strings.tekili_update_progress_title),
+      dismissible = biAgahdari,
+      onDismissRequest = { if (biAgahdari) dialogVekiri = false }, // only hides the dialog, the download goes on with the notification
+      buttons = { PesveNaverok(ctx, biAgahdari) }
+    )
+  }
+
+  @Composable
+  private fun PesveNaverok(ctx: Context, biAgahdari: Boolean) {
+    val r = rews.collectAsState().value
+    // the dialog can also go through hideAllAlerts() or another hideAlert(); the flag follows what is really shown
+    DisposableEffect(Unit) { dialogVekiri = true; onDispose { dialogVekiri = false } }
+    fun vesere() { dialogVekiri = false; AlertManager.shared.hideAlert() }
+    // only the topmost alert is composed, so hiding here never closes another dialog
+    LaunchedEffect(r) { if (r == Rews.Qediya || r == null) vesere() }
+    Column(Modifier.fillMaxWidth().padding(horizontal = DEFAULT_PADDING), horizontalAlignment = Alignment.CenterHorizontally) {
+      Text(rewsNivis(r), Modifier.fillMaxWidth(), fontSize = 16.sp, textAlign = TextAlign.Center, color = MaterialTheme.colors.secondary)
+      if (r != Rews.Tekcu) {
+        Spacer(Modifier.height(DEFAULT_PADDING))
+        val ji100 = (r as? Rews.TeDaxistin)?.let { TekiliNuvekirinPesve.ji100(it.tev, it.hemu) }
+        if (ji100 != null) LinearProgressIndicator(progress = ji100 / 100f, Modifier.fillMaxWidth())
+        else LinearProgressIndicator(Modifier.fillMaxWidth())
+        Spacer(Modifier.height(DEFAULT_PADDING))
+        Text(generalGetString(MR.strings.tekili_update_via_tor), Modifier.fillMaxWidth(), fontSize = 14.sp, textAlign = TextAlign.Center, color = MaterialTheme.colors.secondary)
+      }
+      Spacer(Modifier.height(DEFAULT_PADDING))
+    }
+    Row(Modifier.fillMaxWidth().padding(horizontal = DEFAULT_PADDING),
+      horizontalArrangement = if (r == Rews.Tekcu) Arrangement.Center else Arrangement.SpaceBetween) {
+      if (r == Rews.Tekcu) {
+        TextButton(onClick = { vesere() }) { Text(generalGetString(MR.strings.ok)) }
+      } else {
+        TextButton(onClick = { vesere(); betalBike(ctx) }) { Text(generalGetString(MR.strings.cancel_verb)) }
+        if (biAgahdari) TextButton(onClick = { vesere() }) { Text(generalGetString(MR.strings.hide_verb)) }
+      }
+    }
   }
 
   /** When the app is opened: ask once a day (always when coming from the notification). */
   fun liSerDestpeke(act: Activity, jiAgahdariye: Boolean) {
+    if (kar?.isActive == true) { if (jiAgahdariye && !betal) pesveNisanDe(act.applicationContext); return }
     val sp = prefs(act)
     if (!jiAgahdariye && System.currentTimeMillis() - sp.getLong("zuletzt", 0) < ABSTAND_MS) return
     scope.launch {
@@ -166,6 +310,7 @@ object TekiliNuvekirin {
 
   /** Continue after returning from the Android settings ("install unknown apps"). */
   fun liSerVegere(act: Activity) {
+    if (kar?.isActive == true) return // Tekili.apk is being written right now
     val sp = prefs(act)
     sp.getString("amade", null)?.let { pfad ->
       sp.edit().remove("amade").apply()
@@ -179,19 +324,34 @@ object TekiliNuvekirin {
   }
 
   private fun dakeVeSazBike(act: Activity, g: Guherto) {
+    // an old "amade" entry would point to the Tekili.apk that the next download overwrites
+    prefs(act).edit().remove("amade").apply()
     if (Build.VERSION.SDK_INT >= 26 && !act.packageManager.canRequestPackageInstalls()) {
       prefs(act).edit().putBoolean("destur", true).apply()
       toast(act, generalGetString(MR.strings.tekili_update_allow_install))
       runCatching { act.startActivity(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + act.packageName))) }
       return
     }
-    toast(act, generalGetString(MR.strings.tekili_update_downloading))
-    scope.launch {
-      val pel = withContext(Dispatchers.IO) { runCatching { dakeVePistrastBike(act.applicationContext, g) }.getOrNull() }
-      if (pel == null) { toast(act, generalGetString(MR.strings.tekili_update_failed)); return@launch }
+    val ctx = act.applicationContext
+    if (kar?.isActive == true) { if (!betal) pesveNisanDe(ctx); return }
+    betal = false
+    kanal(ctx)?.cancel(AGAHDARI)
+    rewsBike(ctx, Rews.GireDide)
+    // called from the confirm button, which hides the topmost alert right after; show the progress dialog after that
+    scope.launch { pesveNisanDe(ctx) }
+    kar = scope.launch {
+      val pel = withContext(Dispatchers.IO) { runCatching { dakeVePistrastBike(ctx, g) { rewsBike(ctx, it) } }.onFailure { logFehler(it) }.getOrNull() }
+      if (pel == null) {
+        if (betal) { rewsBike(ctx, null); return@launch }
+        rewsBike(ctx, Rews.Tekcu)
+        if (!dialogVekiri) toast(act, generalGetString(MR.strings.tekili_update_failed))
+        return@launch
+      }
+      if (betal) { pel.delete(); rewsBike(ctx, null); return@launch } // "Cancel" at the very end: no installer
+      rewsBike(ctx, Rews.Qediya)
       // If the app is in the background by now, Android silently blocks the start; then install on the next launch.
       val sichtbar = (act as? FragmentActivity)?.lifecycle?.currentState?.isAtLeast(Lifecycle.State.RESUMED) ?: true
-      if (sichtbar && !act.isFinishing) sazBike(act, pel) else prefs(act).edit().putString("amade", pel.path).apply()
+      if (sichtbar && !act.isFinishing) sazBike(act, pel) else { prefs(act).edit().putString("amade", pel.path).apply(); amadeAgahdari(ctx) }
     }
   }
 
@@ -204,27 +364,45 @@ object TekiliNuvekirin {
   }
 
   /** Downloads the APK, checks SHA-256, package name, version code and signature. On any error: delete the file, return null. */
-  private fun dakeVePistrastBike(ctx: Context, g: Guherto): File? {
+  private fun dakeVePistrastBike(ctx: Context, g: Guherto, pesve: (Rews) -> Unit): File? {
     val dir = File(ctx.filesDir, "nuvekirin").apply { mkdirs() }
     dir.listFiles()?.forEach { it.delete() }
     val pel = File(dir, "Tekili.apk")
     if (!g.url.startsWith(ERLAUBT)) return null
-    val client = torClient(120) ?: return null // over Tor only
-    client.newCall(Request.Builder().url(g.url).build()).execute().use { antwort ->
-      if (antwort.code != 200) return null
-      val inp = antwort.body?.byteStream() ?: return null
-      val md = MessageDigest.getInstance("SHA-256"); var tev = 0L
-      inp.use {
-        pel.outputStream().use { out ->
-          val buf = ByteArray(65536)
-          while (true) {
-            val n = it.read(buf); if (n < 0) break
-            tev += n; if (tev > MAX_APK) { pel.delete(); return null }
-            md.update(buf, 0, n); out.write(buf, 0, n)
+    val client = torClient(120, betalDibe = true) ?: return null // over Tor only
+    if (betal) return null
+    val call = client.newCall(Request.Builder().url(g.url).build())
+    bang = call
+    if (betal) { bang = null; return null } // "Cancel" came before the call existed
+    try {
+      call.execute().use { antwort ->
+        if (antwort.code != 200) return null
+        val body = antwort.body ?: return null
+        val hemu = body.contentLength() // -1 when unknown
+        if (hemu > MAX_APK) return null
+        val inp = body.byteStream()
+        val md = MessageDigest.getInstance("SHA-256"); var tev = 0L
+        var dem = 0L; var ji100Bere: Int? = null
+        pesve(Rews.TeDaxistin(0, hemu))
+        inp.use {
+          pel.outputStream().use { out ->
+            val buf = ByteArray(65536)
+            while (true) {
+              val n = it.read(buf); if (n < 0) break
+              tev += n; if (tev > MAX_APK || betal) { pel.delete(); return null }
+              md.update(buf, 0, n); out.write(buf, 0, n)
+              val niha = SystemClock.elapsedRealtime(); val ji100 = TekiliNuvekirinPesve.ji100(tev, hemu)
+              if (TekiliNuvekirinPesve.diveNuBike(niha, dem, ji100, ji100Bere)) { dem = niha; ji100Bere = ji100; pesve(Rews.TeDaxistin(tev, hemu)) }
+            }
           }
         }
+        pesve(Rews.TeKontrolkirin)
+        if (hex(md.digest()) != g.sha256) { pel.delete(); return null }
       }
-      if (hex(md.digest()) != g.sha256) { pel.delete(); return null }
+    } catch (e: Exception) {
+      pel.delete(); throw e // cancelled or broken connection: no partial file stays behind
+    } finally {
+      bang = null
     }
 
     val pm = ctx.packageManager
@@ -237,6 +415,7 @@ object TekiliNuvekirin {
     // Without signer information nothing is installed (the pinned fingerprint also protects if the website were taken over).
     val signaturOk = !sigs.isNullOrEmpty() && sigs.all { hex(MessageDigest.getInstance("SHA-256").digest(it.toByteArray())) == SIGNATUR_SHA256 }
     if (pi.packageName != ctx.packageName || code <= eigeneVersion(ctx) || !signaturOk) { pel.delete(); return null }
+    if (betal) { pel.delete(); return null }
     return pel
   }
 }

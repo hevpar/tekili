@@ -3425,6 +3425,13 @@
   <string name="tekili_update_downloading">Downloading the update…</string>
   <string name="tekili_update_failed">Update failed. Please try again later.</string>
   <string name="tekili_update_install_failed">Could not open the installer.</string>
+  <string name="tekili_update_progress_title">Updating Têkilî</string>
+  <string name="tekili_update_connecting">Connecting over Tor…</string>
+  <string name="tekili_update_progress">Downloading: %1$d of %2$d MB</string>
+  <string name="tekili_update_progress_unknown">Downloading: %d MB</string>
+  <string name="tekili_update_verifying">Checking the update…</string>
+  <string name="tekili_update_via_tor">The update is downloaded over Tor. This can take a few minutes.</string>
+  <string name="tekili_update_ready_tap">The update has been checked. Tap to install.</string>
   <string name="tekili_intro_quote">Me bi ciwantî destpêkir, em ê bi ciwantî serbikevin!</string>
   <string name="tekili_intro_open_anyway">Open anyway</string>
   <string name="tor_route_building">Building a Tor route…</string>
