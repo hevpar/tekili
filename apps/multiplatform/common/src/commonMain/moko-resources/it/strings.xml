@@ -3247,6 +3247,7 @@
   <string name="tekili_channel_limits_footer">Fino a %1$d canali per profilo, fino a %2$d iscritti per canale.</string>
   <string name="tekili_channel_full_title">Canale pieno</string>
   <string name="tekili_channel_full_text">«%1$s» ha raggiunto %2$d iscritti. Il link del canale è stato quindi disattivato e nessuno può più entrare con quello.</string>
+  <string name="tekili_channel_count_failed">«%1$s»: non è stato possibile contare i membri. Per sicurezza non entra nessuno di nuovo e il link del canale è stato disattivato. Più tardi potrai creare un nuovo link.</string>
   <string name="tekili_channel_limit_title">Nessun altro canale</string>
   <string name="tekili_channel_limit_text">Questo profilo ha già %d canali. Per crearne uno nuovo, eliminane uno o dai un\'occhiata a «Canali più grandi».</string>
   <string name="tekili_channel_reader_hint">Sei un lettore: qui puoi solo leggere.</string>

@@ -35,6 +35,8 @@ import chat.simplex.res.*
 import dev.icerock.moko.resources.compose.painterResource
 import dev.icerock.moko.resources.compose.stringResource
 import kotlinx.coroutines.*
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import java.net.URI
 
 /**
@@ -42,13 +44,21 @@ import java.net.URI
  * link gives the role "reader" (observer): whoever joins can only read; the owner and the authors the owner names
  * write. All of this runs on the owner's phone; nothing changes in the core and nothing is loaded from the internet.
  *
- * Limits, so that my server copes: [MAX_OWN] channels per profile and [MAX_SUBSCRIBERS] subscribers per channel.
- * When a member joins, the owner's app counts; at the limit it switches the channel link off and says so.
+ * Limits, so that my server copes: [MAX_OWN] channels per profile and [MAX_SUBSCRIBERS] people per channel, the owner
+ * included. A channel asks for review of every new member (memberAdmission "all", a setting the core already has), switched
+ * on when the channel is made and again whenever the profile becomes active; it cannot be switched off. Whoever joins
+ * with the link waits until the owner's app has counted: with a free place the member is let in as a reader, otherwise
+ * turned away. Direct invitations are counted the same way before they are sent. Counting and letting in run one after
+ * the other per channel, each decision on a fresh count. When the members cannot be read, the channel counts as full.
+ * At the limit the link goes off.
+ *
+ * Known limit: these rules live in the app of the owner who made the channel. Another admin or a changed program can get
+ * round them, because the core stays unchanged.
  */
 object TekiliKanal {
   /** Own channels per chat profile. */
   const val MAX_OWN = 3
-  /** Members per channel besides the owner (readers and authors). */
+  /** People per channel in all: the owner, readers, authors and open invitations. */
   const val MAX_SUBSCRIBERS = 250
 
   private const val SEP = ","
@@ -65,43 +75,235 @@ object TekiliKanal {
 
   fun isOwnChannel(userId: Long?, groupId: Long): Boolean = userId != null && key(userId, groupId) in entries()
 
+  private fun isOwnChannelOfCurrentUser(groupId: Long): Boolean = isOwnChannel(ChatModel.currentUser.value?.userId, groupId)
+
+  /** The link of an own channel only ever gives the role "reader", whatever was asked for. */
+  fun linkRole(groupId: Long, wanted: GroupMemberRole): GroupMemberRole =
+    if (isOwnChannelOfCurrentUser(groupId)) GroupMemberRole.Observer else wanted
+
+  private fun ownGroupIds(userId: Long): Set<Long> =
+    entries().filter { it.startsWith("$userId:") }.mapNotNull { it.substringAfter(':').toLongOrNull() }.toSet()
+
   /** Number of channels this profile still owns (deleted or left channels no longer count). */
-  fun ownCount(chatModel: ChatModel): Int {
-    val userId = chatModel.currentUser.value?.userId ?: return 0
-    val mine = entries().filter { it.startsWith("$userId:") }.mapNotNull { it.substringAfter(':').toLongOrNull() }.toSet()
+  fun ownCount(chatModel: ChatModel, userId: Long? = chatModel.currentUser.value?.userId): Int {
+    if (userId == null) return 0
+    val mine = ownGroupIds(userId)
     return chatModel.chats.value.count { c ->
       val g = (c.chatInfo as? ChatInfo.Group)?.groupInfo
       g != null && g.groupId in mine && g.membership.memberRole == GroupMemberRole.Owner && g.membership.memberCurrent
     }
   }
 
-  /** Members that count towards the limit: everyone besides me who is in the channel or on the way in. */
-  fun countsTowardsLimit(members: List<GroupMember>): Int =
-    members.count { it.memberCurrentOrPending || it.memberStatus == GroupMemberStatus.MemInvited }
+  /**
+   * Does a member with this status hold a place? Members in the channel, invited ones and accepted ones on the way in do.
+   * Whoever still waits for review does not yet: each of them is counted when the owner's app gets to them.
+   */
+  fun takesPlace(status: GroupMemberStatus): Boolean = when (status) {
+    GroupMemberStatus.MemInvited,
+    GroupMemberStatus.MemIntroduced,
+    GroupMemberStatus.MemIntroInvited,
+    GroupMemberStatus.MemAccepted,
+    GroupMemberStatus.MemAnnounced,
+    GroupMemberStatus.MemConnected,
+    GroupMemberStatus.MemComplete,
+    GroupMemberStatus.MemCreator -> true
+    GroupMemberStatus.MemRejected,
+    GroupMemberStatus.MemRemoved,
+    GroupMemberStatus.MemLeft,
+    GroupMemberStatus.MemGroupDeleted,
+    GroupMemberStatus.MemUnknown,
+    GroupMemberStatus.MemPendingApproval,
+    GroupMemberStatus.MemPendingReview -> false
+  }
 
-  fun isFull(memberCount: Int): Boolean = memberCount >= MAX_SUBSCRIBERS
+  /** Places taken by members (the owner is not in the member list), or null when the members could not be read. */
+  fun takenPlaces(statuses: List<GroupMemberStatus>?): Int? = statuses?.count { takesPlace(it) }
 
-  private val checking = mutableSetOf<Long>()
+  /** Free places; the owner holds one of them. Unknown occupancy (null) counts as full, never as empty. */
+  fun freePlaces(taken: Int?): Int = if (taken == null) 0 else (MAX_SUBSCRIBERS - 1 - taken).coerceAtLeast(0)
+
+  fun isFull(taken: Int?): Boolean = freePlaces(taken) == 0
+
+  private val groupLocks = HashMap<Long, Mutex>()
+  private val profileLocks = HashMap<Long, Mutex>()
+  private fun groupLock(groupId: Long): Mutex = synchronized(groupLocks) { groupLocks.getOrPut(groupId) { Mutex() } }
+  private fun profileLock(userId: Long): Mutex = synchronized(profileLocks) { profileLocks.getOrPut(userId) { Mutex() } }
+
+  /** Places taken in one of my channels right now, null when the members cannot be read. Call under [groupLock]. */
+  private suspend fun countTaken(rhId: Long?, groupId: Long): Int? =
+    takenPlaces(ChatController.apiListMembersOrNull(rhId, groupId)?.map { it.memberStatus })
+
+  /** Deletes the channel link if there is one. True when a link was switched off. Call under [groupLock]. */
+  private suspend fun switchLinkOff(rhId: Long?, groupId: Long): Boolean {
+    ChatController.apiGetGroupLink(rhId, groupId) ?: return false
+    return ChatController.apiDeleteGroupLink(rhId, groupId)
+  }
+
+  private suspend fun showFullAlertOnMain(groupInfo: GroupInfo, taken: Int?) {
+    withContext(Dispatchers.Main) {
+      if (taken == null) showCountFailedAlert(groupInfo.displayName) else showFullAlert(groupInfo.displayName)
+    }
+  }
 
   /**
-   * Called on the owner's phone when a member joins one of my groups. For a Têkilî channel at the limit the channel link
-   * is deleted (nobody else can join with it) and a hint is shown.
+   * Called on the owner's phone when a member joins or connects in one of my groups. For a Têkilî channel every member
+   * waiting for review is counted and let in as a reader while there is room, otherwise turned away; at the limit the
+   * channel link goes off. Channels made before the review existed get it switched on here.
    */
   fun onMemberJoined(rhId: Long?, user: UserLike, groupInfo: GroupInfo) {
     if (!isOwnChannel(user.userId, groupInfo.groupId) || groupInfo.membership.memberRole != GroupMemberRole.Owner) return
-    synchronized(checking) { if (!checking.add(groupInfo.groupId)) return }
-    withBGApi {
-      try {
-        val members = ChatController.apiListMembers(rhId, groupInfo.groupId)
-        if (!isFull(countsTowardsLimit(members))) return@withBGApi
-        ChatController.apiGetGroupLink(rhId, groupInfo.groupId) ?: return@withBGApi
-        if (ChatController.apiDeleteGroupLink(rhId, groupInfo.groupId)) {
-          withContext(Dispatchers.Main) { showFullAlert(groupInfo.displayName) }
+    // commands work on the active profile; members of a channel of another profile wait until its next event there
+    if (ChatModel.currentUser.value?.userId != user.userId) return
+    withBGApi { admitWaiting(rhId, groupInfo) }
+  }
+
+  private suspend fun admitWaiting(rhId: Long?, groupInfo: GroupInfo) {
+    groupLock(groupInfo.groupId).withLock {
+      ensureReview(rhId, groupInfo)
+      // one waiting member at a time, every decision on a fresh count
+      var taken: Int?
+      var rounds = 0
+      while (true) {
+        val members = ChatController.apiListMembersOrNull(rhId, groupInfo.groupId)
+        taken = takenPlaces(members?.map { it.memberStatus })
+        val m = members?.firstOrNull { it.memberStatus == GroupMemberStatus.MemPendingReview } ?: break
+        if (++rounds > MAX_SUBSCRIBERS * 2) break
+        if (!isFull(taken)) {
+          val r = ChatController.apiAcceptMember(rhId, groupInfo.groupId, m.groupMemberId, GroupMemberRole.Observer) ?: break
+          withContext(Dispatchers.Main) {
+            ChatModel.chatsContext.upsertGroupMember(rhId, r.first, r.second)
+            ChatModel.chatsContext.updateGroup(rhId, r.first)
+          }
+        } else {
+          // no free place: this member is turned away
+          val r = ChatController.apiRemoveMembers(rhId, groupInfo.groupId, listOf(m.groupMemberId), withMessages = false) ?: break
+          withContext(Dispatchers.Main) {
+            r.second.forEach { ChatModel.chatsContext.upsertGroupMember(rhId, r.first, it) }
+            ChatModel.chatsContext.updateGroup(rhId, r.first)
+          }
         }
-      } finally {
-        synchronized(checking) { checking.remove(groupInfo.groupId) }
+      }
+      if (isFull(taken) && switchLinkOff(rhId, groupInfo.groupId)) showFullAlertOnMain(groupInfo, taken)
+    }
+  }
+
+  /**
+   * When a profile becomes active (app start, profile switch): every own channel of it gets the review switched on, and
+   * whoever waits there is counted and let in or turned away. Runs in the background; errors only go to the log.
+   */
+  fun onProfileActive(rhId: Long?) {
+    val userId = ChatModel.currentUser.value?.userId ?: return
+    val ids = ownGroupIds(userId)
+    if (ids.isEmpty()) return
+    withBGApi {
+      // at app start this comes a moment before the chat runs
+      var waited = 0
+      while (ChatModel.chatRunning.value != true && waited < 60_000) { delay(500); waited += 500 }
+      for (groupId in ids) {
+        if (ChatModel.currentUser.value?.userId != userId) return@withBGApi
+        val g = withContext(Dispatchers.Main) {
+          ChatModel.chats.value.firstNotNullOfOrNull { c -> (c.chatInfo as? ChatInfo.Group)?.groupInfo?.takeIf { it.groupId == groupId } }
+        } ?: continue
+        if (g.membership.memberRole != GroupMemberRole.Owner || !g.membership.memberCurrent) continue
+        runCatching { admitWaiting(rhId, g) }.onFailure { Log.e(TAG, "channel check: ${it.javaClass.simpleName}") }
       }
     }
+  }
+
+  /** The profile of an own channel always keeps the review of new members. */
+  fun enforceProfile(groupId: Long, profile: GroupProfile): GroupProfile =
+    if (!isOwnChannelOfCurrentUser(groupId) || profile.memberAdmission?.review == MemberCriteria.All) profile
+    else profile.copy(memberAdmission = (profile.memberAdmission ?: GroupMemberAdmission()).copy(review = MemberCriteria.All))
+
+  /** Whether the review switch of this group may be changed in the settings: not for an own channel. */
+  fun reviewLocked(groupId: Long): Boolean = isOwnChannelOfCurrentUser(groupId)
+
+  /** An own channel always asks for review of new members, so that nobody comes in uncounted. */
+  private suspend fun ensureReview(rhId: Long?, groupInfo: GroupInfo) {
+    val p = groupInfo.groupProfile
+    if (p.memberAdmission?.review == MemberCriteria.All) return
+    val admission = (p.memberAdmission ?: GroupMemberAdmission()).copy(review = MemberCriteria.All)
+    // quiet: a failure only goes to the log, the next start tries again
+    val updated = ChatController.apiUpdateGroupQuiet(rhId, groupInfo.groupId, p.copy(memberAdmission = admission))
+    if (updated != null) withContext(Dispatchers.Main) { ChatModel.chatsContext.updateGroup(rhId, updated) }
+  }
+
+  /**
+   * Direct invitation into a group. For an own channel it is counted first, under the channel lock. With no free place
+   * (or when the members cannot be read) nothing is sent, the link goes off and a hint is shown.
+   */
+  suspend fun addMember(rhId: Long?, groupInfo: GroupInfo, contactId: Long, role: GroupMemberRole): GroupMember? {
+    if (!isOwnChannelOfCurrentUser(groupInfo.groupId)) return ChatController.apiAddMember(rhId, groupInfo.groupId, contactId, role)
+    return groupLock(groupInfo.groupId).withLock {
+      val taken = countTaken(rhId, groupInfo.groupId)
+      if (taken == null || isFull(taken)) {
+        switchLinkOff(rhId, groupInfo.groupId)
+        showFullAlertOnMain(groupInfo, taken)
+        return@withLock null
+      }
+      val member = ChatController.apiAddMember(rhId, groupInfo.groupId, contactId, role)
+      if (member != null && isFull(taken + 1) && switchLinkOff(rhId, groupInfo.groupId)) showFullAlertOnMain(groupInfo, taken + 1)
+      member
+    }
+  }
+
+  /**
+   * Letting in by hand a member who waits for review. For an own channel only as a reader and only with a free place;
+   * otherwise only the hint is shown.
+   */
+  suspend fun acceptMember(rhId: Long?, groupInfo: GroupInfo, member: GroupMember, role: GroupMemberRole): Pair<GroupInfo, GroupMember>? {
+    if (!isOwnChannelOfCurrentUser(groupInfo.groupId)) return ChatController.apiAcceptMember(rhId, groupInfo.groupId, member.groupMemberId, role)
+    return groupLock(groupInfo.groupId).withLock {
+      val taken = countTaken(rhId, groupInfo.groupId)
+      if (taken == null || isFull(taken)) {
+        switchLinkOff(rhId, groupInfo.groupId)
+        showFullAlertOnMain(groupInfo, taken)
+        return@withLock null
+      }
+      val r = ChatController.apiAcceptMember(rhId, groupInfo.groupId, member.groupMemberId, GroupMemberRole.Observer)
+      if (r != null && isFull(taken + 1) && switchLinkOff(rhId, groupInfo.groupId)) showFullAlertOnMain(groupInfo, taken + 1)
+      r
+    }
+  }
+
+  /** Whether a new link may be made for this group: false for an own channel without a free place (hint shown). */
+  suspend fun mayCreateLink(rhId: Long?, groupInfo: GroupInfo): Boolean {
+    if (!isOwnChannelOfCurrentUser(groupInfo.groupId)) return true
+    return groupLock(groupInfo.groupId).withLock {
+      val taken = countTaken(rhId, groupInfo.groupId)
+      if (isFull(taken)) showFullAlertOnMain(groupInfo, taken)
+      !isFull(taken)
+    }
+  }
+
+  /**
+   * Creates a channel for the profile [userId], read once by the caller. That id is used for the lock, the count, the
+   * creation and the record; if another profile becomes active in between, nothing more is done.
+   */
+  suspend fun createChannel(chatModel: ChatModel, rhId: Long?, userId: Long, profile: GroupProfile): Pair<GroupInfo, GroupLink?>? {
+    fun stillActive() = chatModel.currentUser.value?.userId == userId
+    return profileLock(userId).withLock {
+      val count = withContext(Dispatchers.Main) { if (stillActive()) ownCount(chatModel, userId) else null } ?: return@withLock null
+      if (count >= MAX_OWN) {
+        withContext(Dispatchers.Main) { showLimitAlert() }
+        return@withLock null
+      }
+      if (!stillActive()) return@withLock null
+      val groupInfo = chatModel.controller.apiNewGroupFor(rhId, userId, incognito = false, profile) ?: return@withLock null
+      remember(userId, groupInfo.groupId)
+      if (!stillActive()) return@withLock null
+      // the channel link gives the role "reader" right from the start
+      val link = chatModel.controller.apiCreateGroupLink(rhId, groupInfo.groupId, GroupMemberRole.Observer)
+      withContext(Dispatchers.Main) { if (stillActive()) chatModel.chatsContext.updateGroup(rhId = rhId, groupInfo) }
+      groupInfo to link
+    }
+  }
+
+  fun showCountFailedAlert(name: String) {
+    AlertManager.shared.showAlertMsg(
+      title = generalGetString(MR.strings.tekili_channel_full_title),
+      text = String.format(generalGetString(MR.strings.tekili_channel_count_failed), name)
+    )
   }
 
   fun showFullAlert(name: String) {
@@ -174,6 +376,7 @@ fun AddTekiliChannelView(chatModel: ChatModel, rh: RemoteHostInfo?, close: () ->
     if (inProgress.value) return
     inProgress.value = true
     hideKeyboard(view)
+    // the profile is read once; the channel belongs to this one even if another becomes active meanwhile
     val userId = chatModel.currentUser.value?.userId
     withBGApi {
       val profile = GroupProfile(
@@ -187,18 +390,17 @@ fun AddTekiliChannelView(chatModel: ChatModel, rh: RemoteHostInfo?, close: () ->
           history = GroupPreference(GroupFeatureEnabled.ON),
           directMessages = RoleGroupPreference(GroupFeatureEnabled.OFF),
           reactions = GroupPreference(GroupFeatureEnabled.ON)
-        )
+        ),
+        // every new member waits until the owner's app has counted (see TekiliKanal)
+        memberAdmission = GroupMemberAdmission(review = MemberCriteria.All)
       )
-      val groupInfo = chatModel.controller.apiNewGroup(rhId, incognito = false, profile)
-      if (groupInfo == null) {
+      val created = if (userId == null) null else TekiliKanal.createChannel(chatModel, rhId, userId, profile)
+      if (created == null) {
         inProgress.value = false
         return@withBGApi
       }
-      if (userId != null) TekiliKanal.remember(userId, groupInfo.groupId)
-      // the channel link gives the role "reader" right from the start
-      val link = chatModel.controller.apiCreateGroupLink(rhId, groupInfo.groupId, GroupMemberRole.Observer)
+      val (groupInfo, link) = created
       withContext(Dispatchers.Main) {
-        chatModel.chatsContext.updateGroup(rhId = rhId, groupInfo)
         openGroupChat(rhId, groupInfo.groupId)
       }
       setGroupMembers(rhId, groupInfo, chatModel)

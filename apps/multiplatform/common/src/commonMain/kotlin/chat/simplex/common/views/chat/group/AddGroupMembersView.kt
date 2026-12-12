@@ -32,6 +32,7 @@ import chat.simplex.common.model.GroupInfo
 import chat.simplex.common.platform.*
 import chat.simplex.res.*
 import dev.icerock.moko.resources.StringResource
+import chat.simplex.common.views.newchat.TekiliKanal
 import kotlinx.coroutines.*
 
 @Composable
@@ -68,7 +69,8 @@ fun AddGroupMembersView(rhId: Long?, groupInfo: GroupInfo, creatingGroup: Boolea
       allowModifyMembers = false
       withLongRunningApi(slow = 120_000) {
         for (contactId in selectedContacts) {
-          val member = chatModel.controller.apiAddMember(rhId, groupInfo.groupId, contactId, selectedRole.value)
+          // Têkilî: in an own channel every invitation is counted first (TekiliKanal)
+          val member = TekiliKanal.addMember(rhId, groupInfo, contactId, selectedRole.value)
           if (member != null) {
             withContext(Dispatchers.Main) {
               chatModel.chatsContext.upsertGroupMember(rhId, groupInfo, member)

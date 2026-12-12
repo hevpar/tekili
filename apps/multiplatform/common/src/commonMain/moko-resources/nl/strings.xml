@@ -3247,6 +3247,7 @@
   <string name="tekili_channel_limits_footer">Tot %1$d kanalen per profiel, tot %2$d abonnees per kanaal.</string>
   <string name="tekili_channel_full_title">Kanaal is vol</string>
   <string name="tekili_channel_full_text">“%1$s” heeft %2$d abonnees bereikt. Daarom is de kanaallink uitgezet en kan niemand er nog mee toetreden.</string>
+  <string name="tekili_channel_count_failed">“%1$s”: de leden konden niet worden geteld. Voor de zekerheid komt er niemand nieuw bij en is de kanaallink uitgezet. Later kun je een nieuwe link maken.</string>
   <string name="tekili_channel_limit_title">Geen kanalen meer</string>
   <string name="tekili_channel_limit_text">Dit profiel heeft al %d kanalen. Verwijder er een voor een nieuw kanaal, of kijk bij “Grotere kanalen”.</string>
   <string name="tekili_channel_reader_hint">U bent lezer: u kunt hier alleen lezen.</string>

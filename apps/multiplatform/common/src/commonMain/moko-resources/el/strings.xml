@@ -3247,6 +3247,7 @@
   <string name="tekili_channel_limits_footer">Έως %1$d κανάλια ανά προφίλ, έως %2$d συνδρομητές ανά κανάλι.</string>
   <string name="tekili_channel_full_title">Το κανάλι είναι γεμάτο</string>
   <string name="tekili_channel_full_text">Το «%1$s» έφτασε τους %2$d συνδρομητές. Γι\' αυτό ο σύνδεσμος του καναλιού απενεργοποιήθηκε και κανείς δεν μπορεί πια να μπει με αυτόν.</string>
+  <string name="tekili_channel_count_failed">«%1$s»: δεν ήταν δυνατό να μετρηθούν τα μέλη. Για ασφάλεια δεν μπαίνει κανείς νέος και ο σύνδεσμος του καναλιού απενεργοποιήθηκε. Αργότερα μπορείς να φτιάξεις νέο σύνδεσμο.</string>
   <string name="tekili_channel_limit_title">Δεν υπάρχουν άλλα κανάλια</string>
   <string name="tekili_channel_limit_text">Αυτό το προφίλ έχει ήδη %d κανάλια. Για να φτιάξεις νέο, διέγραψε ένα ή δες το «Μεγαλύτερα κανάλια».</string>
   <string name="tekili_channel_reader_hint">Είσαι αναγνώστης: εδώ μπορείς μόνο να διαβάζεις.</string>

@@ -49,9 +49,8 @@ fun GroupLinkView(
   fun createLink() {
     creatingLink = true
     withBGApi {
-      if (tekiliChannel && TekiliKanal.isFull(TekiliKanal.countsTowardsLimit(chatModel.controller.apiListMembers(rhId, groupInfo.groupId)))) {
+      if (tekiliChannel && !TekiliKanal.mayCreateLink(rhId, groupInfo)) {
         creatingLink = false
-        withContext(Dispatchers.Main) { TekiliKanal.showFullAlert(groupInfo.displayName) }
         return@withBGApi
       }
       val link = chatModel.controller.apiCreateGroupLink(rhId, groupInfo.groupId, if (tekiliChannel) GroupMemberRole.Observer else GroupMemberRole.Member)
@@ -128,6 +127,16 @@ fun GroupLinkView(
   LaunchedEffect(Unit) {
     if (groupLink == null && !creatingLink) {
       createLink()
+    } else if (tekiliChannel && groupLink != null && groupLink.acceptMemberRole != GroupMemberRole.Observer) {
+      // a channel link from before the role was fixed: back to "reader"
+      withBGApi {
+        val link = chatModel.controller.apiGroupLinkMemberRole(rhId, groupInfo.groupId, GroupMemberRole.Observer)
+        if (link != null) {
+          groupLinkVar = link
+          groupLinkMemberRole.value = link.acceptMemberRole
+          onGroupLinkUpdated?.invoke(link)
+        }
+      }
     }
   }
   GroupLinkLayout(
@@ -136,11 +145,13 @@ fun GroupLinkView(
     groupLinkMemberRole,
     creatingLink,
     isChannel = isChannel,
+    readerOnly = tekiliChannel,
     shareGroupInfo = shareGroupInfo,
     createLink = ::createLink,
     showAddShortLinkAlert = ::showAddShortLinkAlert,
     updateLink = {
-      val role = groupLinkMemberRole.value
+      // Têkilî: an own channel keeps the role "reader" at its link
+      val role = if (tekiliChannel) GroupMemberRole.Observer else groupLinkMemberRole.value
       if (role != null) {
         withBGApi {
           val link = chatModel.controller.apiGroupLinkMemberRole(rhId, groupInfo.groupId, role)
@@ -184,6 +195,7 @@ fun GroupLinkLayout(
   groupLinkMemberRole: MutableState<GroupMemberRole?>,
   creatingLink: Boolean,
   isChannel: Boolean = false,
+  readerOnly: Boolean = false,
   shareGroupInfo: GroupInfo? = null,
   createLink: () -> Unit,
   showAddShortLinkAlert: ((() -> Unit)?) -> Unit,
@@ -202,9 +214,11 @@ fun GroupLinkLayout(
   }
 
   ColumnWithScrollBar {
-    AppBarTitle(stringResource(if (isChannel) MR.strings.channel_link else MR.strings.group_link))
+    // Têkilî: the link of an own channel is named a channel link as well
+    val channelWords = isChannel || readerOnly
+    AppBarTitle(stringResource(if (channelWords) MR.strings.channel_link else MR.strings.group_link))
     Text(
-      stringResource(if (isChannel) MR.strings.you_can_share_channel_link_anybody_will_be_able_to_connect else MR.strings.you_can_share_group_link_anybody_will_be_able_to_connect),
+      stringResource(if (channelWords) MR.strings.you_can_share_channel_link_anybody_will_be_able_to_connect else MR.strings.you_can_share_group_link_anybody_will_be_able_to_connect),
       Modifier.padding(start = DEFAULT_PADDING, end = DEFAULT_PADDING, bottom = 12.dp),
       lineHeight = 22.sp
     )
@@ -227,7 +241,9 @@ fun GroupLinkLayout(
       } else {
         if (!isChannel) {
           SectionView {
-            RoleSelectionRow(groupInfo, groupLinkMemberRole)
+            // Têkilî: at the link of an own channel the role is fixed, there is nothing to choose
+            if (readerOnly) FixedRoleRow(groupInfo, GroupMemberRole.Observer)
+            else RoleSelectionRow(groupInfo, groupLinkMemberRole)
           }
           SectionDividerSpaced()
         }
@@ -325,6 +341,20 @@ private fun RoleSelectionRow(groupInfo: GroupInfo, selectedRole: MutableState<Gr
       icon = null,
       enabled = rememberUpdatedState(enabled)
     ) { selectedRole.value = it }
+  }
+}
+
+@Composable
+private fun FixedRoleRow(groupInfo: GroupInfo, role: GroupMemberRole) {
+  SectionItemView {
+    Row(
+      Modifier.fillMaxWidth(),
+      verticalAlignment = Alignment.CenterVertically,
+      horizontalArrangement = Arrangement.SpaceBetween
+    ) {
+      Text(generalGetString(MR.strings.initial_member_role))
+      Text(role.text(isChannel = groupInfo.isChannel), color = MaterialTheme.colors.secondary)
+    }
   }
 }
 

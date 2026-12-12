@@ -53,6 +53,9 @@ import java.util.concurrent.TimeUnit
  * Reads the update file of our own onion website (nuve/guherto.json) twice a day. If there is a higher versionCode, a
  * notification appears, and a dialog when the app is opened. "Niha nû bike" downloads the APK inside the app, checks SHA-256,
  * package name, version code and the Têkilî signing certificate fingerprint, and then opens the Android installer.
+ * The announcement itself is signed (guherto.json.sig, see [TekiliNuvekirinImze]); without a valid signature nothing is
+ * shown. An announcement lower than the highest one seen so far is ignored, and the APK must carry exactly the announced
+ * version code.
  * All requests go exclusively through the embedded Tor (SOCKS 127.0.0.1, name resolution inside the proxy);
  * without a connected Tor nothing is checked or downloaded (fail-closed).
  */
@@ -60,12 +63,20 @@ object TekiliNuvekirin {
   // Têkilî: updates only from our own onion website; the connection never leaves the Tor network
   private const val ONION = "tekilig2i5n5uxlpegusjlc3zca4xctoykyy3x2qis5w3u46gxginbad.onion"
   private const val FEED = "http://$ONION/nuve/guherto.json"
+  private const val FEED_IMZE = "$FEED.sig"
+  /**
+   * Public key for the signature of the announcement (ECDSA P-256, X.509/SPKI, Base64), from
+   * werkzeug/ankuendigung-schluessel.sh. Empty or invalid means: no announcement is accepted.
+   */
+  private const val ANKUENDIGUNG_SCHLUESSEL = "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE2mh3pnO+DFr2RCtrB4OUOc30iRouKOZTV/X9NGGREL/fsBc0CyZFwZZL6NLhJSA1JqKyBcds3wbFAB6cFUjDSA=="
   private const val ERLAUBT = "http://$ONION/download/"
   private const val SIGNATUR_SHA256 = "74dc750783b6fb8d3a3025b1fb60fd398a1c51304fdfb9a3a7b4720329b11c4c"
   private const val KANAL = "tekili_nuvekirin"
   private const val ARBEIT = "tekili_nuvekirin_kontrol"
   private const val MAX_APK = 250L * 1024 * 1024
-  private const val ABSTAND_MS = 6L * 60 * 60 * 1000   // when the app is opened, ask at most every 6 h
+  private const val ABSTAND_MS = 6L * 60 * 60 * 1000   // when the app is opened, ask at most every 6 h after a good check
+  private const val ABSTAND_PISTI_SERNEKETINE_MS = 30L * 60 * 1000 // and at most every 30 min after a failed one
+  private val HOECHST = Any() // one lock for the highest announced version, background check and app start alike
   const val EXTRA = "tekili_nuvekirin"
   private const val AGAHDARI = 7301
   private const val AGAHDARI_PESVE = 7302
@@ -130,27 +141,66 @@ object TekiliNuvekirin {
     }
   }
 
-  /** Newer version on the Têkilî site? Fixed address only, only https, response at most 64 KB. */
-  fun kontrol(ctx: Context): Guherto? {
-    val client = torClient(20) ?: run { logFehler(IllegalStateException("tor-not-connected")); return null }
-    client.newCall(Request.Builder().url(FEED).header("Cache-Control", "no-cache").build()).execute().use { antwort ->
+  /** A small file from the fixed address, at most [max] bytes; null on any other answer than 200. */
+  private fun bixwine(client: OkHttpClient, url: String, max: Int): ByteArray? {
+    client.newCall(Request.Builder().url(url).header("Cache-Control", "no-cache").build()).execute().use { antwort ->
       if (antwort.code != 200) { logFehler(IllegalStateException("http-${antwort.code}")); return null }
       val inp = antwort.body?.byteStream() ?: return null
-      val bytes = inp.use {
+      return inp.use {
         val out = ByteArrayOutputStream(); val buf = ByteArray(8192)
-        while (true) { val n = it.read(buf); if (n < 0) break; out.write(buf, 0, n); if (out.size() > 65536) return null }
+        while (true) { val n = it.read(buf); if (n < 0) break; out.write(buf, 0, n); if (out.size() > max) return null }
         out.toByteArray()
       }
-      val j = JSONObject(String(bytes, Charsets.UTF_8))
-      prefs(ctx).edit().putLong("zuletzt", System.currentTimeMillis()).apply() // only after a successful fetch
-      val code = j.getLong("versionCode")
-      if (code <= eigeneVersion(ctx)) return null
-      val abi = if (Build.SUPPORTED_ABIS.contains("arm64-v8a")) "arm64-v8a" else "armeabi-v7a"
-      val a = j.getJSONObject("apk").getJSONObject(abi)
-      val url = a.getString("url"); val sha = a.getString("sha256").lowercase(Locale.ROOT)
-      if (!url.startsWith(ERLAUBT) || url.contains("..") || !Regex("[0-9a-f]{64}").matches(sha)) return null
-      return Guherto(code, j.optString("versionName").take(40), url, sha, j.optString("not").take(500))
     }
+  }
+
+  /** Raises the highest announced version seen, never lowers it, and returns the value from before. */
+  private fun bilindtirinBilindBike(ctx: Context, code: Long): Long = synchronized(HOECHST) {
+    val sp = prefs(ctx)
+    val berê = sp.getLong("bilindtirin", 0)
+    val nû = TekiliNuvekirinImze.bilindtirinNu(berê, code)
+    if (nû != berê) sp.edit().putLong("bilindtirin", nû).commit()
+    berê
+  }
+
+  private fun bilindtirin(ctx: Context): Long = synchronized(HOECHST) { prefs(ctx).getLong("bilindtirin", 0) }
+
+  /** A failed check: the next try from the app start waits [ABSTAND_PISTI_SERNEKETINE_MS]. */
+  private fun serneket(ctx: Context, sedem: String) {
+    logFehler(IllegalStateException(sedem))
+    prefs(ctx).edit().putLong("serneketin", System.currentTimeMillis()).apply()
+  }
+
+  /** Newer version on the Têkilî site? Fixed address only, response at most 64 KB, signed announcement only. */
+  fun kontrol(ctx: Context): Guherto? = try {
+    kontrolBike(ctx)
+  } catch (e: Exception) {
+    prefs(ctx).edit().putLong("serneketin", System.currentTimeMillis()).apply()
+    throw e
+  }
+
+  private fun kontrolBike(ctx: Context): Guherto? {
+    // without a valid key nothing is accepted, so nothing needs to be fetched
+    if (!TekiliNuvekirinImze.mifteDurist(ANKUENDIGUNG_SCHLUESSEL)) { serneket(ctx, "announcement-key-invalid"); return null }
+    val client = torClient(20) ?: run { serneket(ctx, "tor-not-connected"); return null }
+    val bytes = bixwine(client, FEED, 65536) ?: run { serneket(ctx, "announcement-missing"); return null }
+    // the log only says what failed, never what the files contain
+    val imze = bixwine(client, FEED_IMZE, 1024) ?: run { serneket(ctx, "announcement-signature-missing"); return null }
+    if (!TekiliNuvekirinImze.rast(bytes, String(imze, Charsets.US_ASCII), ANKUENDIGUNG_SCHLUESSEL)) {
+      serneket(ctx, "announcement-signature-invalid"); return null
+    }
+    val sp = prefs(ctx)
+    sp.edit().putLong("zuletzt", System.currentTimeMillis()).apply() // only after a valid signature
+    val j = JSONObject(String(bytes, Charsets.UTF_8))
+    val code = j.getLong("versionCode")
+    val berê = bilindtirinBilindBike(ctx, code)
+    if (code < berê) { logFehler(IllegalStateException("announcement-older-than-seen")); return null }
+    if (!TekiliNuvekirinImze.derbasDibe(code, eigeneVersion(ctx), berê)) return null
+    val abi = if (Build.SUPPORTED_ABIS.contains("arm64-v8a")) "arm64-v8a" else "armeabi-v7a"
+    val a = j.getJSONObject("apk").getJSONObject(abi)
+    val url = a.getString("url"); val sha = a.getString("sha256").lowercase(Locale.ROOT)
+    if (!url.startsWith(ERLAUBT) || url.contains("..") || !Regex("[0-9a-f]{64}").matches(sha)) return null
+    return Guherto(code, j.optString("versionName").take(40), url, sha, j.optString("not").take(500))
   }
 
   /** Notification manager with the update channel, or null without notification permission. */
@@ -291,7 +341,7 @@ object TekiliNuvekirin {
   fun liSerDestpeke(act: Activity, jiAgahdariye: Boolean) {
     if (kar?.isActive == true) { if (jiAgahdariye && !betal) pesveNisanDe(act.applicationContext); return }
     val sp = prefs(act)
-    if (!jiAgahdariye && System.currentTimeMillis() - sp.getLong("zuletzt", 0) < ABSTAND_MS) return
+    if (!jiAgahdariye && !TekiliNuvekirinImze.diveKontrolBike(System.currentTimeMillis(), sp.getLong("zuletzt", 0), sp.getLong("serneketin", 0), ABSTAND_MS, ABSTAND_PISTI_SERNEKETINE_MS)) return
     scope.launch {
       val g = withContext(Dispatchers.IO) { runCatching { kontrol(act.applicationContext) }.onFailure { logFehler(it) }.getOrNull() } ?: return@launch
       val roj = "${g.code}-" + SimpleDateFormat("yyyyMMdd", Locale.ROOT).format(Date())
@@ -360,7 +410,7 @@ object TekiliNuvekirin {
 
   /** Continue after returning from the Android settings ("install unknown apps"). */
   fun liSerVegere(act: Activity) {
-    if (kar?.isActive == true) return // Tekili.apk is being written right now
+    if (kar?.isActive == true) return // an APK is being written right now
     val sp = prefs(act)
     sp.getString("amade", null)?.let { pfad ->
       sp.edit().remove("amade").apply()
@@ -374,7 +424,7 @@ object TekiliNuvekirin {
   }
 
   private fun dakeVeSazBike(act: Activity, g: Guherto) {
-    // an old "amade" entry would point to the Tekili.apk that the next download overwrites
+    // an old "amade" entry would point to an APK that the next good download removes
     prefs(act).edit().remove("amade").apply()
     if (Build.VERSION.SDK_INT >= 26 && !act.packageManager.canRequestPackageInstalls()) {
       prefs(act).edit().putBoolean("destur", true).apply()
@@ -405,7 +455,18 @@ object TekiliNuvekirin {
     }
   }
 
+  /**
+   * Hands the verified APK to the Android installer. Right before that the version in its file name is compared once more
+   * with the highest announced version: an older one is not installed.
+   */
   private fun sazBike(act: Activity, pel: File) {
+    val code = TekiliNuvekirinImze.koda(pel.name)
+    if (code == null || code < bilindtirin(act)) {
+      logFehler(IllegalStateException("apk-older-than-announced"))
+      pel.delete()
+      toast(act, generalGetString(MR.strings.tekili_update_install_failed))
+      return
+    }
     val uri = FileProvider.getUriForFile(act, act.packageName + ".provider", pel)
     runCatching {
       act.startActivity(Intent(Intent.ACTION_VIEW).setDataAndType(uri, "application/vnd.android.package-archive")
@@ -416,8 +477,10 @@ object TekiliNuvekirin {
   /** Downloads the APK, checks SHA-256, package name, version code and signature. On any error: delete the file, return null. */
   private fun dakeVePistrastBike(ctx: Context, g: Guherto, pesve: (Rews) -> Unit): File? {
     val dir = File(ctx.filesDir, "nuvekirin").apply { mkdirs() }
-    dir.listFiles()?.forEach { it.delete() }
-    val pel = File(dir, "Tekili.apk")
+    // half-written downloads go; finished ones stay until the next good download
+    dir.listFiles()?.filter { it.name.endsWith(".part") }?.forEach { it.delete() }
+    val navê = TekiliNuvekirinImze.navêPelê(g.code)
+    val pel = File(dir, "$navê.part")
     if (!g.url.startsWith(ERLAUBT)) return null
     val client = torClient(120, betalDibe = true) ?: return null // over Tor only
     if (betal) return null
@@ -455,17 +518,24 @@ object TekiliNuvekirin {
       bang = null
     }
 
+    // checked bytes get their own file per version
+    val fertig = File(dir, "$navê.apk")
+    fertig.delete()
+    if (!pel.renameTo(fertig)) { pel.delete(); return null }
     val pm = ctx.packageManager
-    val pi = if (Build.VERSION.SDK_INT >= 28) pm.getPackageArchiveInfo(pel.path, PackageManager.GET_SIGNING_CERTIFICATES)
-             else @Suppress("DEPRECATION") pm.getPackageArchiveInfo(pel.path, PackageManager.GET_SIGNATURES)
-    if (pi == null) { pel.delete(); return null }
+    val pi = if (Build.VERSION.SDK_INT >= 28) pm.getPackageArchiveInfo(fertig.path, PackageManager.GET_SIGNING_CERTIFICATES)
+             else @Suppress("DEPRECATION") pm.getPackageArchiveInfo(fertig.path, PackageManager.GET_SIGNATURES)
+    if (pi == null) { fertig.delete(); return null }
     val code = if (Build.VERSION.SDK_INT >= 28) pi.longVersionCode else @Suppress("DEPRECATION") pi.versionCode.toLong()
     var sigs = if (Build.VERSION.SDK_INT >= 28) pi.signingInfo?.apkContentsSigners else @Suppress("DEPRECATION") pi.signatures
-    if (sigs.isNullOrEmpty()) sigs = @Suppress("DEPRECATION") pm.getPackageArchiveInfo(pel.path, PackageManager.GET_SIGNATURES)?.signatures
+    if (sigs.isNullOrEmpty()) sigs = @Suppress("DEPRECATION") pm.getPackageArchiveInfo(fertig.path, PackageManager.GET_SIGNATURES)?.signatures
     // Without signer information nothing is installed (the pinned fingerprint also protects if the website were taken over).
     val signaturOk = !sigs.isNullOrEmpty() && sigs.all { hex(MessageDigest.getInstance("SHA-256").digest(it.toByteArray())) == SIGNATUR_SHA256 }
-    if (pi.packageName != ctx.packageName || code <= eigeneVersion(ctx) || !signaturOk) { pel.delete(); return null }
-    if (betal) { pel.delete(); return null }
-    return pel
+    // exactly the announced version, nothing older and nothing else
+    if (pi.packageName != ctx.packageName || code <= eigeneVersion(ctx) || !TekiliNuvekirinImze.apkLiHevDike(code, g.code) || !signaturOk) { fertig.delete(); return null }
+    if (betal) { fertig.delete(); return null }
+    // the previous downloads are no longer needed
+    dir.listFiles()?.filter { it.name != fertig.name }?.forEach { it.delete() }
+    return fertig
   }
 }

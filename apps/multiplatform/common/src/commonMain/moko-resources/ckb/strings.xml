@@ -3247,6 +3247,7 @@
   <string name="tekili_channel_limits_footer">تا %1$d کەناڵ بۆ هەر پرۆفایلێک، تا %2$d بەشداربوو بۆ هەر کەناڵێک.</string>
   <string name="tekili_channel_full_title">کەناڵ پڕە</string>
   <string name="tekili_channel_full_text">«%1$s» گەیشتووەتە %2$d بەشداربوو. بۆیە بەستەری کەناڵ کوژێنرایەوە و کەس چیتر پێی ناتوانێت بچێتە ناو.</string>
+  <string name="tekili_channel_count_failed">«%1$s»: ئەندامەکان نەژمێردران. بۆ پاراستن کەسی نوێ ناچێتە ناو و بەستەری کەناڵ کوژێنرایەوە. دواتر دەتوانن بەستەرێکی نوێ دروست بکەن.</string>
   <string name="tekili_channel_limit_title">چیتر کەناڵ نییە</string>
   <string name="tekili_channel_limit_text">ئەم پرۆفایلە پێشتر %d کەناڵی هەیە. بۆ یەکێکی نوێ، یەکێکیان بسڕنەوە یان سەیری «کەناڵی گەورەتر» بکەن.</string>
   <string name="tekili_channel_reader_hint">ئێوە خوێنەرن: لێرە تەنیا دەتوانن بخوێننەوە.</string>

@@ -3247,6 +3247,7 @@
   <string name="tekili_channel_limits_footer">Jusqu\'à %1$d canaux par profil, jusqu\'à %2$d abonnés par canal.</string>
   <string name="tekili_channel_full_title">Canal complet</string>
   <string name="tekili_channel_full_text">« %1$s » a atteint %2$d abonnés. Le lien du canal a donc été désactivé et plus personne ne peut le rejoindre.</string>
+  <string name="tekili_channel_count_failed">« %1$s » : impossible de compter les membres. Par sécurité, personne de nouveau n\'entre et le lien du canal est désactivé. Vous pourrez créer un nouveau lien plus tard.</string>
   <string name="tekili_channel_limit_title">Plus de canaux</string>
   <string name="tekili_channel_limit_text">Ce profil a déjà %d canaux. Pour en créer un nouveau, supprimez-en un ou jetez un œil à « Canaux plus grands ».</string>
   <string name="tekili_channel_reader_hint">Vous êtes lecteur : vous ne pouvez que lire ici.</string>

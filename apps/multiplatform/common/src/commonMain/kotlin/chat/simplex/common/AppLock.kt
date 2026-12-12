@@ -70,9 +70,13 @@ object AppLock {
    */
   fun offerLA() {
     val now = System.currentTimeMillis()
-    if (!TekiliLockReminder.shouldOffer(appPrefs.performLA.get(), appPrefs.tekiliLockReminderOff.get(), appPrefs.tekiliLockAskedAt.get(), now)) return
+    val askedAt = appPrefs.tekiliLockAskedAt.get()
+    // the clock was set back: the day starts again from now, no extra offer
+    if (askedAt > now) appPrefs.tekiliLockAskedAt.set(now)
+    if (!TekiliLockReminder.shouldOffer(appPrefs.performLA.get(), appPrefs.tekiliLockReminderOff.get(), askedAt, now)) return
     // the first offer (setup) has no "do not remind"; everyone who was already asked by an older version gets it at once
     val reminder = appPrefs.laNoticeShown.get()
+    // stored before the dialog appears, so that no second offer can come the same day
     appPrefs.tekiliLockAskedAt.set(now)
     appPrefs.laNoticeShown.set(true)
     AlertManager.shared.showAlertDialogButtonsColumn(
@@ -340,6 +344,7 @@ object AppLock {
 object TekiliLockReminder {
   const val INTERVAL_MS = 24L * 60 * 60 * 1000
 
+  /** At most once per [INTERVAL_MS]; a time in the future (clock set back) counts as a day that is still running. */
   fun shouldOffer(performLA: Boolean, reminderOff: Boolean, lastAskedAt: Long, now: Long): Boolean =
-    !performLA && !reminderOff && (lastAskedAt <= 0L || now < lastAskedAt || now - lastAskedAt >= INTERVAL_MS)
+    !performLA && !reminderOff && (lastAskedAt <= 0L || (now >= lastAskedAt && now - lastAskedAt >= INTERVAL_MS))
 }

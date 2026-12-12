@@ -173,6 +173,11 @@ class AppPreferences {
   val tekiliNotificationsAskedVersion = mkIntPreference(SHARED_PREFS_TEKILI_NOTIFICATIONS_ASKED_VERSION, 0) // Têkilî: app version that last asked for the notification permission
   val tekiliLockAskedAt = mkLongPreference(SHARED_PREFS_TEKILI_LOCK_ASKED_AT, 0L) // Têkilî: when the app lock was last offered (ms); never the lock itself
   val tekiliLockReminderOff = mkBoolPreference(SHARED_PREFS_TEKILI_LOCK_REMINDER_OFF, false) // Têkilî: "do not remind me again" for the app lock
+  /** Têkilî: the very first start of a new installation (the onboarding has never been stored or is at its first step). */
+  fun tekiliFreshInstall(): Boolean =
+    !settings.hasKey(SHARED_PREFS_ONBOARDING_STAGE) || onboardingStage.get() == OnboardingStage.Step1_SimpleXInfo
+  val tekiliLanguageMode = mkStrPreference(SHARED_PREFS_TEKILI_LANGUAGE_MODE, null) // Têkilî: "system" follows the phone, "fixed" keeps the chosen language (TekiliSprache)
+  val tekiliSystemLocales = mkStrPreference(SHARED_PREFS_TEKILI_SYSTEM_LOCALES, null) // Têkilî: per-app language of Android 13+ at the last start (TekiliSprache)
   val tekiliOwnChannels = mkStrPreference(SHARED_PREFS_TEKILI_OWN_CHANNELS, null) // Têkilî: "userId:groupId" of my own channels (TekiliKanal)
   val networkShowSubscriptionPercentage = mkBoolPreference(SHARED_PREFS_NETWORK_SHOW_SUBSCRIPTION_PERCENTAGE, false)
   private val _networkProxy = mkStrPreference(SHARED_PREFS_NETWORK_PROXY_HOST_PORT, json.encodeToString(NetworkProxy()))
@@ -492,6 +497,8 @@ class AppPreferences {
     private const val SHARED_PREFS_TEKILI_LOCK_ASKED_AT = "TekiliLockAskedAt"
     private const val SHARED_PREFS_TEKILI_LOCK_REMINDER_OFF = "TekiliLockReminderOff"
     private const val SHARED_PREFS_TEKILI_OWN_CHANNELS = "TekiliOwnChannels"
+    private const val SHARED_PREFS_TEKILI_SYSTEM_LOCALES = "TekiliSystemLocales"
+    private const val SHARED_PREFS_TEKILI_LANGUAGE_MODE = "TekiliLanguageMode"
     private const val SHARED_PREFS_NETWORK_SHOW_SUBSCRIPTION_PERCENTAGE = "ShowSubscriptionPercentage"
     private const val SHARED_PREFS_NETWORK_PROXY_HOST_PORT = "NetworkProxyHostPort"
     private const val SHARED_PREFS_NETWORK_SESSION_MODE = "NetworkSessionMode"
@@ -873,6 +880,8 @@ object ChatController {
     chatModel.activeChatTagFilter.value = null
     chatModel.updateChatTags(rhId)
     if (hasUser) loadBadgeState(rhId)
+    // Têkilî: own channels of this profile: review on, waiting members counted (TekiliKanal)
+    if (hasUser) TekiliKanal.onProfileActive(rhId)
   }
 
   // Spec: spec/api.md#startReceiver
@@ -2484,6 +2493,14 @@ object ChatController {
     }
   }
 
+  /** Têkilî: like [apiNewGroup], but for the profile the caller has checked, not whichever is active at this moment. */
+  suspend fun apiNewGroupFor(rh: Long?, userId: Long, incognito: Boolean, groupProfile: GroupProfile): GroupInfo? {
+    val r = sendCmd(rh, CC.ApiNewGroup(userId, incognito, groupProfile))
+    if (r is API.Result && r.res is CR.GroupCreated) return r.res.groupInfo
+    Log.e(TAG, "apiNewGroupFor bad response: ${r.responseType} ${r.details}")
+    return null
+  }
+
   suspend fun apiNewGroup(rh: Long?, incognito: Boolean, groupProfile: GroupProfile): GroupInfo? {
     val userId = kotlin.runCatching { currentUserId("apiNewGroup") }.getOrElse { return null }
     val r = sendCmd(rh, CC.ApiNewGroup(userId, incognito, groupProfile))
@@ -2617,8 +2634,29 @@ object ChatController {
     return emptyList()
   }
 
+  /** Têkilî: like [apiListMembers], but null when the list cannot be read, so that a channel limit never takes that for "empty". */
+  suspend fun apiListMembersOrNull(rh: Long?, groupId: Long): List<GroupMember>? {
+    // not written to the terminal: only the type of the answer and the number of members go to the log
+    val r = sendCmd(rh, CC.ApiListMembers(groupId), log = false)
+    if (r is API.Result && r.res is CR.GroupMembers) {
+      Log.d(TAG, "apiListMembersOrNull: ${r.responseType}, ${r.res.group.members.size}")
+      return r.res.group.members
+    }
+    Log.e(TAG, "apiListMembersOrNull bad response: ${r.responseType}")
+    return null
+  }
+
+  /** Têkilî: profile update in the background; a failure only goes to the log (no alert, nothing written to the terminal). */
+  suspend fun apiUpdateGroupQuiet(rh: Long?, groupId: Long, groupProfile: GroupProfile): GroupInfo? {
+    val r = sendCmd(rh, CC.ApiUpdateGroupProfile(groupId, groupProfile), log = false)
+    if (r is API.Result && r.res is CR.GroupUpdated) return r.res.toGroup
+    Log.e(TAG, "apiUpdateGroupQuiet bad response: ${r.responseType}")
+    return null
+  }
+
   suspend fun apiUpdateGroup(rh: Long?, groupId: Long, groupProfile: GroupProfile, isChannel: Boolean): GroupInfo? {
-    val r = sendCmd(rh, CC.ApiUpdateGroupProfile(groupId, groupProfile))
+    // Têkilî: an own channel keeps the review of new members (TekiliKanal)
+    val r = sendCmd(rh, CC.ApiUpdateGroupProfile(groupId, TekiliKanal.enforceProfile(groupId, groupProfile)))
     val errorTitle = if (isChannel) MR.strings.error_saving_channel_profile else MR.strings.error_saving_group_profile
     return when {
       r is API.Result && r.res is CR.GroupUpdated -> r.res.toGroup
@@ -2655,7 +2693,8 @@ object ChatController {
   }
 
   suspend fun apiCreateGroupLink(rh: Long?, groupId: Long, memberRole: GroupMemberRole = GroupMemberRole.Member): GroupLink? {
-    val r = sendCmdWithRetry(rh, CC.APICreateGroupLink(groupId, memberRole))
+    // Têkilî: the link of an own channel only gives the role "reader"
+    val r = sendCmdWithRetry(rh, CC.APICreateGroupLink(groupId, TekiliKanal.linkRole(groupId, memberRole)))
     if (r is API.Result && r.res is CR.GroupLinkCreated) return r.res.groupLink
     if (r is API.Error && r.err is ChatError.ChatErrorAgent && r.err.agentError is AgentErrorType.NOTICE) {
       val e = r.err.agentError
@@ -2670,7 +2709,8 @@ object ChatController {
   }
 
   suspend fun apiGroupLinkMemberRole(rh: Long?, groupId: Long, memberRole: GroupMemberRole = GroupMemberRole.Member): GroupLink? {
-    val r = sendCmd(rh, CC.APIGroupLinkMemberRole(groupId, memberRole))
+    // Têkilî: the link of an own channel only gives the role "reader"
+    val r = sendCmd(rh, CC.APIGroupLinkMemberRole(groupId, TekiliKanal.linkRole(groupId, memberRole)))
     if (r is API.Result && r.res is CR.CRGroupLink) return r.res.groupLink
     if (!(networkErrorAlert(r))) {
       apiErrorAlert("apiGroupLinkMemberRole", generalGetString(MR.strings.error_updating_link_for_group), r)

@@ -3247,6 +3247,7 @@
   <string name="tekili_channel_limits_footer">Fins a %1$d canals per perfil, fins a %2$d subscriptors per canal.</string>
   <string name="tekili_channel_full_title">El canal és ple</string>
   <string name="tekili_channel_full_text">«%1$s» ha arribat a %2$d subscriptors. Per això l\'enllaç del canal s\'ha desactivat i ningú no hi pot entrar més.</string>
+  <string name="tekili_channel_count_failed">«%1$s»: no s\'han pogut comptar els membres. Per seguretat no entra ningú de nou i l\'enllaç del canal s\'ha desactivat. Més tard podeu crear un enllaç nou.</string>
   <string name="tekili_channel_limit_title">No hi ha més canals</string>
   <string name="tekili_channel_limit_text">Aquest perfil ja té %d canals. Per crear-ne un de nou, esborreu-ne un o mireu «Canals més grans».</string>
   <string name="tekili_channel_reader_hint">Sou lector: aquí només podeu llegir.</string>

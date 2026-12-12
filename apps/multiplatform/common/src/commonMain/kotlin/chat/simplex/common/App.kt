@@ -114,16 +114,18 @@ fun MainScreen() {
       AppLock.offerLA()
     }
   }
-  LaunchedEffect(showAdvertiseLAAlert) {
+  LaunchedEffect(showAdvertiseLAAlert, tekiliIntroVisible.value) {
     if (
-      !chatModel.controller.appPrefs.laNoticeShown.get()
+      !tekiliIntroVisible.value
+      && !chatModel.controller.appPrefs.laNoticeShown.get()
       && !appPrefs.performLA.get()
       && showAdvertiseLAAlert
       && chatModel.controller.appPrefs.onboardingStage.get() == OnboardingStage.OnboardingComplete
       && chatModel.chats.size > 3
       && chatModel.activeCallInvitation.value == null
     ) {
-      AppLock.showLANotice(ChatModel.controller.appPrefs.laNoticeShown) }
+      // Têkilî: the same once-a-day offer as above, never a second notice of its own
+      AppLock.offerLA() }
   }
   LaunchedEffect(chatModel.showAdvertiseLAUnavailableAlert.value) {
     if (chatModel.showAdvertiseLAUnavailableAlert.value) {

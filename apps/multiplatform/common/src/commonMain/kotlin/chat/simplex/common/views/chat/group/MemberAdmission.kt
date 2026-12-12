@@ -19,6 +19,7 @@ import chat.simplex.common.model.*
 import chat.simplex.common.platform.ColumnWithScrollBar
 import chat.simplex.common.platform.chatModel
 import chat.simplex.res.*
+import chat.simplex.common.views.newchat.TekiliKanal
 import dev.icerock.moko.resources.StringResource
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -78,17 +79,19 @@ private fun MemberAdmissionLayout(
   reset: () -> Unit,
   saveAdmission: () -> Unit,
 ) {
+  // Têkilî: in an own channel the review of new members is always on and cannot be changed here
+  val editable = groupInfo.isOwner && !TekiliKanal.reviewLocked(groupInfo.groupId)
   ColumnWithScrollBar {
     AppBarTitle(stringResource(MR.strings.member_admission))
     val review = remember(admission) { mutableStateOf(admission?.review) }
-    AdmissionSection(MR.strings.admission_stage_review, MR.strings.admission_stage_review_descr, review, groupInfo) { criteria ->
+    AdmissionSection(MR.strings.admission_stage_review, MR.strings.admission_stage_review_descr, review, groupInfo, editable) { criteria ->
       if (admission != null) {
         applyAdmission(admission.copy(review = criteria))
       } else {
         applyAdmission(GroupMemberAdmission(review = criteria))
       }
     }
-    if (groupInfo.isOwner) {
+    if (editable) {
       SectionDividerSpaced()
       ResetSaveButtons(
         reset = reset,
@@ -111,10 +114,11 @@ private fun AdmissionSection(
   admissionStageDescrStrId: StringResource,
   memberCriteria: State<MemberCriteria?>,
   groupInfo: GroupInfo,
+  editable: Boolean,
   onSelected: (MemberCriteria?) -> Unit
 ) {
   SectionView {
-    if (groupInfo.isOwner) {
+    if (editable) {
       ExposedDropDownSettingRow(
         generalGetString(admissionStageStrId),
         memberCriterias,

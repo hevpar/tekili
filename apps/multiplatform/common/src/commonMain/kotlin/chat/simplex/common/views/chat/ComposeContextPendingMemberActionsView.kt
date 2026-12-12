@@ -18,6 +18,7 @@ import chat.simplex.common.views.chat.group.removeMemberDialog
 import chat.simplex.common.views.helpers.*
 import chat.simplex.res.*
 import dev.icerock.moko.resources.compose.stringResource
+import chat.simplex.common.views.newchat.TekiliKanal
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -87,8 +88,8 @@ fun acceptMemberDialog(rhId: Long?, groupInfo: GroupInfo, member: GroupMember, c
     text = generalGetString(MR.strings.accept_pending_member_alert_question),
     buttons = {
       Column {
-        // Accept as member
-        SectionItemView({
+        // Accept as member (Têkilî: not offered in an own channel, there everyone joins as a reader)
+        if (!TekiliKanal.isOwnChannel(chatModel.currentUser.value?.userId, groupInfo.groupId)) SectionItemView({
           AlertManager.shared.hideAlert()
           acceptMember(rhId, groupInfo, member, GroupMemberRole.Member, close)
         }) {
@@ -114,7 +115,8 @@ fun acceptMemberDialog(rhId: Long?, groupInfo: GroupInfo, member: GroupMember, c
 
 private fun acceptMember(rhId: Long?, groupInfo: GroupInfo, member: GroupMember, role: GroupMemberRole, close: (() -> Unit)?) {
   withBGApi {
-    val r = chatModel.controller.apiAcceptMember(rhId, groupInfo.groupId, member.groupMemberId, role)
+    // Têkilî: in an own channel only as a reader and only with a free place (TekiliKanal)
+    val r = TekiliKanal.acceptMember(rhId, groupInfo, member, role)
     if (r != null) {
       withContext(Dispatchers.Main) {
         chatModel.chatsContext.upsertGroupMember(rhId, r.first, r.second)

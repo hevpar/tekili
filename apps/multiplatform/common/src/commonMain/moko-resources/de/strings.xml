@@ -2624,7 +2624,7 @@
     <string name="relay_test_step_wait_response">Antwort abwarten</string>
     <string name="channel_member_you">Sie</string>
     <string name="you_are_subscriber">Sie sind Abonnent</string>
-    <string name="you_can_share_channel_link_anybody_will_be_able_to_connect">Sie können einen Link oder QR-Code teilen - damit kann jeder dem Kanal beitreten.</string>
+    <string name="you_can_share_channel_link_anybody_will_be_able_to_connect">Sie können einen Link oder QR-Code teilen, damit kann jede Person dem Kanal beitreten.</string>
     <string name="relay_section_footer_subscriber">Sie haben sich über diesen Relais‑Link mit dem Kanal verbunden.</string>
     <string name="chat_banner_your_channel">Ihr Kanal</string>
     <string name="connect_plan_this_is_your_link_for_channel">Ihr Kanal</string>
@@ -3333,6 +3333,7 @@
   <string name="tekili_channel_limits_footer">Bis zu %1$d Kanäle je Profil, bis zu %2$d Abonnenten je Kanal.</string>
   <string name="tekili_channel_full_title">Kanal ist voll</string>
   <string name="tekili_channel_full_text">„%1$s“ hat %2$d Abonnenten erreicht. Deshalb ist der Link des Kanals abgeschaltet, niemand kann mehr darüber beitreten.</string>
+  <string name="tekili_channel_count_failed">„%1$s“: Die Mitglieder ließen sich nicht zählen. Zur Sicherheit kommt niemand Neues hinein, und der Link des Kanals ist abgeschaltet. Später kannst du einen neuen Link erstellen.</string>
   <string name="tekili_channel_limit_title">Keine weiteren Kanäle</string>
   <string name="tekili_channel_limit_text">Mit diesem Profil hast du schon %d Kanäle. Für einen neuen Kanal lösche einen davon oder sieh dir „Größere Kanäle“ an.</string>
   <string name="tekili_channel_reader_hint">Du bist Leser: Du kannst hier nur lesen.</string>

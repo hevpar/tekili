@@ -3258,6 +3258,7 @@
   <string name="tekili_channel_limits_footer">Heta %1$d kanal ji bo her profîlê, heta %2$d abone ji bo her kanalê.</string>
   <string name="tekili_channel_full_title">Kanal tije ye</string>
   <string name="tekili_channel_full_text">„%1$s“ gihîşt %2$d aboneyan. Ji ber vê yekê lînka kanalê hat girtin û êdî kes bi wê nikare tevlî bibe.</string>
+  <string name="tekili_channel_count_failed">„%1$s“: endam nehatin hejmartin. Ji bo ewlehiyê kesekî nû nayê hundir û lînka kanalê hat girtin. Paşê tu dikarî lînkeke nû çêkî.</string>
   <string name="tekili_channel_limit_title">Kanalên din nabin</string>
   <string name="tekili_channel_limit_text">Bi vê profîlê re jixwe %d kanalên te hene. Ji bo kanaleke nû yekê ji wan jê bibe an li „Kanalên mezintir“ binêre.</string>
   <string name="tekili_channel_reader_hint">Tu xwendevan î: tu li vir tenê dikarî bixwînî.</string>

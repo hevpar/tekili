@@ -1968,7 +1968,7 @@
   <string name="delete_link_question">Delete link?</string>
   <string name="delete_link">Delete link</string>
   <string name="you_can_share_group_link_anybody_will_be_able_to_connect">You can share a link or a QR code - anybody will be able to join the group. You won\'t lose members of the group if you later delete it.</string>
-  <string name="you_can_share_channel_link_anybody_will_be_able_to_connect">You can share a link or a QR code - anybody will be able to join the channel.</string>
+  <string name="you_can_share_channel_link_anybody_will_be_able_to_connect">You can share a link or a QR code: anybody will be able to join the channel.</string>
   <string name="all_group_members_will_remain_connected">All group members will remain connected.</string>
   <string name="error_creating_link_for_group">Error creating group link</string>
   <string name="error_updating_link_for_group">Error updating group link</string>
@@ -3559,6 +3559,7 @@
   <string name="tekili_channel_limits_footer">Up to %1$d channels per profile, up to %2$d subscribers per channel.</string>
   <string name="tekili_channel_full_title">Channel is full</string>
   <string name="tekili_channel_full_text">“%1$s” has reached %2$d subscribers. So the channel link has been switched off and nobody can join with it any more.</string>
+  <string name="tekili_channel_count_failed">“%1$s”: the members could not be counted. To be safe, nobody new is let in and the channel link is switched off. You can create a new link later.</string>
   <string name="tekili_channel_limit_title">No more channels</string>
   <string name="tekili_channel_limit_text">This profile already has %d channels. For a new one, delete one of them or have a look at “Bigger channels”.</string>
   <string name="tekili_channel_reader_hint">You are a reader: you can only read here.</string>

@@ -41,15 +41,45 @@ import kotlinx.coroutines.delay
  * It shows the Têkilî card (the logo rises like a sun, then "Nermalava azad, bi zimanê me.", GitHub, Onion, F-Droid and
  * "Ji aliyên ciwanên komûnalîst hatiye pêşxistin"), at least [INTRO_MIN_VISIBLE_MS] so the text can be read even when Tor
  * connects fast. A tap skips that wait. At the bottom a thin line fills with the Tor bootstrap (gold, green once connected).
- * The app only opens when Tor is connected.
- * Emergency exit: after [OPEN_ANYWAY_AFTER_MS] or on a Tor error "Dîsa jî veke" appears; otherwise, in countries where
- * Tor is blocked, one would never reach the bridge settings. Têkilî itself stays fail-closed (no connection without Tor).
+ * The card waits for Tor, but at most [INTRO_MAX_WAIT_MS] from its start; then the chat list follows, which shows the
+ * connection state itself (and leads to the bridge settings where Tor is blocked). On a Tor error "Dîsa jî veke"
+ * appears at once. Têkilî itself stays fail-closed (no connection without Tor).
+ * The start time lives outside the screen, on a clock that does not jump, so a recreated activity does not start the
+ * wait again.
  */
 private const val INTRO_MIN_VISIBLE_MS = 3500L
+private const val INTRO_MAX_WAIT_MS = 20_000L
+
+/** Start of the intro now on screen (monotonic, ms), kept across a recreated activity; null when no intro runs. */
+object TekiliIntroClock {
+  private var startedAt: Long? = null
+  // after this long without an intro on screen a new one starts from zero
+  private const val STALE_MS = 5L * 60 * 1000
+
+  private fun now(): Long = System.nanoTime() / 1_000_000
+
+  @Synchronized
+  fun start(): Long {
+    val t = now()
+    val s = startedAt
+    if (s != null && t - s in 0..STALE_MS) return s
+    startedAt = t
+    return t
+  }
+
+  fun elapsed(start: Long): Long = now() - start
+
+  @Synchronized
+  fun finished() { startedAt = null }
+
+  /** Should the card still wait? Pure, for the tests. */
+  fun keepWaiting(elapsedMs: Long, skipped: Boolean, torConnected: Boolean, waitForTor: Boolean): Boolean =
+    (!skipped && elapsedMs < INTRO_MIN_VISIBLE_MS) ||
+        (!torConnected && waitForTor && elapsedMs < INTRO_MAX_WAIT_MS)
+}
 
 /** True while the intro lies above the app; the first screen waits for it before its own motion starts. */
 val tekiliIntroShowing = mutableStateOf(false)
-private const val OPEN_ANYWAY_AFTER_MS = 30_000L
 
 @Composable
 fun TekiliIntro(visible: MutableState<Boolean>, waitForTor: () -> Boolean = { true }) {
@@ -66,7 +96,7 @@ fun TekiliIntro(visible: MutableState<Boolean>, waitForTor: () -> Boolean = { tr
   val exit by animateFloatAsState(
     targetValue = if (phase >= 4) 0f else 1f,
     animationSpec = tween(durationMillis = 420, easing = FastOutLinearInEasing), label = "introExit",
-    finishedListener = { if (it == 0f) visible.value = false }
+    finishedListener = { if (it == 0f) { TekiliIntroClock.finished(); visible.value = false } }
   )
   val torLine by animateFloatAsState(
     targetValue = when (torStatus.state) {
@@ -79,18 +109,13 @@ fun TekiliIntro(visible: MutableState<Boolean>, waitForTor: () -> Boolean = { tr
   val lineColor = if (torStatus.state == TorState.CONNECTED) Color(0xFF7CF2B8) else Color(0xFFF5B301)
 
   LaunchedEffect(Unit) {
+    val shownAt = TekiliIntroClock.start()
     delay(40); phase = 1
-    val shownAt = System.currentTimeMillis()
     delay(700); phase = 3
-    // the card stays long enough to be read, also with "remove animations"; a tap skips this wait
-    while (!skipped && System.currentTimeMillis() - shownAt < INTRO_MIN_VISIBLE_MS) delay(50)
-    // Only open when Tor is connected (unless the chat was stopped on purpose or the database needs input)
-    while (!TekiliTor.isConnected && waitForTor()) delay(100)
+    // the card stays long enough to be read, also with "remove animations"; a tap skips this wait.
+    // Then it waits for Tor (unless the chat was stopped on purpose or the database needs input), at most INTRO_MAX_WAIT_MS.
+    while (TekiliIntroClock.keepWaiting(TekiliIntroClock.elapsed(shownAt), skipped, TekiliTor.isConnected, waitForTor())) delay(50)
     phase = 4
-  }
-  LaunchedEffect(Unit) {
-    delay(OPEN_ANYWAY_AFTER_MS)
-    showOpenAnyway = true
   }
   LaunchedEffect(torStatus.state, phase) {
     if (torStatus.state == TorState.ERROR && phase == 3) showOpenAnyway = true
