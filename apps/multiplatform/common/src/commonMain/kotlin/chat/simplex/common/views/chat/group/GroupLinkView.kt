@@ -25,6 +25,8 @@ import chat.simplex.common.views.helpers.*
 import chat.simplex.common.views.newchat.*
 import chat.simplex.common.views.usersettings.SettingsActionItem
 import chat.simplex.res.*
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 @Composable
 fun GroupLinkView(
@@ -42,10 +44,17 @@ fun GroupLinkView(
   val groupLinkMemberRole = rememberSaveable { mutableStateOf(groupLink?.acceptMemberRole) }
   var creatingLink by rememberSaveable { mutableStateOf(false) }
   val clipboard = LocalClipboardManager.current
+  // Têkilî: the link of an own channel gives the role "reader"; a full channel gets no new link
+  val tekiliChannel = TekiliKanal.isOwnChannel(chatModel.currentUser.value?.userId, groupInfo.groupId)
   fun createLink() {
     creatingLink = true
     withBGApi {
-      val link = chatModel.controller.apiCreateGroupLink(rhId, groupInfo.groupId)
+      if (tekiliChannel && TekiliKanal.isFull(TekiliKanal.countsTowardsLimit(chatModel.controller.apiListMembers(rhId, groupInfo.groupId)))) {
+        creatingLink = false
+        withContext(Dispatchers.Main) { TekiliKanal.showFullAlert(groupInfo.displayName) }
+        return@withBGApi
+      }
+      val link = chatModel.controller.apiCreateGroupLink(rhId, groupInfo.groupId, if (tekiliChannel) GroupMemberRole.Observer else GroupMemberRole.Member)
       if (link != null) {
         groupLinkVar = link
         groupLinkMemberRole.value = link.acceptMemberRole

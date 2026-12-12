@@ -98,7 +98,7 @@ fun AppearanceScope.AppearanceLayout(
             if (it == "system") {
               activity.saveAppLocale(languagePref)
             } else {
-              activity.saveAppLocale(languagePref, it)
+              tekiliSetLanguage(it) // Têkilî: also tells Android 13+ (per-app language), see TekiliSprache.android.kt
             }
           }
         }

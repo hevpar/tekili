@@ -15,8 +15,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.changedToUpIgnoreConsumed
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
@@ -25,6 +29,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import chat.simplex.common.platform.TekiliTor
 import chat.simplex.common.platform.TorState
+import chat.simplex.common.views.onboarding.TekiliCiwantiPanel
 import chat.simplex.res.*
 import dev.icerock.moko.resources.compose.painterResource
 import dev.icerock.moko.resources.compose.stringResource
@@ -33,13 +38,14 @@ import kotlinx.coroutines.delay
 /**
  * Têkilî intro: appears at start AFTER the app lock (MainScreen shows it only once the lock is released) and lies above everything
  * while the app loads in the background.
- * Sequence: logo bounces in → "Silav" slides up and stays fully visible for at least 2 s → motto → at the bottom
- * a thin line fills with the Tor bootstrap (gold, green once connected). The app only opens when Tor is connected.
+ * It shows the Têkilî card (the logo rises like a sun, then "Nermalava azad, bi zimanê me.", GitHub, Onion, F-Droid and
+ * "Ji aliyên ciwanên komûnalîst hatiye pêşxistin"), at least [INTRO_MIN_VISIBLE_MS] so the text can be read even when Tor
+ * connects fast. A tap skips that wait. At the bottom a thin line fills with the Tor bootstrap (gold, green once connected).
+ * The app only opens when Tor is connected.
  * Emergency exit: after [OPEN_ANYWAY_AFTER_MS] or on a Tor error "Dîsa jî veke" appears; otherwise, in countries where
  * Tor is blocked, one would never reach the bridge settings. Têkilî itself stays fail-closed (no connection without Tor).
- * Only opacity/scale/translation are animated (no blur, no relayout), smooth even on old phones.
  */
-private const val SILAV_MIN_VISIBLE_MS = 2000L
+private const val INTRO_MIN_VISIBLE_MS = 3500L
 
 /** True while the intro lies above the app; the first screen waits for it before its own motion starts. */
 val tekiliIntroShowing = mutableStateOf(false)
@@ -47,7 +53,8 @@ private const val OPEN_ANYWAY_AFTER_MS = 30_000L
 
 @Composable
 fun TekiliIntro(visible: MutableState<Boolean>, waitForTor: () -> Boolean = { true }) {
-  var phase by remember { mutableStateOf(0) } // 0 start, 1 logo, 2 greeting, 3 motto, 4 fade out
+  var phase by remember { mutableStateOf(0) } // 0 start, 1 card, 3 Tor line, 4 fade out
+  var skipped by remember { mutableStateOf(false) }
   var showOpenAnyway by remember { mutableStateOf(false) }
   val torStatus by TekiliTor.status.collectAsState()
   DisposableEffect(Unit) {
@@ -55,13 +62,6 @@ fun TekiliIntro(visible: MutableState<Boolean>, waitForTor: () -> Boolean = { tr
     onDispose { tekiliIntroShowing.value = false }
   }
 
-  val logoScale by animateFloatAsState(
-    targetValue = if (phase >= 1) 1f else 0.72f,
-    animationSpec = spring(dampingRatio = 0.62f, stiffness = Spring.StiffnessMediumLow), label = "introLogoScale"
-  )
-  val logoAlpha by animateFloatAsState(if (phase >= 1) 1f else 0f, tween(420, easing = LinearOutSlowInEasing), label = "introLogoAlpha")
-  val greetAlpha by animateFloatAsState(if (phase >= 2) 1f else 0f, tween(380, easing = LinearOutSlowInEasing), label = "introGreetAlpha")
-  val greetOffset by animateFloatAsState(if (phase >= 2) 0f else 18f, spring(dampingRatio = 0.8f, stiffness = Spring.StiffnessLow), label = "introGreetOffset")
   val lineAlpha by animateFloatAsState(if (phase >= 3) 1f else 0f, tween(300), label = "introLineAlpha")
   val exit by animateFloatAsState(
     targetValue = if (phase >= 4) 0f else 1f,
@@ -80,12 +80,10 @@ fun TekiliIntro(visible: MutableState<Boolean>, waitForTor: () -> Boolean = { tr
 
   LaunchedEffect(Unit) {
     delay(40); phase = 1
-    delay(260); phase = 2 // "Silav" fades in within 380 ms
-    delay(380)
-    val silavFullyVisibleAt = System.currentTimeMillis()
-    delay(120); phase = 3
-    // show "Silav" fully for at least 2 s
-    delay((SILAV_MIN_VISIBLE_MS - (System.currentTimeMillis() - silavFullyVisibleAt)).coerceAtLeast(0))
+    val shownAt = System.currentTimeMillis()
+    delay(700); phase = 3
+    // the card stays long enough to be read, also with "remove animations"; a tap skips this wait
+    while (!skipped && System.currentTimeMillis() - shownAt < INTRO_MIN_VISIBLE_MS) delay(50)
     // Only open when Tor is connected (unless the chat was stopped on purpose or the database needs input)
     while (!TekiliTor.isConnected && waitForTor()) delay(100)
     phase = 4
@@ -104,46 +102,18 @@ fun TekiliIntro(visible: MutableState<Boolean>, waitForTor: () -> Boolean = { tr
       .alpha(exit)
       .background(Brush.verticalGradient(listOf(Color(0xFF12A86F), Color(0xFF0A5C46), Color(0xFF07382C))))
       // do not pass touches through to the (invisible) app underneath
-      .pointerInput(Unit) { awaitPointerEventScope { while (true) { awaitPointerEvent().changes.forEach { it.consume() } } } },
+      .pointerInput(Unit) {
+        awaitPointerEventScope {
+          while (true) {
+            val changes = awaitPointerEvent().changes
+            if (changes.any { it.changedToUpIgnoreConsumed() }) skipped = true
+            changes.forEach { it.consume() }
+          }
+        }
+      },
     contentAlignment = Alignment.Center
   ) {
-    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-      Image(
-        painter = painterResource(MR.images.logo_light),
-        contentDescription = stringResource(MR.strings.app_name),
-        contentScale = ContentScale.FillWidth,
-        modifier = Modifier
-          .width(200.dp)
-          .scale(logoScale)
-          .alpha(logoAlpha)
-      )
-      Spacer(Modifier.height(26.dp))
-      Text(
-        "Silav",
-        color = Color.White.copy(alpha = greetAlpha),
-        fontSize = 44.sp,
-        fontWeight = FontWeight.Bold,
-        modifier = Modifier.offset(y = greetOffset.dp)
-      )
-      Spacer(Modifier.height(14.dp))
-      // Motto (always in Kurmanji): "Me bi ciwantî destpêkir, em ê bi ciwantî serbikevin!"
-      Text(
-        stringResource(MR.strings.tekili_intro_quote),
-        color = Color.White.copy(alpha = 0.95f * lineAlpha),
-        fontSize = 18.sp,
-        fontWeight = FontWeight.SemiBold,
-        textAlign = TextAlign.Center,
-        lineHeight = 25.sp,
-        modifier = Modifier.padding(horizontal = 36.dp).offset(y = ((1f - lineAlpha) * 10f).dp)
-      )
-      Spacer(Modifier.height(8.dp))
-      Text(
-        stringResource(MR.strings.tekili_intro_tagline),
-        color = Color(0xFFF5B301).copy(alpha = 0.9f * lineAlpha),
-        fontSize = 14.sp,
-        fontWeight = FontWeight.Medium
-      )
-    }
+    TekiliCiwantiPanel(Modifier.fillMaxSize().padding(bottom = 96.dp), inIntro = true)
     // Tor line at the bottom: fills with the bootstrap, turns green when connected
     Column(Modifier.align(Alignment.BottomCenter).padding(bottom = 48.dp).alpha(lineAlpha), horizontalAlignment = Alignment.CenterHorizontally) {
       Box(Modifier.width(160.dp).height(3.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.18f))) {

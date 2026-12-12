@@ -1,5 +1,6 @@
 package chat.simplex.app
 
+import SectionItemView
 import android.app.Activity
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -296,15 +297,64 @@ object TekiliNuvekirin {
       val roj = "${g.code}-" + SimpleDateFormat("yyyyMMdd", Locale.ROOT).format(Date())
       if (!jiAgahdariye && sp.getString("pace", "") == roj) return@launch
       sp.edit().putString("pace", roj).apply()
-      val not = if (g.not.isNotBlank()) "\n\n${g.not}" else ""
-      AlertManager.shared.showAlertDialog(
-        title = generalGetString(MR.strings.tekili_update_available),
-        text = String.format(generalGetString(MR.strings.tekili_update_dialog_text), g.nav, not),
-        confirmText = generalGetString(MR.strings.tekili_update_now),
-        onConfirm = { dakeVeSazBike(act, g) },
-        dismissText = generalGetString(MR.strings.tekili_update_later),
-        parseHtml = false
-      )
+      nuvekirinNisanDe(act, g)
+    }
+  }
+
+  // Têkilî: F-Droid (full or basic) with our own repository; it updates Têkilî faster than the download over Tor
+  private val FDROID = listOf("org.fdroid.fdroid", "org.fdroid.basic")
+  const val FDROID_DAXISTIN = "https://hevpar.github.io/daxistin.html"
+
+  /** Package name of an installed F-Droid, or null. Needs the <queries> entries in the manifest (Android 11+). */
+  fun fdroidPaket(ctx: Context): String? = FDROID.firstOrNull { paket ->
+    runCatching { ctx.packageManager.getPackageInfo(paket, 0) }.isSuccess
+  }
+
+  /** Opens the Têkilî page in F-Droid; if F-Droid does not take the details link, at least F-Droid itself. */
+  fun biFdroidVeke(act: Activity, paket: String): Boolean {
+    val rupel = Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=${act.packageName}")).setPackage(paket)
+    if (runCatching { act.startActivity(rupel) }.isSuccess) return true
+    val destpek = act.packageManager.getLaunchIntentForPackage(paket) ?: return false
+    return runCatching { act.startActivity(destpek) }.isSuccess
+  }
+
+  /**
+   * The update dialog. With F-Droid installed the first way is F-Droid, the download over Tor stays the second way.
+   * Without F-Droid a short hint says where to add our F-Droid source; the address is shown as text only, nothing is opened.
+   */
+  private fun nuvekirinNisanDe(act: Activity, g: Guherto) {
+    val not = if (g.not.isNotBlank()) "\n\n${g.not}" else ""
+    val fdroid = fdroidPaket(act)
+    val text = String.format(generalGetString(MR.strings.tekili_update_dialog_text), g.nav, not) + "\n\n" +
+        if (fdroid != null) generalGetString(MR.strings.tekili_update_fdroid_hint)
+        else String.format(generalGetString(MR.strings.tekili_update_no_fdroid), FDROID_DAXISTIN)
+    AlertManager.shared.showAlertDialogButtonsColumn(
+      title = generalGetString(MR.strings.tekili_update_available),
+      text = text,
+      parseHtml = false,
+      buttons = {
+        Column {
+          if (fdroid != null) {
+            DialogBisk(generalGetString(MR.strings.tekili_update_via_fdroid)) {
+              if (!biFdroidVeke(act, fdroid)) toast(act, generalGetString(MR.strings.tekili_update_fdroid_failed))
+            }
+            DialogBisk(generalGetString(MR.strings.tekili_update_via_tor_button)) { dakeVeSazBike(act, g) }
+          } else {
+            DialogBisk(generalGetString(MR.strings.tekili_update_now)) { dakeVeSazBike(act, g) }
+          }
+          DialogBisk(generalGetString(MR.strings.tekili_update_later)) {}
+        }
+      }
+    )
+  }
+
+  @Composable
+  private fun DialogBisk(nivis: String, kar: () -> Unit) {
+    SectionItemView({
+      AlertManager.shared.hideAlert()
+      kar()
+    }) {
+      Text(nivis, Modifier.fillMaxWidth(), textAlign = TextAlign.Center, color = MaterialTheme.colors.primary)
     }
   }
 

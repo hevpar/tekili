@@ -33,6 +33,7 @@ class MainActivity: FragmentActivity() {
     platform.androidSetNightModeIfSupported()
     val c = CurrentColors.value.colors
     platform.androidSetStatusAndNavigationBarAppearance(c.isLight, c.isLight)
+    tekiliAdoptSystemLanguage(this) // Têkilî: language chosen in the Android settings (Android 13+)
     applyAppLocale(ChatModel.controller.appPrefs.appLanguage)
     // This flag makes status bar and navigation bar fully transparent. But on API level < 30 it breaks insets entirely
     // https://issuetracker.google.com/issues/236862874

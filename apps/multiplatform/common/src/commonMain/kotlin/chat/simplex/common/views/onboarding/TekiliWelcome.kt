@@ -54,197 +54,88 @@ import chat.simplex.res.*
 import dev.icerock.moko.resources.compose.painterResource
 import dev.icerock.moko.resources.compose.stringResource
 import chat.simplex.common.views.tekiliIntroShowing
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 /*
- * Têkilî: first screen ("Deng", voices). Greetings from six places fly in and become one sign, then the motto
- * appears as a message card, below the line, the start button and the languages.
- * All motion runs from one clock and only changes layer properties (alpha, offset, scale) inside graphicsLayer,
- * so nothing is laid out again while it moves. With "remove animations" on the phone the end state shows at once,
- * a tap anywhere skips to it, and after a language change (activity recreated) it is not played again.
+ * Têkilî: first screen. The green card of the desktop setup (TekiliCiwantiPanel: the logo rises like a sun, light sweep,
+ * "Nermalava azad, bi zimanê me.", GitHub · Onion · F-Droid, gold rule, credit line, Hevpar wordmark) stands upright on
+ * the phone; below it the start button, the language choice and the Tor line. The card plays its motion once, when the
+ * intro ("Silav") has gone; the controls below follow once the logo has risen. With "remove animations" on the phone
+ * or after a language change (activity recreated) everything stands at once.
  */
 
-private const val G_STEP = 60f
-private const val G_DUR = 1300f
-private const val MARK_AT = 1000f
-private const val MARK_DUR = 500f
-private const val CARD_AT = 1450f
-private const val CARD_DUR = 450f
-private const val TEXT_AT = 1600f
-private const val TEXT_DUR = 500f
-private const val BOTTOM_AT = 1900f
-private const val BOTTOM_DUR = 450f
-private const val TOTAL = 2350f
-
-private const val MOTTO_KU = "Me bi ciwantî destpêkir, em ê bi ciwantî serbikevin!"
-private const val MOTTO_HIGHLIGHT = "ciwantî"
-
-private class Greeting(val text: String, val place: String, val mine: Boolean, val y: Float)
-
-private val greetings = listOf(
-  Greeting("Silav!", "Amed", false, 0.13f),
-  Greeting("Rojbaş heval!", "Hewlêr", true, 0.21f),
-  Greeting("Tu çawa yî?", "Qamişlo", false, 0.32f),
-  Greeting("Ez baş im, tu?", "Mehabad", true, 0.415f),
-  Greeting("Em li vir in.", "Parîs", false, 0.525f),
-  Greeting("Silav ji Stockholmê!", "Stockholm", true, 0.62f),
-)
+private const val BOTTOM_AT = 1300L
+private const val BOTTOM_DUR = 450
 
 private class WelcomeColors(
-  val bg: Color, val ink: Color, val pattern: Color, val bubble: Color, val bubbleMine: Color,
-  val card: Color, val label: Color, val highlight: Color, val pill: Color, val onPill: Color, val chip: Color, val chipText: Color
+  val bg: Color, val ink: Color, val pattern: Color, val pill: Color, val onPill: Color, val chip: Color, val chipText: Color
 )
 
 private val lightWelcome = WelcomeColors(
-  bg = Color(0xFFF4EFE3), ink = TekiliInk, pattern = TekiliInk.copy(alpha = 0.06f), bubble = Color.White, bubbleMine = Color(0xFFDDF1E6),
-  card = Color.White, label = TekiliGreenDeep, highlight = TekiliGreenDeep, pill = TekiliGreenDeep, onPill = Color.White,
+  bg = Color(0xFFF4EFE3), ink = TekiliInk, pattern = TekiliInk.copy(alpha = 0.06f), pill = TekiliGreenDeep, onPill = Color.White,
   chip = Color(0xFFEDE7D8), chipText = TekiliInk
 )
 
 private val darkWelcome = WelcomeColors(
-  bg = Color(0xFF0B1A15), ink = Color(0xFFEEF3F0), pattern = Color(0xFFEEF3F0).copy(alpha = 0.09f), bubble = Color(0xFF1B2621), bubbleMine = Color(0xFF17382C),
-  card = Color(0xFF15241E), label = Color(0xFF7CF2B8), highlight = TekiliGold, pill = TekiliGreen, onPill = Color(0xFF04140D),
+  bg = Color(0xFF0B1A15), ink = Color(0xFFEEF3F0), pattern = Color(0xFFEEF3F0).copy(alpha = 0.09f), pill = TekiliGreen, onPill = Color(0xFF04140D),
   chip = Color.White.copy(alpha = 0.10f), chipText = Color(0xFFE8EEEA)
 )
 
-private val easeIn = CubicBezierEasing(0.3f, 0.7f, 0.2f, 1f)
-private val easeMark = CubicBezierEasing(0.2f, 0.9f, 0.3f, 1.25f)
 private val easeCard = CubicBezierEasing(0.2f, 0.8f, 0.2f, 1f)
-
-private fun progress(t: Float, start: Float, dur: Float): Float = ((t - start) / dur).coerceIn(0f, 1f)
 
 @Composable
 fun TekiliWelcome(chatModel: ChatModel, user: User?, onboardingStage: SharedPreference<OnboardingStage>) {
   val c = if (isInDarkTheme()) darkWelcome else lightWelcome
   val reduceMotion = remember { tekiliReduceMotion() }
   var played by rememberSaveable { mutableStateOf(false) }
-  val time = remember { Animatable(if (reduceMotion || played) TOTAL else 0f) }
-  val scope = rememberCoroutineScope()
+  val bottom = remember { Animatable(if (reduceMotion || played) 1f else 0f) }
   LaunchedEffect(Unit) {
     try {
       // the intro ("Silav") lies above this screen at start: begin only when it is gone
       snapshotFlow { tekiliIntroShowing.value }.first { !it }
-      if (time.value < TOTAL) time.animateTo(TOTAL, tween(TOTAL.toInt(), easing = LinearEasing))
+      if (bottom.value < 1f) {
+        delay(BOTTOM_AT)
+        bottom.animateTo(1f, tween(BOTTOM_DUR, easing = easeCard))
+      }
     } finally {
       played = true
     }
   }
-  val ready by remember { derivedStateOf { time.value >= BOTTOM_AT } }
-  val done by remember { derivedStateOf { time.value >= TOTAL } }
   val density = LocalDensity.current
-  var rootPos by remember { mutableStateOf(Offset.Zero) }
-  var markCenter by remember { mutableStateOf(Offset.Unspecified) }
+  var bottomHeight by remember { mutableStateOf(0) }
 
   Box(Modifier.fillMaxSize().background(c.bg)) {
     Canvas(Modifier.fillMaxSize()) { drawDiamondPattern(c.pattern, 46.dp.toPx(), 9.dp.toPx()) }
-    BoxWithConstraints(
-      Modifier
-        .fillMaxSize()
-        .systemBarsPadding()
-        .onGloballyPositioned { rootPos = it.positionInRoot() }
-        .pointerInput(Unit) { detectTapGestures { if (time.value < TOTAL) scope.launch { time.snapTo(TOTAL) } } }
-    ) {
-      val boxW = constraints.maxWidth.toFloat()
-      val boxH = constraints.maxHeight.toFloat()
+    BoxWithConstraints(Modifier.fillMaxSize().systemBarsPadding()) {
       val boxMaxH = maxHeight
-
-      Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState())
-      ) {
+      // the card takes the height the controls below leave free, but never less than a readable minimum
+      val cardHeight = (boxMaxH - with(density) { bottomHeight.toDp() } - 14.dp).coerceIn(340.dp, 660.dp)
+      Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
         Column(
-          Modifier.fillMaxWidth().heightIn(min = boxMaxH).padding(horizontal = 26.dp),
+          Modifier.fillMaxWidth().heightIn(min = boxMaxH).padding(horizontal = 18.dp),
           horizontalAlignment = Alignment.CenterHorizontally,
           verticalArrangement = Arrangement.SpaceBetween
         ) {
-          Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Spacer(Modifier.height(64.dp))
-            val markLabel = stringResource(MR.strings.app_name) + ". " + stringResource(MR.strings.tekili_welcome_greetings)
-            TekiliMark(
-              Modifier
-                .size(150.dp)
-                .onGloballyPositioned {
-                  val p = it.positionInRoot()
-                  markCenter = Offset(p.x + it.size.width / 2f, p.y + it.size.height / 2f)
-                }
-                .graphicsLayer {
-                  val p = progress(time.value, MARK_AT, MARK_DUR)
-                  alpha = p
-                  val s = 0.5f + 0.5f * easeMark.transform(p)
-                  scaleX = s; scaleY = s
-                }
-                .semantics { contentDescription = markLabel }
-            )
-            Spacer(Modifier.height(34.dp))
-            MottoCard(c, time)
-          }
+          TekiliCiwantiPanel(Modifier.padding(top = 14.dp).widthIn(max = 520.dp).fillMaxWidth().height(cardHeight))
           Column(
-            Modifier.padding(top = 28.dp, bottom = 12.dp).graphicsLayer {
-              val p = easeCard.transform(progress(time.value, BOTTOM_AT, BOTTOM_DUR))
-              alpha = p
-              translationY = (1f - p) * 10.dp.toPx()
-            },
+            Modifier
+              .onSizeChanged { bottomHeight = it.height }
+              .padding(top = 20.dp, bottom = 12.dp)
+              .graphicsLayer {
+                val p = bottom.value
+                alpha = p
+                translationY = (1f - p) * 10.dp.toPx()
+              },
             horizontalAlignment = Alignment.CenterHorizontally
           ) {
-            Text(
-              stringResource(MR.strings.tekili_intro_tagline),
-              color = c.ink.copy(alpha = 0.85f), fontSize = 15.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center
-            )
-            Spacer(Modifier.height(18.dp))
-            StartPill(c, user, onboardingStage, enabled = ready)
+            StartPill(c, user, onboardingStage, enabled = bottom.value >= 1f)
             Spacer(Modifier.height(14.dp))
-            WelcomeLanguages(c)
-            Spacer(Modifier.height(14.dp))
+            TekiliLanguagePicker(c.chip, c.chipText)
+            Spacer(Modifier.height(12.dp))
             TorLine(c)
           }
-        }
-      }
-
-      // Greetings: drawn above everything, they never take part in layout and are hidden from screen readers
-      // (the sign above carries their meaning as its description).
-      if (!done) {
-        val sizes = remember { Array(greetings.size) { Size.Zero } }
-        val side = with(density) { 140.dp.toPx() }
-        val rise = with(density) { 30.dp.toPx() }
-        val leftX = with(density) { 24.dp.toPx() }
-        val rightMargin = with(density) { 36.dp.toPx() }
-        greetings.forEachIndexed { i, g ->
-          GreetingBubble(
-            g, c,
-            Modifier
-              .onSizeChanged { sizes[i] = Size(it.width.toFloat(), it.height.toFloat()) }
-              .graphicsLayer {
-                val sz = sizes[i]
-                val x = if (g.mine) boxW - rightMargin - sz.width else leftX
-                val y = boxH * g.y
-                val p = progress(time.value, i * G_STEP, G_DUR)
-                val target = if (markCenter.isSpecified) markCenter - rootPos else Offset(boxW / 2, boxH * 0.25f)
-                val dx = target.x - (x + sz.width / 2)
-                val dy = target.y - (y + sz.height / 2)
-                when {
-                  p < 0.35f -> {
-                    val q = easeIn.transform(p / 0.35f)
-                    alpha = q
-                    translationX = x + (if (g.mine) side else -side) * (1f - q)
-                    translationY = y + rise * (1f - q)
-                    val s = 0.9f + 0.1f * q
-                    scaleX = s; scaleY = s
-                  }
-                  p < 0.62f -> {
-                    alpha = 1f; translationX = x; translationY = y; scaleX = 1f; scaleY = 1f
-                  }
-                  else -> {
-                    val q = easeIn.transform((p - 0.62f) / 0.38f)
-                    alpha = 1f - q
-                    translationX = x + dx * q
-                    translationY = y + dy * q
-                    val s = 1f - 0.75f * q
-                    scaleX = s; scaleY = s
-                  }
-                }
-              }
-              .clearAndSetSemantics { }
-          )
         }
       }
     }
@@ -252,60 +143,6 @@ fun TekiliWelcome(chatModel: ChatModel, user: User?, onboardingStage: SharedPref
   LaunchedEffect(Unit) {
     if (chatModel.migrationState.value != null && !ModalManager.fullscreen.hasModalsOpen()) {
       ModalManager.fullscreen.showCustomModal(animated = false) { close -> MigrateToDeviceView(close) }
-    }
-  }
-}
-
-@Composable
-private fun GreetingBubble(g: Greeting, c: WelcomeColors, modifier: Modifier) {
-  val shape = if (g.mine) RoundedCornerShape(20.dp, 20.dp, 6.dp, 20.dp) else RoundedCornerShape(20.dp, 20.dp, 20.dp, 6.dp)
-  Column(
-    modifier
-      .background(if (g.mine) c.bubbleMine else c.bubble, shape)
-      .padding(start = 16.dp, end = 16.dp, top = 10.dp, bottom = 9.dp)
-  ) {
-    Text(g.text, color = c.ink, fontSize = 17.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
-    Text(g.place, color = c.ink.copy(alpha = 0.7f), fontSize = 11.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.3.sp, maxLines = 1)
-  }
-}
-
-@Composable
-private fun MottoCard(c: WelcomeColors, time: Animatable<Float, AnimationVector1D>) {
-  val shape = RoundedCornerShape(26.dp, 26.dp, 26.dp, 8.dp)
-  val translated = stringResource(MR.strings.tekili_welcome_motto)
-  Column(
-    Modifier
-      .fillMaxWidth()
-      .graphicsLayer {
-        val p = easeCard.transform(progress(time.value, CARD_AT, CARD_DUR))
-        alpha = p
-        val s = 0.85f + 0.15f * p
-        scaleX = s; scaleY = s
-        translationY = (1f - p) * 14.dp.toPx()
-        transformOrigin = TransformOrigin(0f, 1f)
-      }
-      .shadow(6.dp, shape, clip = false, ambientColor = Color.Black.copy(alpha = 0.25f), spotColor = Color.Black.copy(alpha = 0.25f))
-      .background(c.card, shape)
-      .padding(horizontal = 20.dp, vertical = 18.dp)
-  ) {
-    Text(
-      "TÊKILÎ", color = c.label, fontSize = 12.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.4.sp,
-      modifier = Modifier.padding(bottom = 6.dp).clearAndSetSemantics { }
-    )
-    val motto = remember(c) {
-      buildAnnotatedString {
-        val parts = MOTTO_KU.split(MOTTO_HIGHLIGHT)
-        parts.forEachIndexed { i, part ->
-          append(part)
-          if (i < parts.size - 1) withStyle(SpanStyle(color = c.highlight)) { append(MOTTO_HIGHLIGHT) }
-        }
-      }
-    }
-    val textMod = Modifier.graphicsLayer { alpha = progress(time.value, TEXT_AT, TEXT_DUR) }
-    Text(motto, textMod, color = c.ink, fontSize = 27.sp, lineHeight = 32.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = (-0.3).sp)
-    // German and English: the motto stays in Kurmancî, the translation follows quietly below it
-    if (translated != MOTTO_KU) {
-      Text(translated, textMod.padding(top = 10.dp), color = c.ink.copy(alpha = 0.78f), fontSize = 16.sp, lineHeight = 22.sp, fontWeight = FontWeight.Medium)
     }
   }
 }
@@ -325,23 +162,42 @@ private fun StartPill(c: WelcomeColors, user: User?, onboardingStage: SharedPref
   }
 }
 
+/**
+ * Language choice as one pill (symbol, name of the current language, arrow); a tap opens the list of all app languages,
+ * each written in its own language. Ten languages do not fit as single buttons on a phone.
+ */
 @Composable
-private fun WelcomeLanguages(c: WelcomeColors) {
+fun TekiliLanguagePicker(chip: Color, chipText: Color) {
   val current = remember { appPrefs.appLanguage.state }
-  Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
-    TEKILI_LANGUAGES.forEach { (code, name) ->
-      val sel = (current.value ?: "ku") == code
-      Box(
-        Modifier
-          .heightIn(min = 40.dp)
-          .clip(CircleShape)
-          .background(c.chip)
-          .then(if (sel) Modifier.pillOutline(c.chipText) else Modifier)
-          .selectable(selected = sel, role = Role.Tab) { if (!sel) tekiliSetLanguage(code) }
-          .padding(horizontal = 16.dp),
-        contentAlignment = Alignment.Center
-      ) {
-        Text(name, color = c.chipText, fontSize = 14.sp, fontWeight = if (sel) FontWeight.Bold else FontWeight.SemiBold)
+  val code = current.value ?: "ku"
+  var open by remember { mutableStateOf(false) }
+  val label = stringResource(MR.strings.settings_section_title_language)
+  Box {
+    Row(
+      Modifier
+        .heightIn(min = 44.dp)
+        .clip(CircleShape)
+        .background(chip)
+        .clickable(onClickLabel = label, role = Role.DropdownList) { open = true }
+        .padding(start = 16.dp, end = 12.dp),
+      verticalAlignment = Alignment.CenterVertically
+    ) {
+      Icon(painterResource(MR.images.ic_translate), contentDescription = null, tint = chipText, modifier = Modifier.size(20.dp))
+      Spacer(Modifier.width(8.dp))
+      Text(tekiliLanguageName(code), color = chipText, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+      Spacer(Modifier.width(4.dp))
+      Icon(painterResource(MR.images.ic_arrow_drop_down), contentDescription = null, tint = chipText, modifier = Modifier.size(22.dp))
+    }
+    DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+      TEKILI_LANGUAGES.forEach { (lc, name) ->
+        val sel = lc == code
+        DropdownMenuItem(onClick = { open = false; if (!sel) tekiliSetLanguage(lc) }) {
+          Text(name, fontWeight = if (sel) FontWeight.Bold else FontWeight.Normal, modifier = Modifier.weight(1f))
+          if (sel) {
+            Spacer(Modifier.width(12.dp))
+            Icon(painterResource(MR.images.ic_check), contentDescription = null, tint = MaterialTheme.colors.primary, modifier = Modifier.size(20.dp))
+          }
+        }
       }
     }
   }

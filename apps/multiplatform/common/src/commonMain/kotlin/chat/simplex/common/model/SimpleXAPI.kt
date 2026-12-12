@@ -35,6 +35,7 @@ import chat.simplex.common.views.chat.item.contentModerationPostLink
 import chat.simplex.common.views.chat.item.showContentBlockedAlert
 import chat.simplex.common.views.chat.item.showQuotedItemDoesNotExistAlert
 import chat.simplex.common.views.chatlist.openGroupChat
+import chat.simplex.common.views.newchat.TekiliKanal
 import chat.simplex.common.views.database.deleteDatabaseBackups
 import chat.simplex.common.views.migration.MigrationFileLinkData
 import chat.simplex.common.views.onboarding.OnboardingStage
@@ -170,6 +171,9 @@ class AppPreferences {
   val tekiliErrorLog = mkStrPreference(SHARED_PREFS_TEKILI_ERROR_LOG, null) // Têkilî: last errors for "Report a problem" (TekiliErrorLog)
   val tekiliBackgroundAskedVersion = mkIntPreference(SHARED_PREFS_TEKILI_BACKGROUND_ASKED_VERSION, 0) // Têkilî: app version that last asked about battery optimization
   val tekiliNotificationsAskedVersion = mkIntPreference(SHARED_PREFS_TEKILI_NOTIFICATIONS_ASKED_VERSION, 0) // Têkilî: app version that last asked for the notification permission
+  val tekiliLockAskedAt = mkLongPreference(SHARED_PREFS_TEKILI_LOCK_ASKED_AT, 0L) // Têkilî: when the app lock was last offered (ms); never the lock itself
+  val tekiliLockReminderOff = mkBoolPreference(SHARED_PREFS_TEKILI_LOCK_REMINDER_OFF, false) // Têkilî: "do not remind me again" for the app lock
+  val tekiliOwnChannels = mkStrPreference(SHARED_PREFS_TEKILI_OWN_CHANNELS, null) // Têkilî: "userId:groupId" of my own channels (TekiliKanal)
   val networkShowSubscriptionPercentage = mkBoolPreference(SHARED_PREFS_NETWORK_SHOW_SUBSCRIPTION_PERCENTAGE, false)
   private val _networkProxy = mkStrPreference(SHARED_PREFS_NETWORK_PROXY_HOST_PORT, json.encodeToString(NetworkProxy()))
   val networkProxy: SharedPreference<NetworkProxy> = SharedPreference(
@@ -485,6 +489,9 @@ class AppPreferences {
     private const val SHARED_PREFS_TEKILI_ERROR_LOG = "TekiliErrorLog"
     private const val SHARED_PREFS_TEKILI_BACKGROUND_ASKED_VERSION = "TekiliBackgroundAskedVersion"
     private const val SHARED_PREFS_TEKILI_NOTIFICATIONS_ASKED_VERSION = "TekiliNotificationsAskedVersion"
+    private const val SHARED_PREFS_TEKILI_LOCK_ASKED_AT = "TekiliLockAskedAt"
+    private const val SHARED_PREFS_TEKILI_LOCK_REMINDER_OFF = "TekiliLockReminderOff"
+    private const val SHARED_PREFS_TEKILI_OWN_CHANNELS = "TekiliOwnChannels"
     private const val SHARED_PREFS_NETWORK_SHOW_SUBSCRIPTION_PERCENTAGE = "ShowSubscriptionPercentage"
     private const val SHARED_PREFS_NETWORK_PROXY_HOST_PORT = "NetworkProxyHostPort"
     private const val SHARED_PREFS_NETWORK_SESSION_MODE = "NetworkSessionMode"
@@ -3398,18 +3405,21 @@ object ChatController {
             }
           }
         }
-      is CR.JoinedGroupMember ->
+      is CR.JoinedGroupMember -> {
         if (active(r.user)) {
           withContext(Dispatchers.Main) {
             chatModel.chatsContext.upsertGroupMember(rhId, r.groupInfo, r.member)
           }
         }
+        TekiliKanal.onMemberJoined(rhId, r.user, r.groupInfo) // Têkilî: channel limit, checked by the owner
+      }
       is CR.ConnectedToGroupMember -> {
         if (active(r.user)) {
           withContext(Dispatchers.Main) {
             chatModel.chatsContext.upsertGroupMember(rhId, r.groupInfo, r.member)
           }
         }
+        TekiliKanal.onMemberJoined(rhId, r.user, r.groupInfo) // Têkilî: channel limit, checked by the owner
       }
       is CR.GroupUpdated ->
         if (active(r.user)) {

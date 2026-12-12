@@ -104,14 +104,14 @@ fun MainScreen() {
       null -> {}
     }
   }
-  // Têkilî: the lock is mandatory; as soon as setup is done and the chat is running, require it once per start (after the intro)
+  // Têkilî: once setup is done and the chat is running, offer the lock (after the intro); AppLock.offerLA decides whether it is due
   val laRequired = remember { mutableStateOf(false) }
   val onboardingForLA by remember { appPrefs.onboardingStage.state }
   LaunchedEffect(chatModel.chatRunning.value, onboardingForLA, tekiliIntroVisible.value) {
     if (!laRequired.value && !tekiliIntroVisible.value && chatModel.chatRunning.value == true && onboardingForLA == OnboardingStage.OnboardingComplete && !appPrefs.performLA.get()) {
       laRequired.value = true
       delay(1500)
-      AppLock.requireLA()
+      AppLock.offerLA()
     }
   }
   LaunchedEffect(showAdvertiseLAAlert) {

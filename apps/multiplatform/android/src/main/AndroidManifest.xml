@@ -35,6 +35,11 @@
       <action android:name="android.intent.action.VIEW" />
       <data android:mimeType="*/*" />
     </intent>
+    <!-- Têkilî: is F-Droid installed? Then the update hint opens Têkilî in F-Droid -->
+    <package android:name="org.fdroid.fdroid" />
+    <package android:name="org.fdroid.basic" />
+    <package android:name="org.torproject.torbrowser" />
+    <package android:name="org.torproject.torbrowser_alpha" />
   </queries>
 
   <!-- enableOnBackInvokedCallback="false": Activity.onBackPressed() overrides are not called on Android 16+ without it.
@@ -49,10 +54,10 @@
       android:largeHeap="true"
       android:extractNativeLibs="${extract_native_libs}"
       android:supportsRtl="true"
+      android:localeConfig="@xml/locales_config"
       android:enableOnBackInvokedCallback="false"
       android:theme="@style/Theme.SimpleX"
       tools:ignore="UnusedAttribute">
-    <!--      android:localeConfig="@xml/locales_config"-->
 
     <!-- Main activity -->
     <activity

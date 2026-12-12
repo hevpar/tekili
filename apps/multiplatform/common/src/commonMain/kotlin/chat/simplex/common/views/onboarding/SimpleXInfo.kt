@@ -106,8 +106,11 @@ fun SimpleXInfoLayout(
   val topBar = onboardingStage == null && !appPrefs.oneHandUI.state.value
   val modifier = Modifier.fillMaxSize().systemBarsPadding().padding(horizontal = DEFAULT_ONBOARDING_HORIZONTAL_PADDING)
   Column(if (topBar) modifier.padding(top = AppBarHeight * fontSizeSqrtMultiplier) else modifier, horizontalAlignment = Alignment.CenterHorizontally) {
-    Box(Modifier.padding(top = DEFAULT_PADDING * 2).widthIn(max = if (appPlatform.isAndroid) 185.dp else 160.dp), contentAlignment = Alignment.Center) {
-      SimpleXLogo()
+    // Têkilî: the card below carries the logo, so it is not shown twice
+    if (BuildConfigCommon.SIMPLEX_ASSETS) {
+      Box(Modifier.padding(top = DEFAULT_PADDING * 2).widthIn(max = if (appPlatform.isAndroid) 185.dp else 160.dp), contentAlignment = Alignment.Center) {
+        SimpleXLogo()
+      }
     }
     OnboardingShrinkingLayout(
       modifier = Modifier.fillMaxSize(),
@@ -345,24 +348,10 @@ fun TorOnlyNotice() {
   }
 }
 
-/** Three small language buttons; the selected language is highlighted. */
+/** Language choice of the first screen, here in the colours of the page. */
 @Composable
 fun TekiliLanguageRow() {
-  val current = remember { appPrefs.appLanguage.state }
-  Row(Modifier.padding(top = DEFAULT_PADDING_HALF), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-    TEKILI_LANGUAGES.forEach { (code, name) ->
-      val sel = (current.value ?: "ku") == code
-      Text(
-        name,
-        style = MaterialTheme.typography.body2,
-        fontWeight = if (sel) FontWeight.SemiBold else FontWeight.Normal,
-        color = if (sel) MaterialTheme.colors.primary else MaterialTheme.colors.secondary,
-        modifier = Modifier
-          .clip(RoundedCornerShape(50))
-          .background(if (sel) MaterialTheme.colors.primary.copy(alpha = 0.12f) else Color.Transparent)
-          .clickable(enabled = !sel) { tekiliSetLanguage(code) }
-          .padding(horizontal = 12.dp, vertical = 6.dp)
-      )
-    }
+  Box(Modifier.padding(top = DEFAULT_PADDING_HALF)) {
+    TekiliLanguagePicker(MaterialTheme.colors.primary.copy(alpha = 0.12f), MaterialTheme.colors.onBackground)
   }
 }

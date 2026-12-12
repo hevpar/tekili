@@ -64,7 +64,11 @@ fun ModalData.NewChatSheet(rh: RemoteHostInfo?, close: () -> Unit) {
           ModalManager.start.showCustomModal { close -> AddGroupView(chatModel, chatModel.currentRemoteHost.value, close, closeAll) }
         },
         createChannel = {
-          ModalManager.start.showCustomModal { close -> AddChannelView(chatModel, chatModel.currentRemoteHost.value, close, closeAll) }
+          if (TEKILI_SHOW_SIMPLEX_EXTRAS) {
+            ModalManager.start.showCustomModal { close -> AddChannelView(chatModel, chatModel.currentRemoteHost.value, close, closeAll) }
+          } else {
+            TekiliKanal.openNew(chatModel, closeAll) // Têkilî: own channel as a group with readers
+          }
         },
         rh = rh,
         close = close
@@ -183,12 +187,13 @@ private fun ModalData.NewChatSheetLayout(
     derivedStateOf { filterContactTypes(chatModel.chats.value, deletedContactTypes) }
   }
 
-  // Têkilî: three ways in everyday language, each with one sentence of explanation. Public channels need the SimpleX relays
-  // and are therefore only visible when the SimpleX extras are switched on.
+  // Têkilî: four ways in everyday language, each with one sentence of explanation. The public channels of the original need
+  // the SimpleX relays and are only visible when the SimpleX extras are switched on; otherwise "New channel" makes a Têkilî channel.
   val actionSubtitles = mapOf(
     stringResource(MR.strings.tekili_start_invite) to stringResource(MR.strings.tekili_new_invite_desc),
     stringResource(MR.strings.tekili_start_have_invitation) to stringResource(MR.strings.tekili_new_join_desc),
     stringResource(MR.strings.create_group_button) to stringResource(MR.strings.tekili_new_group_desc),
+    stringResource(MR.strings.tekili_channel_new) to stringResource(MR.strings.tekili_channel_new_menu_desc),
   )
   val actionButtonsOriginal = listOfNotNull(
     Triple(
@@ -206,11 +211,11 @@ private fun ModalData.NewChatSheetLayout(
       stringResource(MR.strings.create_group_button),
       createGroup,
     ),
-    if (TEKILI_SHOW_SIMPLEX_EXTRAS) Triple(
+    Triple(
       painterResource(MR.images.ic_bigtop_updates),
-      stringResource(MR.strings.create_channel_button),
+      stringResource(if (TEKILI_SHOW_SIMPLEX_EXTRAS) MR.strings.create_channel_button else MR.strings.tekili_channel_new),
       createChannel,
-    ) else null
+    )
   )
 
   @Composable

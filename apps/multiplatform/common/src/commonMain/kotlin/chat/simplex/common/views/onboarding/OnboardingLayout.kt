@@ -97,6 +97,9 @@ fun OnboardingImage(
             contentScale = ContentScale.Fit,
             modifier = Modifier.fillMaxWidth().then(modifier)
         )
+    } else if (TEKILI_CARD_INSTEAD_OF_PICTURES) {
+        // Têkilî: the green card of the first screen stands wherever the original shows its pictures
+        TekiliCardPicture(modifier)
     } else {
         val isDark = isInDarkTheme()
         val stops = if (isDark) darkStops else lightStops

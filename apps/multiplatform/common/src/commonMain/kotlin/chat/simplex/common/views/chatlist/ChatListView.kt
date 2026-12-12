@@ -567,6 +567,9 @@ private fun ChatListToolbar(userPickerState: MutableStateFlow<AnimatedViewState>
     }
   }
 
+  // Têkilî: calm donate pill right of the title, opens a small sheet with the two ways to the Hevpar page
+  barButtons.add { TekiliDonateButton() }
+
   if (stopped) {
     barButtons.add {
       IconButton(onClick = {

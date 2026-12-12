@@ -41,6 +41,7 @@ import chat.simplex.common.views.newchat.RelayProgressIndicator
 import chat.simplex.common.views.newchat.RelayStatusIndicator
 import chat.simplex.common.views.newchat.noShownBadge
 import chat.simplex.common.views.newchat.relayDisplayName
+import chat.simplex.common.views.newchat.TekiliReaderBar
 import chat.simplex.res.*
 import dev.icerock.moko.resources.ImageResource
 import kotlinx.coroutines.*
@@ -1848,6 +1849,9 @@ fun ComposeView(
           contact = chat.chatInfo.contact,
           groupDirectInv = chat.chatInfo.contact.groupDirectInv
         )
+      } else if (tekiliReadsOnly(chat.chatInfo)) {
+        // Têkilî: readers of a channel (role "reader") get a line instead of a message field
+        TekiliReaderBar()
       } else {
         Row(Modifier.padding(end = 8.dp), verticalAlignment = Alignment.Bottom) {
           ComposeActionButtons()
@@ -2216,3 +2220,10 @@ private data class SubscriberRelayState(
 private fun relayMemberRemoved(status: GroupMemberStatus?): Boolean =
   status in listOf(GroupMemberStatus.MemLeft, GroupMemberStatus.MemRemoved, GroupMemberStatus.MemGroupDeleted)
 
+
+/** Têkilî: true for a reader (observer) in the main chat of a group without relays; they can only read there. */
+private fun tekiliReadsOnly(chatInfo: ChatInfo): Boolean {
+  if (chatInfo !is ChatInfo.Group || chatInfo.groupChatScope() != null) return false
+  val g = chatInfo.groupInfo
+  return !g.useRelays && g.membership.memberActive && !g.membership.memberPending && g.membership.memberRole == GroupMemberRole.Observer
+}

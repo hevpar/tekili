@@ -101,10 +101,18 @@ android {
     val isRelease = gradle.startParameter.taskNames.find { it.lowercase().contains("release") } != null
     val isBundle = gradle.startParameter.taskNames.find { it.lowercase().contains("bundle") } != null
     // Comma separated list of languages that will be included in the apk
+    // Têkilî: the languages of the website, keep in step with TEKILI_LANGUAGES and res/xml/locales_config.xml
     android.defaultConfig.resourceConfigurations += listOf(
         "en",
         "ku",
-        "de"
+        "ckb",
+        "de",
+        "el",
+        "fr",
+        "it",
+        "nl",
+        "ca",
+        "sv"
     )
     ndkVersion = "23.1.7779620"
     if (isBundle) {

@@ -1,9 +1,15 @@
 package chat.simplex.common
 
+import SectionItemView
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material.*
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.style.TextAlign
 import chat.simplex.common.model.*
 import chat.simplex.common.model.ChatController.appPrefs
 import chat.simplex.common.platform.*
@@ -58,26 +64,43 @@ object AppLock {
   }
 
   /**
-   * Têkilî: the app lock is mandatory. After setup (and on every start without a lock) the choice
-   * PIN/system lock is offered; there is no dismiss, only the two ways to set it up.
+   * Têkilî: the app lock is offered, not forced. Right after setup it is offered once (PIN, device lock or later); after that
+   * a reminder comes at most once a day, with "do not remind me again". It can be set at any time under Privacy → Têkilî Lock.
+   * Only the time of the last offer and the "do not remind" choice are stored, never anything of the lock itself.
    */
-  fun requireLA() {
-    if (appPrefs.performLA.get()) return
+  fun offerLA() {
+    val now = System.currentTimeMillis()
+    if (!TekiliLockReminder.shouldOffer(appPrefs.performLA.get(), appPrefs.tekiliLockReminderOff.get(), appPrefs.tekiliLockAskedAt.get(), now)) return
+    // the first offer (setup) has no "do not remind"; everyone who was already asked by an older version gets it at once
+    val reminder = appPrefs.laNoticeShown.get()
+    appPrefs.tekiliLockAskedAt.set(now)
     appPrefs.laNoticeShown.set(true)
-    AlertManager.shared.showAlertDialogStacked(
+    AlertManager.shared.showAlertDialogButtonsColumn(
       title = generalGetString(MR.strings.la_notice_title_simplex_lock),
-      text = generalGetString(MR.strings.tekili_lock_required_text),
-      confirmText = generalGetString(MR.strings.la_lock_mode_passcode),
-      dismissText = generalGetString(MR.strings.la_lock_mode_system),
-      onConfirm = {
-        AlertManager.shared.hideAlert()
-        setPasscode()
-      },
-      onDismiss = {
-        AlertManager.shared.hideAlert()
-        if (appPlatform.isAndroid) initialEnableLA() else setPasscode()
+      text = generalGetString(MR.strings.tekili_lock_offer_text),
+      buttons = {
+        Column {
+          LockOfferButton(generalGetString(MR.strings.la_lock_mode_passcode)) { setPasscode() }
+          LockOfferButton(generalGetString(MR.strings.la_lock_mode_system)) { if (appPlatform.isAndroid) initialEnableLA() else setPasscode() }
+          LockOfferButton(generalGetString(MR.strings.tekili_lock_later)) {}
+          if (reminder) {
+            LockOfferButton(generalGetString(MR.strings.tekili_lock_dont_remind), MaterialTheme.colors.secondary) {
+              appPrefs.tekiliLockReminderOff.set(true)
+            }
+          }
+        }
       }
     )
+  }
+
+  @Composable
+  private fun LockOfferButton(text: String, color: Color = MaterialTheme.colors.primary, action: () -> Unit) {
+    SectionItemView({
+      AlertManager.shared.hideAlert()
+      action()
+    }) {
+      Text(text, Modifier.fillMaxWidth(), textAlign = TextAlign.Center, color = color)
+    }
   }
 
   private fun showChooseLAMode() {
@@ -311,4 +334,12 @@ object AppLock {
   fun appWasHidden() {
     enteredBackground.value = elapsedRealtime()
   }
+}
+
+/** Têkilî: when the app lock is offered again. Kept apart from the UI so that it can be tested. */
+object TekiliLockReminder {
+  const val INTERVAL_MS = 24L * 60 * 60 * 1000
+
+  fun shouldOffer(performLA: Boolean, reminderOff: Boolean, lastAskedAt: Long, now: Long): Boolean =
+    !performLA && !reminderOff && (lastAskedAt <= 0L || now < lastAskedAt || now - lastAskedAt >= INTERVAL_MS)
 }

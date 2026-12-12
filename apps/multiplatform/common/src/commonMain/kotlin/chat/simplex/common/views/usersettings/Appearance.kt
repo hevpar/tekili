@@ -1222,12 +1222,8 @@ object AppearanceScope {
   @Composable
   fun LangSelector(state: State<String>, onSelected: (String) -> Unit) {
     // Should be the same as in app/build.gradle's `android.defaultConfig.resConfigs`
-    val supportedLanguages = mapOf( // Têkilî: Kurmanji (default), German, English
-      "ku" to "Kurdî (Kurmancî)",
-      "de" to "Deutsch",
-      "en" to "English"
-    )
-    val values by remember(appPrefs.appLanguage.state.value) { mutableStateOf(supportedLanguages.map { it.key to it.value }) }
+    // Têkilî: the languages of the website, Kurmanji first (TEKILI_LANGUAGES)
+    val values by remember(appPrefs.appLanguage.state.value) { mutableStateOf(TEKILI_LANGUAGES) }
     ExposedDropDownSettingRow(
       generalGetString(MR.strings.settings_section_title_language).lowercase().replaceFirstChar { if (it.isLowerCase()) it.titlecase(Locale.US) else it.toString() },
       values,
