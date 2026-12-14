@@ -107,8 +107,9 @@ fun MainScreen() {
   // Têkilî: once setup is done and the chat is running, offer the lock (after the intro); AppLock.offerLA decides whether it is due
   val laRequired = remember { mutableStateOf(false) }
   val onboardingForLA by remember { appPrefs.onboardingStage.state }
-  LaunchedEffect(chatModel.chatRunning.value, onboardingForLA, tekiliIntroVisible.value) {
-    if (!laRequired.value && !tekiliIntroVisible.value && chatModel.chatRunning.value == true && onboardingForLA == OnboardingStage.OnboardingComplete && !appPrefs.performLA.get()) {
+  LaunchedEffect(Unit) { TekiliBackgroundGate.refresh() }
+  LaunchedEffect(chatModel.chatRunning.value, onboardingForLA, tekiliIntroVisible.value, TekiliBackgroundGate.open.value) {
+    if (!laRequired.value && !tekiliIntroVisible.value && !TekiliBackgroundGate.open.value && chatModel.chatRunning.value == true && onboardingForLA == OnboardingStage.OnboardingComplete && !appPrefs.performLA.get()) {
       laRequired.value = true
       delay(1500)
       AppLock.offerLA()
@@ -179,6 +180,10 @@ fun MainScreen() {
         }
       }
       remember { chatModel.chatDbEncrypted }.value == null || localUserCreated == null -> SplashView()
+      // Têkilî: messages in the background are required; while a permission is missing, the setup screen comes first
+      onboarding == OnboardingStage.OnboardingComplete && appPlatform.isAndroid && TekiliBackgroundGate.open.value -> {
+        TekiliBackgroundSetup { TekiliBackgroundGate.close() }
+      }
       onboarding == OnboardingStage.OnboardingComplete -> {
         Box {
           showAdvertiseLAAlert = true
@@ -213,7 +218,10 @@ fun MainScreen() {
             when (state) {
               OnboardingStage.OnboardingComplete -> {}
               OnboardingStage.Step1_SimpleXInfo -> SimpleXInfo(chatModel, onboarding = true)
-              OnboardingStage.Step2_CreateProfile -> CreateFirstProfile(chatModel) {}
+              OnboardingStage.Step2_CreateProfile ->
+                // Têkilî: right after the language step, before the name
+                if (TekiliBackgroundGate.open.value) TekiliBackgroundSetup { TekiliBackgroundGate.close() }
+                else CreateFirstProfile(chatModel) {}
               OnboardingStage.LinkAMobile -> LinkAMobile()
               OnboardingStage.Step2_5_SetupDatabasePassphrase -> SetupDatabasePassphrase(chatModel)
               OnboardingStage.Step3_ChooseServerOperators,
@@ -437,8 +445,9 @@ fun CenterPartOfScreen() {
     null -> {
       if (rememberUpdatedState(ModalManager.center.hasModalsOpen()).value) {
         ModalManager.center.showInView()
-      } else if (shouldShowOnboarding()) {
-        ConnectOnboardingView()
+      } else if (shouldShowOnboarding() || (chatModel.chats.value.isEmpty() && !chatModel.desktopNoUserNoRemote && chatModel.chatRunning.value == true)) {
+        // Têkilî: the same card with the two ways as on the phone, instead of the SimpleX cards
+        Box(Modifier.fillMaxSize().background(MaterialTheme.colors.background)) { TekiliStartPage() }
       } else {
         Box(
           Modifier

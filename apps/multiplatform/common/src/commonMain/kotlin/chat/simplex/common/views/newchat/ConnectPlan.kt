@@ -659,7 +659,7 @@ private fun showOpenKnownGroupAlert(chatModel: ChatModel, rhId: Long?, close: ((
     information = if (groupInfo.nextConnectPrepared || groupInfo.businessChat != null) {
       null
     } else {
-      val isChannel = groupInfo.useRelays
+      val isChannel = TekiliKanal.isChannel(groupInfo) // Têkilî: own channels too
       generalGetString(when (groupInfo.membership.memberRole) {
         GroupMemberRole.Observer -> if (isChannel) MR.strings.connect_plan_you_are_subscriber else MR.strings.connect_plan_you_are_observer
         GroupMemberRole.Moderator -> MR.strings.connect_plan_you_are_moderator
@@ -760,6 +760,8 @@ fun showPrepareGroupAlert(
 ) {
   val isChannel = !(groupShortLinkInfo?.direct ?: true)
   val subscriberCount = if (isChannel) groupShortLinkData.publicGroupData?.publicMemberCount?.let { subscriberCountStr(it) } else null
+  // Têkilî: the link of a Têkilî channel carries the channel mark in the profile
+  val channelWords = isChannel || TekiliKanal.hasMark(groupShortLinkData.groupProfile)
   AlertManager.privacySensitive.showOpenChatAlert(
     profileName = groupShortLinkData.groupProfile.displayName,
     profileFullName = groupShortLinkData.groupProfile.fullName,
@@ -767,13 +769,13 @@ fun showPrepareGroupAlert(
       ProfileImage(
         size = alertProfileImageSize,
         image = groupShortLinkData.groupProfile.image,
-        icon = if (isChannel) MR.images.ic_bigtop_updates_circle_filled else MR.images.ic_supervised_user_circle_filled
+        icon = if (channelWords) MR.images.ic_bigtop_updates_circle_filled else MR.images.ic_supervised_user_circle_filled
       )
     },
     nameCaption = planSimplexName?.shortStr,
     subtitle = subscriberCount,
     information = ownerVerificationMessage(ownerVerification),
-    confirmText = generalGetString(if (isChannel) MR.strings.connect_plan_open_channel else MR.strings.connect_plan_open_group),
+    confirmText = generalGetString(if (channelWords) MR.strings.connect_plan_open_channel else MR.strings.connect_plan_open_group),
     onConfirm = {
       AlertManager.privacySensitive.hideAlert()
       withBGApi {

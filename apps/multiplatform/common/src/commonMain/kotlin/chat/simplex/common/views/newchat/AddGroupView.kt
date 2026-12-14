@@ -107,6 +107,13 @@ fun AddGroupLayout(
       ModalView(close = close) {
         ColumnWithScrollBar {
           AppBarTitle(stringResource(MR.strings.create_secret_group_title), hostDevice(rhId), bottomPadding = DEFAULT_PADDING_HALF)
+          // Têkilî: one sentence on what a group is, so that it is not mixed up with a channel
+          Text(
+            stringResource(MR.strings.tekili_plus_group_desc),
+            Modifier.padding(horizontal = DEFAULT_PADDING).padding(bottom = DEFAULT_PADDING_HALF),
+            color = MaterialTheme.colors.secondary,
+            lineHeight = 21.sp
+          )
           Row(
             Modifier
               .fillMaxWidth()

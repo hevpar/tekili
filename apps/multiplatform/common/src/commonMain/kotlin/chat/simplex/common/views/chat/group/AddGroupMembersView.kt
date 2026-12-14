@@ -230,7 +230,7 @@ private fun RoleSelectionRow(groupInfo: GroupInfo, selectedRole: MutableState<Gr
   ) {
     val values = GroupMemberRole.selectableRoles
       .filter { it <= groupInfo.membership.memberRole }
-      .map { it to it.text(isChannel = groupInfo.isChannel) }
+      .map { it to it.text(isChannel = TekiliKanal.isChannel(groupInfo)) }
     ExposedDropDownSettingRow(
       generalGetString(MR.strings.new_member_role),
       values,

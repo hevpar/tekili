@@ -75,6 +75,26 @@ object TekiliKanal {
 
   fun isOwnChannel(userId: Long?, groupId: Long): Boolean = userId != null && key(userId, groupId) in entries()
 
+  /**
+   * Mark of a Têkilî channel in the group profile, so that the readers see a channel as well, not a group. It rides in
+   * the field "chatLayout", which the core already stores, sends with the profile and keeps for values it does not know;
+   * the app ignores unknown values there, so nobody sees it. Older apps without the field simply see a group.
+   */
+  const val CHANNEL_MARK = "tekili-channel"
+
+  fun hasMark(profile: GroupProfile): Boolean = (profile.chatLayout as? ChatLayoutMode.Unknown)?.type == CHANNEL_MARK
+
+  private fun withMark(profile: GroupProfile): GroupProfile =
+    if (hasMark(profile)) profile else profile.copy(chatLayout = ChatLayoutMode.Unknown(CHANNEL_MARK))
+
+  /**
+   * Whether words and icons show this group as a channel: an own channel, a group with the channel mark from its owner,
+   * or a channel of the original. Only for what people see; the rules of [TekiliKanal] stay with the owner's record.
+   */
+  fun isChannel(groupInfo: GroupInfo?): Boolean =
+    groupInfo != null && (groupInfo.useRelays || groupInfo.groupProfile.isChannel || hasMark(groupInfo.groupProfile) ||
+      isOwnChannel(ChatModel.currentUser.value?.userId, groupInfo.groupId))
+
   private fun isOwnChannelOfCurrentUser(groupId: Long): Boolean = isOwnChannel(ChatModel.currentUser.value?.userId, groupId)
 
   /** The link of an own channel only ever gives the role "reader", whatever was asked for. */
@@ -210,21 +230,31 @@ object TekiliKanal {
     }
   }
 
-  /** The profile of an own channel always keeps the review of new members. */
+  /** The profile of an own channel always keeps the review of new members and the channel mark. */
   fun enforceProfile(groupId: Long, profile: GroupProfile): GroupProfile =
-    if (!isOwnChannelOfCurrentUser(groupId) || profile.memberAdmission?.review == MemberCriteria.All) profile
-    else profile.copy(memberAdmission = (profile.memberAdmission ?: GroupMemberAdmission()).copy(review = MemberCriteria.All))
+    if (!isOwnChannelOfCurrentUser(groupId)) profile else channelProfile(profile)
+
+  /** [profile] with the review of new members and the channel mark, as every own channel has it. */
+  fun channelProfile(profile: GroupProfile): GroupProfile {
+    val p = withMark(profile)
+    return if (p.memberAdmission?.review == MemberCriteria.All) p
+    else p.copy(memberAdmission = (p.memberAdmission ?: GroupMemberAdmission()).copy(review = MemberCriteria.All))
+  }
 
   /** Whether the review switch of this group may be changed in the settings: not for an own channel. */
   fun reviewLocked(groupId: Long): Boolean = isOwnChannelOfCurrentUser(groupId)
 
-  /** An own channel always asks for review of new members, so that nobody comes in uncounted. */
+  /**
+   * An own channel always asks for review of new members, so that nobody comes in uncounted, and carries the channel
+   * mark. Channels made before the mark existed get it here, once; the readers then see a short note that the channel
+   * profile was updated.
+   */
   private suspend fun ensureReview(rhId: Long?, groupInfo: GroupInfo) {
     val p = groupInfo.groupProfile
-    if (p.memberAdmission?.review == MemberCriteria.All) return
-    val admission = (p.memberAdmission ?: GroupMemberAdmission()).copy(review = MemberCriteria.All)
+    val wanted = channelProfile(p)
+    if (wanted == p) return
     // quiet: a failure only goes to the log, the next start tries again
-    val updated = ChatController.apiUpdateGroupQuiet(rhId, groupInfo.groupId, p.copy(memberAdmission = admission))
+    val updated = ChatController.apiUpdateGroupQuiet(rhId, groupInfo.groupId, wanted)
     if (updated != null) withContext(Dispatchers.Main) { ChatModel.chatsContext.updateGroup(rhId, updated) }
   }
 
@@ -392,7 +422,9 @@ fun AddTekiliChannelView(chatModel: ChatModel, rh: RemoteHostInfo?, close: () ->
           reactions = GroupPreference(GroupFeatureEnabled.ON)
         ),
         // every new member waits until the owner's app has counted (see TekiliKanal)
-        memberAdmission = GroupMemberAdmission(review = MemberCriteria.All)
+        memberAdmission = GroupMemberAdmission(review = MemberCriteria.All),
+        // so that the readers see a channel as well (see TekiliKanal.CHANNEL_MARK)
+        chatLayout = ChatLayoutMode.Unknown(TekiliKanal.CHANNEL_MARK)
       )
       val created = if (userId == null) null else TekiliKanal.createChannel(chatModel, rhId, userId, profile)
       if (created == null) {
@@ -530,7 +562,7 @@ fun TekiliBiggerChannelsView() {
 
 /** Instead of the message field: whoever only reads (role "reader") sees this line and no field to type in. */
 @Composable
-fun TekiliReaderBar() {
+fun TekiliReaderBar(isChannel: Boolean) {
   Row(
     Modifier
       .fillMaxWidth()
@@ -547,10 +579,26 @@ fun TekiliReaderBar() {
     }
     Spacer(Modifier.width(12.dp))
     Text(
-      stringResource(MR.strings.tekili_channel_reader_hint),
+      stringResource(if (isChannel) MR.strings.tekili_channel_owner_writes else MR.strings.tekili_channel_reader_hint),
       color = MaterialTheme.colors.secondary,
       fontSize = 15.sp,
       lineHeight = 20.sp
     )
   }
+}
+
+/** Small tag "Channel" next to the name of a channel in the chat list. */
+@Composable
+fun TekiliChannelTag() {
+  Text(
+    stringResource(MR.strings.chat_banner_channel),
+    Modifier
+      .clip(CircleShape)
+      .background(MaterialTheme.colors.primary.copy(alpha = 0.12f))
+      .padding(horizontal = 8.dp, vertical = 1.dp),
+    color = MaterialTheme.colors.primary,
+    fontSize = 12.sp,
+    fontWeight = FontWeight.Medium,
+    maxLines = 1
+  )
 }

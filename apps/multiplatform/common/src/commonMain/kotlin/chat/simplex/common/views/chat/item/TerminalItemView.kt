@@ -42,6 +42,7 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.offset
 import androidx.compose.ui.unit.sp
+import chat.simplex.common.views.newchat.TekiliKanal
 import chat.simplex.common.model.*
 import chat.simplex.common.platform.appPlatform
 import chat.simplex.common.platform.chatModel
@@ -337,7 +338,7 @@ fun chatItemSender(
       ChatItemSender(
         memberNames(member, prevMember, memCount),
         if (prevMember == null && memCount == 1) member.nameBadge else null,
-        if (memCount == 1) memberRole(member, chatInfo.isChannel) else null,
+        if (memCount == 1) memberRole(member, TekiliKanal.isChannel(chatInfo.groupInfo_)) else null,
         false
       ) {
         Box(Modifier.clickable { showMemberInfo(chatInfo.groupInfo, member) }) {
@@ -347,7 +348,7 @@ fun chatItemSender(
     }
     dir is CIDirection.GroupSnd && chatInfo is ChatInfo.Group -> {
       val membership = chatInfo.groupInfo.membership
-      ChatItemSender(membership.displayName, membership.nameBadge, memberRole(membership, chatInfo.isChannel), true) {
+      ChatItemSender(membership.displayName, membership.nameBadge, memberRole(membership, TekiliKanal.isChannel(chatInfo.groupInfo_)), true) {
         MemberImage(membership)
       }
     }

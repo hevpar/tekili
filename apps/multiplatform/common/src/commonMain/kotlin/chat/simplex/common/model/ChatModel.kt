@@ -18,6 +18,7 @@ import chat.simplex.common.views.chatlist.*
 import chat.simplex.common.views.helpers.*
 import chat.simplex.common.views.migration.MigrationToDeviceState
 import chat.simplex.common.views.migration.MigrationToState
+import chat.simplex.common.views.newchat.TekiliKanal
 import chat.simplex.res.*
 import dev.icerock.moko.resources.ImageResource
 import dev.icerock.moko.resources.StringResource
@@ -2700,7 +2701,7 @@ data class GroupInfo (
     get() = membership.memberRole >= GroupMemberRole.Moderator && membership.memberActive
 
   val chatIconName: ImageResource
-    get() = if (useRelays) {
+    get() = if (TekiliKanal.isChannel(this)) { // Têkilî: own channels too
       MR.images.ic_bigtop_updates_circle_filled
     } else when (businessChat?.chatType) {
       null -> MR.images.ic_supervised_user_circle_filled

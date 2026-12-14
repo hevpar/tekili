@@ -32,6 +32,8 @@ fun DefaultAppBar(
   searchPlaceholder: String? = null,
   onSearchValueChanged: (String) -> Unit = {},
   searchTrailingContent: @Composable (() -> Unit)? = null,
+  // Têkilî: the title keeps the same distance to both sides, so a wide title never runs under the buttons
+  symmetricTitle: Boolean = false,
   buttons: @Composable RowScope.() -> Unit = {},
 ) {
   // If I just disable clickable modifier when don't need it, it will stop passing clicks to search. Replacing the whole modifier
@@ -104,6 +106,7 @@ fun DefaultAppBar(
         buttons = if (!showSearch) buttons else {{}},
         centered = !showSearch && (title != null || !onTop),
         onTop = onTop,
+        symmetricTitle = symmetricTitle,
       )
       AppBarDivider(onTop, title != null || fixedTitleText != null, connection)
     }
@@ -185,6 +188,7 @@ private fun AppBar(
   buttons: @Composable RowScope.() -> Unit = {},
   centered: Boolean,
   onTop: Boolean,
+  symmetricTitle: Boolean = false,
 ) {
   val adjustedModifier = modifier
     .then(if (onTop) Modifier.statusBarsPadding() else Modifier)
@@ -192,7 +196,7 @@ private fun AppBar(
     .fillMaxWidth()
     .padding(horizontal = AppBarHorizontalPadding)
   if (centered) {
-    AppBarCenterAligned(adjustedModifier, title, navigationIcon, buttons)
+    AppBarCenterAligned(adjustedModifier, title, navigationIcon, buttons, symmetricTitle)
   } else {
     AppBarStartAligned(adjustedModifier, title, navigationIcon, buttons)
   }
@@ -236,8 +240,9 @@ private fun AppBarCenterAligned(
   title: @Composable () -> Unit,
   navigationIcon: @Composable (RowScope.() -> Unit)? = null,
   buttons: @Composable RowScope.() -> Unit,
+  symmetricTitle: Boolean = false,
 ) {
-  CenteredRowLayout(modifier) {
+  CenteredRowLayout(modifier, symmetric = symmetricTitle) {
     if (navigationIcon != null) {
       Row(
         Modifier.padding(end = AppBarHorizontalPadding),
@@ -248,7 +253,8 @@ private fun AppBarCenterAligned(
       Spacer(Modifier)
     }
     Row(
-      Modifier.padding(end = DEFAULT_PADDING_HALF)
+      // Têkilî: with a symmetric title the gap is split on both sides, so the title sits exactly in the middle
+      if (symmetricTitle) Modifier.padding(horizontal = DEFAULT_PADDING_HALF / 2) else Modifier.padding(end = DEFAULT_PADDING_HALF)
     ) {
       title()
     }

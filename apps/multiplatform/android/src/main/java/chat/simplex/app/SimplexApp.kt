@@ -124,6 +124,8 @@ class SimplexApp: Application(), LifecycleEventObserver {
         }
         Lifecycle.Event.ON_RESUME -> {
           isAppOnForeground = true
+          // Têkilî: a permission taken away in the system settings brings the setup screen back before the chat list
+          withContext(Dispatchers.Main) { TekiliBackgroundGate.refresh() }
           if (chatModel.controller.appPrefs.onboardingStage.get() == OnboardingStage.OnboardingComplete && chatModel.currentUser.value != null) {
             SimplexService.showBackgroundServiceNoticeIfNeeded()
           }
@@ -430,7 +432,39 @@ class SimplexApp: Application(), LifecycleEventObserver {
           }
         } catch (e: Exception) {
           Log.e(TAG, "androidTekiliFixBackground: ${e.javaClass.simpleName}")
+          // some phones lack the system page or question (notifications, battery); the app's own settings page
+          // of Android is the way there for every kind, so the button on the setup screen never does nothing
+          SimplexService.askToUnrestrictBackground()
         }
+      }
+
+      override fun androidTekiliNotificationsAllowed(): Boolean {
+        val granted = Build.VERSION.SDK_INT < 33 ||
+          androidAppContext.checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) == android.content.pm.PackageManager.PERMISSION_GRANTED
+        return granted && androidx.core.app.NotificationManagerCompat.from(androidAppContext).areNotificationsEnabled()
+      }
+
+      override fun androidTekiliBackgroundAllowed(): Boolean = SimplexService.isBackgroundAllowed()
+
+      override fun androidTekiliBackgroundRestricted(): Boolean = SimplexService.isBackgroundRestricted()
+
+      override fun androidTekiliVendor(): TekiliVendor? = tekiliVendorOf(Build.MANUFACTURER, Build.BRAND)
+
+      override fun androidTekiliOpenVendorSettings(): Boolean {
+        val vendor = androidTekiliVendor()
+        if (vendor != null) {
+          for (component in TEKILI_VENDOR_PAGES[vendor].orEmpty()) {
+            if (tekiliStartExportedActivity(component)) return true
+          }
+        }
+        // no safe way to the maker's page: the app's own settings page of Android
+        runCatching {
+          androidAppContext.startActivity(
+            Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, android.net.Uri.parse("package:${androidAppContext.packageName}"))
+              .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+          )
+        }.onFailure { Log.e(TAG, "androidTekiliOpenVendorSettings: ${it.javaClass.simpleName}") }
+        return false
       }
 
       override val androidApiLevel: Int get() = Build.VERSION.SDK_INT

@@ -74,7 +74,8 @@ fun UserAddressLearnMore(showCreateAddressButton: Boolean = false) {
         }
 
         val closeAll = { ModalManager.start.closeModals() }
-        TextButton(
+        // Têkilî: the one-time link belongs to "Invite someone" only
+        if (TEKILI_SHOW_SIMPLEX_EXTRAS) TextButton(
           onClick = {
             ModalManager.start.showModalCloseable(endButtons = { AddContactLearnMoreButton() }) { _ ->
               NewChatView(chatModel.currentRemoteHost.value, NewChatOption.INVITE, close = closeAll)

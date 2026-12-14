@@ -286,6 +286,7 @@ private fun UserAddressLayout(
   ColumnWithScrollBar {
     if (!onboarding) {
       AppBarTitle(stringResource(MR.strings.simplex_address), hostDevice(user?.remoteHostId))
+      TekiliAddressIntro(autoAccept = userAddress?.addressSettings?.autoAccept != null)
     }
     if (BuildConfigCommon.SIMPLEX_ASSETS && userAddress != null) {
       Image(
@@ -310,9 +311,11 @@ private fun UserAddressLayout(
             CreateAddressButton(createAddress)
           }
 
+          if (TEKILI_SHOW_SIMPLEX_EXTRAS) { // Têkilî: the one-time link belongs to "Invite someone" only
           SectionDividerSpaced()
           SectionView(generalGetString(MR.strings.or_to_share_privately)) {
             CreateOneTimeLinkButton()
+          }
           }
 
           SectionDividerSpaced()
@@ -364,10 +367,13 @@ private fun UserAddressLayout(
               if (userAddress.shouldBeUpgraded) showAddShortLinkAlert { shareViaChat() } else shareViaChat()
             }
             // ShareViaEmailButton { sendEmail(userAddress) }
-            BusinessAddressToggle(addressSettingsState) { saveAddressSettings(addressSettingsState.value, savedAddressSettingsState) }
+            // Têkilî: no business address, the address stays simple; whoever has it on still sees the switch to turn it off
+            if (TEKILI_SHOW_SIMPLEX_EXTRAS || savedAddressSettingsState.value.businessAddress) {
+              BusinessAddressToggle(addressSettingsState) { saveAddressSettings(addressSettingsState.value, savedAddressSettingsState) }
+            }
             AddressSettingsButton(user, userAddress, shareViaProfile, setProfileAddress, saveAddressSettings)
           }
-          if (addressSettingsState.value.businessAddress) {
+          if ((TEKILI_SHOW_SIMPLEX_EXTRAS || savedAddressSettingsState.value.businessAddress) && addressSettingsState.value.businessAddress) {
             SectionTextFooter(stringResource(MR.strings.add_your_team_members_to_conversations))
           }
 
@@ -406,9 +412,11 @@ private fun UserAddressLayout(
           }
 
           }
+          if (TEKILI_SHOW_SIMPLEX_EXTRAS) { // Têkilî: the one-time link belongs to "Invite someone" only
           SectionDividerSpaced()
           SectionView(generalGetString(MR.strings.or_to_share_privately)) {
             CreateOneTimeLinkButton()
+          }
           }
           SectionDividerSpaced()
           SectionView {
@@ -424,6 +432,23 @@ private fun UserAddressLayout(
       }
     }
     SectionBottomSpacer()
+  }
+}
+
+/**
+ * Têkilî: three short lines on top of the address screen, what the address is and what happens with it. The second line
+ * says what really happens: a request to decide on, or with automatic acceptance a direct connection.
+ */
+@Composable
+private fun TekiliAddressIntro(autoAccept: Boolean) {
+  Column(
+    Modifier.fillMaxWidth().padding(start = DEFAULT_PADDING, end = DEFAULT_PADDING, bottom = DEFAULT_PADDING),
+    verticalArrangement = Arrangement.spacedBy(8.dp)
+  ) {
+    val line2 = if (autoAccept) MR.strings.tekili_address_line2_auto else MR.strings.tekili_address_line2
+    listOf(MR.strings.tekili_address_line1, line2, MR.strings.tekili_address_line3).forEach {
+      Text(stringResource(it), color = MaterialTheme.colors.secondary, style = MaterialTheme.typography.body1)
+    }
   }
 }
 

@@ -42,6 +42,7 @@ import chat.simplex.common.views.newchat.RelayStatusIndicator
 import chat.simplex.common.views.newchat.noShownBadge
 import chat.simplex.common.views.newchat.relayDisplayName
 import chat.simplex.common.views.newchat.TekiliReaderBar
+import chat.simplex.common.views.newchat.TekiliKanal
 import chat.simplex.res.*
 import dev.icerock.moko.resources.ImageResource
 import kotlinx.coroutines.*
@@ -596,6 +597,10 @@ fun ComposeView(
         composedMessages = listOf(ComposedMessage(file, quoted, mc, mentions))
       )
     if (!chatItems.isNullOrEmpty()) {
+      // Têkilî: ticks "send your first message" on the first-steps card (notes to self do not count)
+      if (chat.chatInfo.chatType != ChatType.Local && !chatModel.controller.appPrefs.tekiliFirstMessageSent.get()) {
+        chatModel.controller.appPrefs.tekiliFirstMessageSent.set(true)
+      }
       chatItems.forEach { aChatItem ->
         withContext(Dispatchers.Main) {
           chatModel.addSentChatItem(chatsCtx, chat.remoteHostId, aChatItem.chatInfo, aChatItem.chatItem)
@@ -1778,7 +1783,7 @@ fun ComposeView(
       Divider()
       if (chat.chatInfo is ChatInfo.Group && chat.chatInfo.groupInfo.nextConnectPrepared) {
         if (chat.chatInfo.groupInfo.businessChat == null) {
-          val isChannel = chat.chatInfo.groupInfo.useRelays
+          val isChannel = TekiliKanal.isChannel(chat.chatInfo.groupInfo) // Têkilî: own channels too
           ConnectButtonView(
             text = stringResource(if (isChannel) MR.strings.compose_view_join_channel else MR.strings.compose_view_join_group),
             icon = if (isChannel) MR.images.ic_bigtop_updates else MR.images.ic_group_filled,
@@ -1851,7 +1856,7 @@ fun ComposeView(
         )
       } else if (tekiliReadsOnly(chat.chatInfo)) {
         // Têkilî: readers of a channel (role "reader") get a line instead of a message field
-        TekiliReaderBar()
+        TekiliReaderBar(isChannel = TekiliKanal.isChannel(chat.chatInfo.groupInfo_))
       } else {
         Row(Modifier.padding(end = 8.dp), verticalAlignment = Alignment.Bottom) {
           ComposeActionButtons()

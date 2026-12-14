@@ -7,18 +7,30 @@ import java.security.MessageDigest
 import kotlin.concurrent.thread
 
 /**
- * Embedded Tor for the desktop version (currently Linux x86_64).
+ * Embedded Tor for the desktop version (Linux x86_64 and Windows x86_64).
  *
  * The Tor files come from the Tor Project's signed "Tor Expert Bundle" 16.0 (tor 0.4.9.x + lyrebird for
- * obfs4/Snowflake/webtunnel/meek) and are stored as resources under /tor/linux-x86_64 with a checksum list.
+ * obfs4/Snowflake/webtunnel/meek) and are stored as resources under /tor/<platform> with a checksum list.
  * On start they are extracted into the data folder, verified against the checksums and started as a separate process.
  * The core only gets the SOCKS port once Tor has confirmed "Opening Socks listener on 127.0.0.1:<port>" and is
  * fully connected (fail-closed, see TekiliTor.proxy).
  */
 private object DesktopTor {
   private const val TAG = "TEKILI_TOR"
-  private const val RES_DIR = "/tor/linux-x86_64"
-  private val files = listOf("tor", "libcrypto.so.3", "libevent-2.1.so.7", "libssl.so.3", "lyrebird")
+
+  /** Tor files per platform; null = no embedded Tor, the app then stays offline (fail-closed). */
+  private class TorFiles(val resDir: String, val tor: String, val lyrebird: String, val all: List<String>)
+
+  private val torFiles: TorFiles? by lazy {
+    when (desktopPlatform) {
+      DesktopPlatform.LINUX_X86_64 -> TorFiles("/tor/linux-x86_64", "tor", "lyrebird",
+        listOf("tor", "libcrypto.so.3", "libevent-2.1.so.7", "libssl.so.3", "lyrebird"))
+      // The Windows build of the Expert Bundle is statically linked: no DLLs next to it
+      DesktopPlatform.WINDOWS_X86_64 -> TorFiles("/tor/windows-x86_64", "tor.exe", "lyrebird.exe",
+        listOf("tor.exe", "lyrebird.exe"))
+      else -> null
+    }
+  }
 
   private val torDir: File get() = File(dataDir, "tor")
   private val binDir: File get() = File(torDir, "bin")
@@ -32,9 +44,9 @@ private object DesktopTor {
   private val allProcesses = mutableListOf<Process>()
   private var hookInstalled = false
 
-  private fun supported(): Boolean = desktopPlatform == DesktopPlatform.LINUX_X86_64
+  private fun supported(): Boolean = torFiles?.let { resource(it, "PRUEFSUMMEN.sha256") != null } == true
 
-  private fun resource(name: String) = Class.forName("chat.simplex.common.AppKt").getResource("$RES_DIR/$name")
+  private fun resource(tf: TorFiles, name: String) = Class.forName("chat.simplex.common.AppKt").getResource("${tf.resDir}/$name")
 
   private fun sha256(f: File): String {
     val md = MessageDigest.getInstance("SHA-256")
@@ -47,15 +59,16 @@ private object DesktopTor {
 
   /** Extract the files (if missing or modified) and verify them against the bundled checksum list. */
   private fun ensureBinaries(): Boolean {
-    val sums = resource("PRUEFSUMMEN.sha256")?.readText()
+    val tf = torFiles ?: return false
+    val sums = resource(tf, "PRUEFSUMMEN.sha256")?.readText()
       ?.lines()?.mapNotNull { l -> l.trim().split(Regex("\\s+")).takeIf { it.size == 2 }?.let { it[1] to it[0] } }?.toMap()
       ?: return false
     binDir.mkdirs()
-    for (name in files) {
+    for (name in tf.all) {
       val expected = sums[name] ?: return false
       val target = File(binDir, name)
       if (!target.exists() || sha256(target) != expected) {
-        val src = resource(name) ?: return false
+        val src = resource(tf, name) ?: return false
         src.openStream().use { inp -> target.outputStream().use { inp.copyTo(it) } }
         if (sha256(target) != expected) {
           Log.e(TAG, "Tor file $name has wrong checksum")
@@ -74,7 +87,9 @@ private object DesktopTor {
   private fun bridgeLines(): List<String>? = TorBuiltInBridges.linesFor(TorBridgeMode.fromName(appPrefs.torBridgeMode.get()), appPrefs.torCustomBridges.get())
 
   private fun writeTorrc() {
-    val lyrebird = File(binDir, "lyrebird").absolutePath
+    val tf = torFiles ?: throw IllegalStateException("desktop-tor-missing")
+    // Windows: relative to the working directory (torDir), because a user folder with a space would split the exec line
+    val lyrebird = if (desktopPlatform.isWindows()) "bin\\${tf.lyrebird}" else File(binDir, tf.lyrebird).absolutePath
     val lines = bridgeLines() ?: throw IllegalStateException("bridges-invalid")
     val sb = StringBuilder()
     sb.appendLine("DataDirectory ${stateDir.absolutePath}")
@@ -124,10 +139,11 @@ private object DesktopTor {
           return@launch
         }
         writeTorrc() // SocksPort auto: Tor picks a free loopback port, readLog reads the real one from "Opened Socks listener … (ready)"
-        val pb = ProcessBuilder(File(binDir, "tor").absolutePath, "-f", torrc.absolutePath)
+        val tf = torFiles ?: throw IllegalStateException("desktop-tor-missing")
+        val pb = ProcessBuilder(File(binDir, tf.tor).absolutePath, "-f", torrc.absolutePath)
           .directory(torDir)
           .redirectErrorStream(true)
-        pb.environment()["LD_LIBRARY_PATH"] = binDir.absolutePath
+        if (desktopPlatform.isLinux()) pb.environment()["LD_LIBRARY_PATH"] = binDir.absolutePath
         val p = pb.start()
         synchronized(lock) { process = p; allProcesses.add(p) }
         installShutdownHook()

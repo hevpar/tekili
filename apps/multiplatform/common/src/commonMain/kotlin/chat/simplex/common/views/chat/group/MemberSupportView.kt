@@ -19,6 +19,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.icerock.moko.resources.compose.stringResource
+import chat.simplex.common.views.newchat.TekiliKanal
 import chat.simplex.common.views.helpers.*
 import chat.simplex.common.model.*
 import chat.simplex.common.platform.*
@@ -150,7 +151,7 @@ private fun ModalData.MemberSupportViewLayout(
         ) {
           Box(contentAlignment = Alignment.CenterStart) {
             DropDownMenuForSupportChat(chat.remoteHostId, member, groupInfo, showMenu)
-            SupportChatRow(member, isChannel = groupInfo.isChannel)
+            SupportChatRow(member, isChannel = TekiliKanal.isChannel(groupInfo))
           }
         }
       }

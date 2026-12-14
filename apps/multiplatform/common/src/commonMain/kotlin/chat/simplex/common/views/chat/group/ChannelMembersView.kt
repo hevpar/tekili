@@ -1,5 +1,6 @@
 package chat.simplex.common.views.chat.group
 
+import chat.simplex.common.views.newchat.TekiliKanal
 import SectionBottomSpacer
 import SectionItemView
 import SectionView
@@ -68,7 +69,7 @@ fun ModalData.ChannelMembersView(
             Divider()
           }
           SectionItemView(minHeight = 54.dp, padding = PaddingValues(horizontal = DEFAULT_PADDING)) {
-            ChannelMemberRow(groupInfo.membership, user = true, showRole = true, isChannel = groupInfo.isChannel)
+            ChannelMemberRow(groupInfo.membership, user = true, showRole = true, isChannel = TekiliKanal.isChannel(groupInfo))
           }
         }
       }
@@ -91,7 +92,7 @@ fun ModalData.ChannelMembersView(
           }
           if (showUserRow) {
             SectionItemView(minHeight = 54.dp, padding = PaddingValues(horizontal = DEFAULT_PADDING)) {
-              ChannelMemberRow(groupInfo.membership, user = true, showRole = true, isChannel = groupInfo.isChannel)
+              ChannelMemberRow(groupInfo.membership, user = true, showRole = true, isChannel = TekiliKanal.isChannel(groupInfo))
             }
           }
         }
@@ -121,7 +122,7 @@ private fun LazyListScope.channelMemberItems(
       minHeight = 54.dp,
       padding = PaddingValues(horizontal = DEFAULT_PADDING)
     ) {
-      ChannelMemberRow(member, user = false, showRole = member.memberRole >= showRoleFrom, isChannel = groupInfo.isChannel)
+      ChannelMemberRow(member, user = false, showRole = member.memberRole >= showRoleFrom, isChannel = TekiliKanal.isChannel(groupInfo))
     }
   }
 }

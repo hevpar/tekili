@@ -58,8 +58,18 @@ interface PlatformInterface {
   fun androidTekiliBackgroundProblem(): TekiliBackgroundProblem? = null
   // Têkilî: opens the system question or settings page that solves [problem]
   fun androidTekiliFixBackground(problem: TekiliBackgroundProblem) {}
+  // Têkilî setup screen "messages in the background": the two checks that must pass and the phone maker's own block
+  fun androidTekiliNotificationsAllowed(): Boolean = true
+  fun androidTekiliBackgroundAllowed(): Boolean = true
+  fun androidTekiliBackgroundRestricted(): Boolean = false
+  fun androidTekiliVendor(): TekiliVendor? = null
+  // opens the maker's own page for background apps; false when there is no safe way and the app settings opened instead
+  fun androidTekiliOpenVendorSettings(): Boolean = false
   @Composable fun desktopShowAppUpdateNotice() {}
 }
+
+/** Têkilî: phone makers with their own block for background apps (beyond Android's battery optimization). */
+enum class TekiliVendor(val label: String) { XIAOMI("Xiaomi"), HUAWEI("Huawei"), OPPO("Oppo"), VIVO("Vivo"), SAMSUNG("Samsung") }
 /** Têkilî: reasons why messages can arrive late (Android only). */
 enum class TekiliBackgroundProblem { NOTIFICATIONS_OFF, RESTRICTED, BATTERY }
 

@@ -395,11 +395,10 @@ object AppearanceScope {
         }
       }
 
-      // Têkilî: the house photo has its own tile, so it can be chosen again after any other background
+      // Têkilî: each built-in house photo has its own tile, so it can be chosen again after any other background
       @Composable
-      fun HausItem() {
-        val checked = selectedWallpaper.isTekiliHaus()
-        val haus = tekiliWallpaperType()
+      fun HausItem(haus: WallpaperType) {
+        val checked = selectedWallpaper is WallpaperType.Image && haus is WallpaperType.Image && selectedWallpaper.filename == haus.filename
         Box(
           Modifier
             .size(width, height)
@@ -461,7 +460,10 @@ object AppearanceScope {
         BackgroundItem(null)
       }
       item {
-        HausItem()
+        HausItem(tekiliWallpaperType())
+      }
+      item {
+        HausItem(tekiliWallpaperAltType())
       }
       items(items = backgrounds) { background ->
         BackgroundItem(background)
@@ -588,7 +590,7 @@ object AppearanceScope {
         type.isTekiliHaus() -> {
           val ownImage = if (themeUserDestination.value == null) appPrefs.themeOverrides.get().sameTheme(type, baseTheme.themeName)?.wallpaper?.imageFile else null
           onTypeChange(type)
-          if (ownImage != null && ownImage != TEKILI_WALLPAPER) removeWallpaperFile(ownImage)
+          if (ownImage != null && ownImage != TEKILI_WALLPAPER && ownImage != TEKILI_WALLPAPER_ALT) removeWallpaperFile(ownImage)
         }
         // don't have image in parent or already selected wallpaper with custom image
         type is WallpaperType.Image &&

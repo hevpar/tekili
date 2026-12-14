@@ -221,8 +221,11 @@ fun TorRouteLine() {
   ) {
     TorStatusDot(status, size = 6)
     Spacer(Modifier.width(5.dp))
-    Text("Tor", fontSize = 11.sp, color = MaterialTheme.colors.secondary, fontWeight = FontWeight.Medium)
-    Spacer(Modifier.width(5.dp))
+    // the word "Tor" only before the exit relay; the state texts already name Tor themselves
+    if (status.state == TorState.CONNECTED && route != null) {
+      Text("Tor", fontSize = 11.sp, color = MaterialTheme.colors.secondary, fontWeight = FontWeight.Medium)
+      Spacer(Modifier.width(5.dp))
+    }
     Crossfade(targetState = txt, animationSpec = tween(450), label = "torRoute") { t ->
       Text(t, fontSize = 11.sp, color = MaterialTheme.colors.secondary, fontFamily = FontFamily.Monospace, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }

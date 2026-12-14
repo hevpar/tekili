@@ -198,25 +198,35 @@ fun TekiliCiwantiPanel(modifier: Modifier = Modifier, compact: Boolean = false, 
         modifier = Modifier.riseIn(creditAt, 8f)
       )
       Spacer(Modifier.height(18.dp * gap))
+      // the card is always dark green, so the wordmark for dark grounds (cream and gold); small, never larger than the Têkilî logo
+      val maker = painterResource(hevparWortmarke(onDarkGround = true))
       Image(
-        painterResource(MR.images.hevpar_wortmarke),
+        maker,
         contentDescription = null,
         contentScale = ContentScale.Fit,
-        modifier = Modifier.width(112.dp).aspectRatio(2400f / 758f).riseIn(makerAt, 8f)
+        modifier = Modifier.height(if (compact) 44.dp else 52.dp).aspectRatio(maker.intrinsicSize.width / maker.intrinsicSize.height).riseIn(makerAt, 8f)
       )
     }
     }
   }
 }
 
-/** Lays out its content at its natural height; if that is more than the space given, the content is scaled down around its centre. */
+/**
+ * Lays out its content at its natural size; if that is more than the space given, the content is scaled down around its
+ * centre. A narrow card (small desktop window, left pane) lays the content out at least [minLayoutWidth] wide and scales it
+ * down as a whole, so that lines and the row of signs never break into single letters.
+ */
 @Composable
-private fun FitHeight(content: @Composable () -> Unit) {
+private fun FitHeight(minLayoutWidth: androidx.compose.ui.unit.Dp = 300.dp, content: @Composable () -> Unit) {
   Layout(content) { measurables, constraints ->
-    val p = measurables.first().measure(constraints.copy(minWidth = 0, minHeight = 0, maxHeight = Constraints.Infinity))
+    val layoutMaxW = if (constraints.hasBoundedWidth) maxOf(constraints.maxWidth, minLayoutWidth.roundToPx()) else Constraints.Infinity
+    val p = measurables.first().measure(Constraints(minWidth = 0, maxWidth = layoutMaxW, minHeight = 0, maxHeight = Constraints.Infinity))
+    val maxW = if (constraints.hasBoundedWidth) constraints.maxWidth else p.width
     val maxH = if (constraints.hasBoundedHeight) constraints.maxHeight else p.height
-    val s = if (p.height > maxH && p.height > 0) maxH.toFloat() / p.height else 1f
-    val w = p.width.coerceIn(constraints.minWidth, constraints.maxWidth)
+    val sw = if (p.width > maxW && p.width > 0) maxW.toFloat() / p.width else 1f
+    val sh = if (p.height > maxH && p.height > 0) maxH.toFloat() / p.height else 1f
+    val s = minOf(sw, sh)
+    val w = minOf(p.width, maxW).coerceAtLeast(constraints.minWidth)
     val h = minOf(p.height, maxH).coerceAtLeast(constraints.minHeight)
     layout(w, h) {
       p.placeWithLayer((w - p.width) / 2, (h - p.height) / 2) { scaleX = s; scaleY = s }
@@ -265,6 +275,10 @@ private fun RisingMark(time: Animatable<Float, AnimationVector1D>, markAt: Int, 
       }
   )
 }
+
+/** The Hevpar wordmark: interlinked diamonds above HEVPAR, green and gold for light grounds, cream and gold for dark ones. */
+fun hevparWortmarke(onDarkGround: Boolean): dev.icerock.moko.resources.ImageResource =
+  if (onDarkGround) MR.images.hevpar_wortmarke_dunkel else MR.images.hevpar_wortmarke_hell
 
 /** Têkilî: the card replaces the pictures of the original setup and info screens (OnboardingImage). */
 const val TEKILI_CARD_INSTEAD_OF_PICTURES = true

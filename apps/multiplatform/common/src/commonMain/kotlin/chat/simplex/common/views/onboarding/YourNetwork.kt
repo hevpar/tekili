@@ -40,6 +40,18 @@ internal object OnboardingSharedState {
 
 @Composable
 fun YourNetworkView(chatModel: ChatModel) {
+  // Têkilî: with own servers the operator choice (SimpleX Chat, Flux) is never shown. Android skips it in
+  // createProfileOnboarding; the desktop reaches this step after the database passphrase step or after
+  // createProfileInNoProfileSetup, so the same finishing steps run here.
+  if (TekiliServers.configured) {
+    LaunchedEffect(Unit) {
+      setLastVersionDefault(chatModel)
+      changeNotificationsMode(NotificationsMode.SERVICE, chatModel)
+      prepareChatBeforeFinishingOnboarding()
+      appPrefs.onboardingStage.set(OnboardingStage.OnboardingComplete)
+    }
+    return
+  }
   LaunchedEffect(Unit) {
     prepareChatBeforeFinishingOnboarding()
   }

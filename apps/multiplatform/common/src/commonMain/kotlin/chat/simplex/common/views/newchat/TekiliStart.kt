@@ -9,6 +9,10 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.platform.ClipboardManager
+import chat.simplex.common.platform.shareText
+import chat.simplex.common.views.helpers.generalGetString
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -21,6 +25,10 @@ import chat.simplex.common.platform.chatModel
 import chat.simplex.common.platform.appPlatform
 import chat.simplex.common.ui.theme.*
 import chat.simplex.common.views.helpers.ModalManager
+import chat.simplex.common.views.chatlist.TekiliTourTarget
+import chat.simplex.common.views.chatlist.tekiliTourAnchor
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import chat.simplex.res.*
 import dev.icerock.moko.resources.compose.painterResource
 import dev.icerock.moko.resources.compose.stringResource
@@ -29,6 +37,28 @@ import dev.icerock.moko.resources.compose.stringResource
  * Têkilî: the entry point for someone who sees the app for the first time.
  * Two clear ways, in everyday language: "Invite a friend" and "I received an invitation".
  */
+
+/** Where someone without Têkilî gets the app; part of every invitation text. */
+const val TEKILI_GITHUB_PAGE = "https://hevpar.github.io/tekili/"
+
+/** Set before opening the invitation: the share window opens by itself as soon as the link exists. */
+val tekiliShareInviteWhenReady = mutableStateOf(false)
+
+/** Set before opening the invitation: the next link is made with a hidden (incognito) profile. */
+var tekiliNextInviteIncognito: Boolean? = null
+
+/** Android: the share window with the ready text (WhatsApp, Signal, SMS …); desktop: copies the text. */
+fun tekiliShareInvitation(clipboard: ClipboardManager, link: String) {
+  chatModel.controller.appPrefs.tekiliInvitedSomeone.set(true)
+  clipboard.shareText(String.format(generalGetString(MR.strings.tekili_invite_share_text2), TEKILI_GITHUB_PAGE, link))
+}
+
+/** "Invite someone": makes a one-time link and opens the share window right away; the link also stays there as a QR code. */
+fun tekiliInviteAndShare(incognito: Boolean = false) {
+  tekiliNextInviteIncognito = if (incognito) true else null
+  tekiliShareInviteWhenReady.value = true
+  tekiliInviteFriend()
+}
 
 fun tekiliInviteFriend() {
   ModalManager.start.showModalCloseable { close ->
@@ -45,7 +75,7 @@ fun tekiliOpenInvitation() {
 @Composable
 private fun StartButtons() {
   Button(
-    onClick = { tekiliInviteFriend() },
+    onClick = { tekiliInviteAndShare() },
     modifier = Modifier.fillMaxWidth().heightIn(min = 54.dp),
     shape = CircleShape, // Têkilî: buttons as pills
     elevation = null,
@@ -69,27 +99,47 @@ private fun StartButtons() {
   }
 }
 
-/** Full page while there is no chat yet. */
+/**
+ * While there is no chat yet: one calm card in the middle. "No one here yet. Invite a friend", the sentence that Têkilî
+ * has no phone numbers, and the same two ways as the + button.
+ */
 @Composable
 fun TekiliStartPage() {
   Column(
-    Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 28.dp, vertical = 24.dp),
+    Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 24.dp),
     horizontalAlignment = Alignment.CenterHorizontally,
     verticalArrangement = Arrangement.Center
   ) {
-    KilimEmblem(132.dp)
-    Spacer(Modifier.height(26.dp))
-    Text(
-      stringResource(MR.strings.tekili_start_title),
-      fontSize = 24.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, color = MaterialTheme.colors.onBackground
-    )
-    Spacer(Modifier.height(10.dp))
-    Text(
-      stringResource(MR.strings.tekili_start_text),
-      fontSize = 16.sp, lineHeight = 23.sp, textAlign = TextAlign.Center, color = tekiliTextSoft()
-    )
-    Spacer(Modifier.height(28.dp))
-    StartButtons()
+    Column(
+      Modifier
+        .widthIn(max = 460.dp)
+        .fillMaxWidth()
+        .tekiliTourAnchor(TekiliTourTarget.CHATS)
+        .clip(RoundedCornerShape(24.dp))
+        .background(MaterialTheme.colors.primary.copy(alpha = 0.07f))
+        .padding(horizontal = 22.dp, vertical = 26.dp),
+      horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+      KilimEmblem(88.dp)
+      Spacer(Modifier.height(18.dp))
+      Text(
+        stringResource(MR.strings.tekili_empty_title),
+        Modifier.semantics { heading() },
+        fontSize = 22.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, color = MaterialTheme.colors.onBackground
+      )
+      Spacer(Modifier.height(6.dp))
+      Text(
+        stringResource(MR.strings.tekili_empty_text),
+        fontSize = 17.sp, lineHeight = 23.sp, textAlign = TextAlign.Center, color = MaterialTheme.colors.onBackground
+      )
+      Spacer(Modifier.height(10.dp))
+      Text(
+        stringResource(MR.strings.tekili_no_number),
+        fontSize = 15.sp, lineHeight = 21.sp, textAlign = TextAlign.Center, color = tekiliTextSoft()
+      )
+      Spacer(Modifier.height(22.dp))
+      StartButtons()
+    }
   }
 }
 

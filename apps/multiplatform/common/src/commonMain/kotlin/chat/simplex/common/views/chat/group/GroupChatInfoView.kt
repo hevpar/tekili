@@ -49,6 +49,8 @@ import chat.simplex.common.views.chat.item.*
 import chat.simplex.common.views.chatlist.*
 import chat.simplex.common.views.database.TtlOptions
 import chat.simplex.common.views.newchat.SimpleXLinkQRCode
+import chat.simplex.common.views.newchat.TekiliKanal
+import chat.simplex.common.views.newchat.TekiliChannelTag
 import chat.simplex.res.*
 import dev.icerock.moko.resources.StringResource
 import kotlinx.coroutines.*
@@ -213,11 +215,12 @@ fun ModalData.GroupChatInfoView(
 
 fun deleteGroupDialog(chat: Chat, groupInfo: GroupInfo, chatModel: ChatModel, close: (() -> Unit)? = null) {
   val chatInfo = chat.chatInfo
-  val titleId = if (groupInfo.useRelays) MR.strings.delete_channel_question
+  val channelWords = TekiliKanal.isChannel(groupInfo) // Têkilî: own channels too
+  val titleId = if (channelWords) MR.strings.delete_channel_question
     else if (groupInfo.businessChat == null) MR.strings.delete_group_question
     else MR.strings.delete_chat_question
   val messageId =
-    if (groupInfo.useRelays) {
+    if (channelWords) {
       if (groupInfo.membership.memberCurrent) MR.strings.delete_channel_for_all_subscribers_cannot_undo_warning
       else MR.strings.delete_channel_for_self_cannot_undo_warning
     } else if (groupInfo.businessChat == null) {
@@ -253,10 +256,11 @@ fun deleteGroupDialog(chat: Chat, groupInfo: GroupInfo, chatModel: ChatModel, cl
 }
 
 fun leaveGroupDialog(rhId: Long?, groupInfo: GroupInfo, chatModel: ChatModel, close: (() -> Unit)? = null) {
-  val titleId = if (groupInfo.useRelays) MR.strings.leave_channel_question
+  val channelWords = TekiliKanal.isChannel(groupInfo) // Têkilî: own channels too
+  val titleId = if (channelWords) MR.strings.leave_channel_question
     else if (groupInfo.businessChat == null) MR.strings.leave_group_question
     else MR.strings.leave_chat_question
-  val messageId = if (groupInfo.useRelays)
+  val messageId = if (channelWords)
     MR.strings.you_will_stop_receiving_messages_from_this_channel_chat_history_will_be_preserved
   else if (groupInfo.businessChat == null)
     MR.strings.you_will_stop_receiving_messages_from_this_group_chat_history_will_be_preserved
@@ -688,9 +692,9 @@ fun ModalData.GroupChatInfoLayout(
           if (groupInfo.canAddMembers && groupInfo.businessChat == null && groupLinkLoaded) {
             anyTopSectionRowShow = true
             if (groupLink == null) {
-              CreateGroupLinkButton(manageGroupLink)
+              CreateGroupLinkButton(TekiliKanal.isChannel(groupInfo), manageGroupLink)
             } else {
-              GroupLinkButton(manageGroupLink)
+              GroupLinkButton(TekiliKanal.isChannel(groupInfo), manageGroupLink)
             }
           }
           if (groupInfo.businessChat == null && groupInfo.membership.memberRole >= GroupMemberRole.Moderator) {
@@ -716,18 +720,18 @@ fun ModalData.GroupChatInfoLayout(
       }
       SectionView {
         if (groupInfo.isOwner && groupInfo.businessChat?.chatType == null) {
-          val editProfileTitleId = if (groupInfo.useRelays) MR.strings.button_edit_channel_profile else MR.strings.button_edit_group_profile
+          val editProfileTitleId = if (TekiliKanal.isChannel(groupInfo)) MR.strings.button_edit_channel_profile else MR.strings.button_edit_group_profile
           EditGroupProfileButton(editProfileTitleId, editGroupProfile)
         }
         if (groupInfo.groupProfile.description != null || (groupInfo.isOwner && groupInfo.businessChat?.chatType == null)) {
           AddOrEditWelcomeMessage(groupInfo.groupProfile.description, addOrEditWelcomeMessage)
         }
-        val prefsTitleId = if (groupInfo.useRelays) MR.strings.channel_preferences
+        val prefsTitleId = if (TekiliKanal.isChannel(groupInfo)) MR.strings.channel_preferences
           else if (groupInfo.businessChat == null) MR.strings.group_preferences
           else MR.strings.chat_preferences
         GroupPreferencesButton(prefsTitleId, openPreferences)
       }
-      val footerId = if (groupInfo.useRelays) MR.strings.only_channel_owners_can_change_prefs
+      val footerId = if (TekiliKanal.isChannel(groupInfo)) MR.strings.only_channel_owners_can_change_prefs
         else if (groupInfo.businessChat == null) MR.strings.only_group_owners_can_change_prefs
         else MR.strings.only_chat_owners_can_change_prefs
       SectionTextFooter(stringResource(footerId))
@@ -773,7 +777,7 @@ fun ModalData.GroupChatInfoLayout(
             }
           }
           SectionItemView(minHeight = 54.dp, padding = PaddingValues(horizontal = DEFAULT_PADDING)) {
-            MemberRow(groupInfo.membership, user = true, isChannel = groupInfo.isChannel)
+            MemberRow(groupInfo.membership, user = true, isChannel = TekiliKanal.isChannel(groupInfo))
           }
         }
       }
@@ -807,7 +811,7 @@ fun ModalData.GroupChatInfoLayout(
               val selectionOffset by animateDpAsState(if (selectedItems.value != null) 20.dp + 22.dp * fontSizeMultiplier else 0.dp)
               DropDownMenuForMember(chat.remoteHostId, member, groupInfo, selectedItems, showMenu)
               Box(Modifier.padding(start = selectionOffset)) {
-                MemberRow(member, isChannel = groupInfo.isChannel)
+                MemberRow(member, isChannel = TekiliKanal.isChannel(groupInfo))
               }
             }
           }
@@ -824,7 +828,7 @@ fun ModalData.GroupChatInfoLayout(
         }
         ClearChatButton(clearChat)
         if (groupInfo.canDelete) {
-          val titleId = if (groupInfo.useRelays) MR.strings.button_delete_channel
+          val titleId = if (TekiliKanal.isChannel(groupInfo)) MR.strings.button_delete_channel
             else if (groupInfo.businessChat == null) MR.strings.button_delete_group
             else MR.strings.button_delete_chat
           DeleteGroupButton(titleId, deleteGroup)
@@ -834,7 +838,7 @@ fun ModalData.GroupChatInfoLayout(
             it.memberRole == GroupMemberRole.Owner && it.groupMemberId != groupInfo.membership.groupMemberId
           }
           if (!groupInfo.useRelays || !groupInfo.isOwner || hasOtherOwner) {
-            val titleId = if (groupInfo.useRelays) MR.strings.button_leave_channel
+            val titleId = if (TekiliKanal.isChannel(groupInfo)) MR.strings.button_leave_channel
               else if (groupInfo.businessChat == null) MR.strings.button_leave_group
               else MR.strings.button_leave_chat
             LeaveGroupButton(titleId, leaveGroup)
@@ -987,6 +991,11 @@ private fun GroupChatInfoHeader(cInfo: ChatInfo, groupInfo: GroupInfo) {
       modifier = Modifier.combinedClickable(onClick = copyDisplayName, onLongClick = copyDisplayName).onRightClick(copyDisplayName)
     )
     ChatInfoDescription(cInfo, displayName, copyNameToClipboard)
+    if (!groupInfo.useRelays && TekiliKanal.isChannel(groupInfo)) {
+      // Têkilî: says at the top that this is a channel, not a group
+      Spacer(Modifier.height(6.dp))
+      TekiliChannelTag()
+    }
     GroupSimplexNameView(groupInfo)
     val webPage = groupInfo.groupProfile.publicGroup?.publicGroupAccess?.groupWebPage
     if (webPage != null) {
@@ -1234,20 +1243,20 @@ private fun DropDownMenuForMember(rhId: Long?, member: GroupMember, groupInfo: G
 }
 
 @Composable
-private fun GroupLinkButton(onClick: () -> Unit) {
+private fun GroupLinkButton(isChannel: Boolean, onClick: () -> Unit) {
   SettingsActionItem(
     painterResource(MR.images.ic_link),
-    stringResource(MR.strings.group_link),
+    stringResource(if (isChannel) MR.strings.channel_link else MR.strings.group_link),
     onClick,
     iconColor = MaterialTheme.colors.secondary
   )
 }
 
 @Composable
-private fun CreateGroupLinkButton(onClick: () -> Unit) {
+private fun CreateGroupLinkButton(isChannel: Boolean, onClick: () -> Unit) {
   SettingsActionItem(
     painterResource(MR.images.ic_add_link),
-    stringResource(MR.strings.create_group_link),
+    stringResource(if (isChannel) MR.strings.channel_link else MR.strings.create_group_link),
     onClick,
     iconColor = MaterialTheme.colors.secondary
   )

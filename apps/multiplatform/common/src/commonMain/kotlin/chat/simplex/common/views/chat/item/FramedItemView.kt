@@ -734,6 +734,8 @@ fun AdaptingBottomPaddingLayout(
 @Composable
 fun CenteredRowLayout(
   modifier: Modifier = Modifier,
+  // Têkilî: the middle element gets only the width that stays free on both sides of the centre
+  symmetric: Boolean = false,
   content: @Composable () -> Unit
 ) {
   Layout(
@@ -743,7 +745,8 @@ fun CenteredRowLayout(
     require(measureable.size == 3) { "Should be exactly three elements in this layout, you have ${measureable.size}" }
     val first = measureable[0].measure(constraints.copy(minWidth = 0, minHeight = 0))
     val third = measureable[2].measure(constraints.copy(minWidth = first.measuredWidth, minHeight = 0))
-    val second = measureable[1].measure(constraints.copy(minWidth = 0, minHeight = 0, maxWidth = (constraints.maxWidth - first.measuredWidth - third.measuredWidth).coerceAtLeast(0)))
+    val secondMax = if (symmetric) constraints.maxWidth - 2 * maxOf(first.measuredWidth, third.measuredWidth) else constraints.maxWidth - first.measuredWidth - third.measuredWidth
+    val second = measureable[1].measure(constraints.copy(minWidth = 0, minHeight = 0, maxWidth = secondMax.coerceAtLeast(0)))
     // Limit width for every other element to width of important element and height for a sum of all elements.
     layout(constraints.maxWidth, constraints.maxHeight) {
       first.place(0, ((constraints.maxHeight - first.measuredHeight) / 2).coerceAtLeast(0))

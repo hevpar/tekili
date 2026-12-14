@@ -70,6 +70,9 @@ fun ModalData.NewChatView(rh: RemoteHostInfo?, selection: NewChatOption, showQRC
   }
   DisposableEffect(Unit) {
     onDispose {
+      // Têkilî: the one-time wishes of the + button never carry over to a later invitation
+      tekiliNextInviteIncognito = null
+      tekiliShareInviteWhenReady.value = false
       /** When [AddContactLearnMore] is open, we don't need to drop [ChatModel.showingInvitation].
        * Otherwise, it will be called here AFTER [AddContactLearnMore] is launched and will clear the value too soon.
        * It will be dropped automatically when connection established or when user goes away from this screen.
@@ -506,10 +509,18 @@ private fun InviteView(rhId: Long?, connLinkInvitation: CreatedConnLink, contact
       Modifier.fillMaxWidth().padding(horizontal = DEFAULT_PADDING, vertical = DEFAULT_PADDING_HALF),
       color = tekiliTextSoft()
     )
+    // "Invite someone" from the + button or the start card: the share window opens by itself once the link is there
+    LaunchedEffect(inviteLink) {
+      if (inviteLink.isNotEmpty() && tekiliShareInviteWhenReady.value) {
+        tekiliShareInviteWhenReady.value = false
+        chatModel.markShowingInvitationUsed()
+        tekiliShareInvitation(inviteClipboard, inviteLink)
+      }
+    }
     Button(
       onClick = {
         chatModel.markShowingInvitationUsed()
-        inviteClipboard.shareText(String.format(generalGetString(MR.strings.tekili_invite_share_text), inviteLink))
+        tekiliShareInvitation(inviteClipboard, inviteLink)
       },
       modifier = Modifier.fillMaxWidth().padding(horizontal = DEFAULT_PADDING, vertical = DEFAULT_PADDING_HALF).heightIn(min = 54.dp),
       shape = RoundedCornerShape(16.dp),
@@ -830,7 +841,10 @@ private fun createInvitation(
   if (connLinkInvitation.connFullLink.isNotEmpty() || contactConnection.value != null || creatingConnReq.value) return
   creatingConnReq.value = true
   withBGApi {
-    val (r, alert) = controller.apiAddContact(rhId, incognito = controller.appPrefs.incognito.get())
+    // Têkilî: "Invite with a hidden profile" asks for this one link only, without changing the saved choice
+    val incognito = tekiliNextInviteIncognito ?: controller.appPrefs.incognito.get()
+    tekiliNextInviteIncognito = null
+    val (r, alert) = controller.apiAddContact(rhId, incognito = incognito)
     if (r != null) {
       withContext(Dispatchers.Main) {
         chatModel.chatsContext.updateContactConnection(rhId, r.second)

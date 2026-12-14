@@ -100,7 +100,9 @@ fun acceptMemberDialog(rhId: Long?, groupInfo: GroupInfo, member: GroupMember, c
           AlertManager.shared.hideAlert()
           acceptMember(rhId, groupInfo, member, GroupMemberRole.Observer, close)
         }) {
-          Text(generalGetString(MR.strings.accept_pending_member_alert_confirmation_as_observer), Modifier.fillMaxWidth(), textAlign = TextAlign.Center, color = MaterialTheme.colors.primary)
+          // Têkilî: in a channel the reader role is called subscriber
+          val asObserver = if (TekiliKanal.isChannel(groupInfo)) MR.strings.tekili_accept_as_subscriber else MR.strings.accept_pending_member_alert_confirmation_as_observer
+          Text(generalGetString(asObserver), Modifier.fillMaxWidth(), textAlign = TextAlign.Center, color = MaterialTheme.colors.primary)
         }
         // Cancel
         SectionItemView({

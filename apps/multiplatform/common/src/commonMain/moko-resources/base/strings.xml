@@ -944,10 +944,10 @@
 
   <!-- User Address Learn More - UserAddressLearnMore.kt -->
   <string name="share_address_publicly">Share address publicly</string>
-  <string name="share_simplex_address_on_social_media">Share Têkilî address on social media.</string>
+  <string name="share_simplex_address_on_social_media">Share your address in digital media.</string>
   <string name="you_wont_lose_your_contacts_if_delete_address">You won\'t lose your contacts if you later delete your address.</string>
   <string name="share_1_time_link_with_a_friend">Share 1-time link with a friend</string>
-  <string name="one_time_link_can_be_used_with_one_contact_only"><![CDATA[1-time link can be used <i>with one contact only</i> - share in person or via any messenger.]]></string>
+  <string name="one_time_link_can_be_used_with_one_contact_only"><![CDATA[1-time link can be used <i>with one contact only</i>: share in person or via any messenger.]]></string>
   <string name="you_can_set_connection_name_to_remember">You can set connection name, to remember who the link was shared with.</string>
   <string name="connection_security">Connection security</string>
   <string name="simplex_address_and_1_time_links_are_safe_to_share">Têkilî address and 1-time links are safe to share via any messenger.</string>
@@ -969,7 +969,7 @@
   <string name="paste_link">Paste link</string>
   <string name="one_time_link">One-time invitation link</string>
   <string name="one_time_link_short">1-time link</string>
-  <string name="simplex_address">Têkilî address</string>
+  <string name="simplex_address">My address</string>
   <string name="verify_simplex_name_action">Verify name</string>
   <string name="verify_simplex_names">Verify Têkilî names</string>
   <string name="simplex_name_not_verified">Têkilî name not verified</string>
@@ -1027,7 +1027,7 @@
 
   <!-- settings - SettingsView.kt -->
   <string name="your_settings">Your settings</string>
-  <string name="your_simplex_contact_address">Your Têkilî address</string>
+  <string name="your_simplex_contact_address">My address</string>
   <string name="your_chat_profiles">Your chat profiles</string>
   <string name="create_chat_profile">Create chat profile</string>
   <string name="database_passphrase_and_export">Database passphrase &amp; export</string>
@@ -1194,7 +1194,7 @@
   <string name="all_your_contacts_will_remain_connected_update_sent">All your contacts will remain connected. Profile update will be sent to your contacts.</string>
   <string name="share_link">Share link</string>
   <string name="add_address_to_your_profile">Add address to your profile, so that your Têkilî contacts can share it with other people. Profile update will be sent to your Têkilî contacts.</string>
-  <string name="create_simplex_address">Create Têkilî address</string>
+  <string name="create_simplex_address">Create my address</string>
   <string name="share_with_contacts">Share with Têkilî contacts</string>
   <string name="share_address_with_contacts_question">Share address with Têkilî contacts?</string>
   <string name="profile_update_will_be_sent_to_contacts">Profile update will be sent to your Têkilî contacts.</string>
@@ -1210,15 +1210,15 @@
   <string name="invite_friends">Invite friends</string>
   <string name="email_invite_subject">Let\'s talk in Têkilî</string>
   <string name="email_invite_body">Hi!\nConnect to me via Têkilî: %s</string>
-  <string name="for_social_media">For social media</string>
+  <string name="for_social_media">For digital media</string>
   <string name="or_to_share_privately">Or to share privately</string>
   <string name="simplex_address_or_1_time_link">Têkilî address or 1-time link?</string>
   <string name="create_1_time_link">Create 1-time link</string>
   <string name="new_1_time_link">New 1-time link</string>
-  <string name="onboarding_send_1_time_link">Send the link via any messenger - it\'s secure. Ask to paste into Têkilî.</string>
+  <string name="onboarding_send_1_time_link">Send the link via any messenger, it\'s secure. Ask to paste into Têkilî.</string>
   <string name="onboarding_or_show_qr_code">Or show the QR code in person.</string>
-  <string name="onboarding_post_address">Use this address in your social media profile, website, or email signature.</string>
-  <string name="onboarding_or_use_qr_code">Or use this QR - print or show online.</string>
+  <string name="onboarding_post_address">Use this address in your profile on digital media, on your website or in your email signature.</string>
+  <string name="onboarding_or_use_qr_code">Or use this QR code: print it or show it online.</string>
   <string name="address_settings">Address settings</string>
   <string name="business_address">Business address</string>
   <string name="add_your_team_members_to_conversations">Add your team members to the conversations.</string>
@@ -1339,19 +1339,19 @@
   <string name="get_started">Get started</string>
   <string name="why_simplex_is_built">Why Têkilî is built.</string>
   <string name="onboarding_your_profile">Your profile</string>
-  <string name="onboarding_on_your_phone">On your phone, not on servers.</string>
+  <string name="onboarding_on_your_phone">On your device, not on servers.</string>
   <string name="onboarding_no_account">No account. No phone. No email. No ID.\nThe most secure encryption.</string>
   <string name="enter_profile_name">Enter profile name…</string>
   <string name="migrate">Migrate</string>
 
   <!-- Why SimpleX is built -->
   <string name="why_built_heading">You were born without an account.</string>
-  <string name="why_built_p1">Nobody tracked your conversations. No one drew a map of where you\'d been. Privacy was never a feature — it was the way of life.</string>
-  <string name="why_built_p2">Then we moved online, and every platform asked for a piece of you — your name, your number, your friends. We accepted that the price of talking to others is letting someone know who we talk to. Every generation, people and tech, had it this way — telephone, email, messengers, social media. It seemed the only way possible.</string>
+  <string name="why_built_p1">Nobody tracked your conversations. No one drew a map of where you\'d been. Privacy was never a feature: it was the way of life.</string>
+  <string name="why_built_p2">Then we moved online, and every platform asked for a piece of you: your name, your number, your friends. We accepted that the price of talking to others is letting someone know who we talk to. Every generation, people and tech, had it this way: telephone, email, messengers, digital media. It seemed the only way possible.</string>
   <string name="why_built_p3">There is another way. A network with no phone numbers. No usernames. No accounts. No user identities of any kind. A network that connects people and carries encrypted messages without knowing who is connected.</string>
-  <string name="why_built_p4">Not a better lock on someone else\'s door. Not a nicer landlord that respects your privacy, but still keeps the record of all visitors. You are not a guest. You are home. No king can enter it — you are sovereign.</string>
+  <string name="why_built_p4">Not a better lock on someone else\'s door. Not a nicer landlord that respects your privacy, but still keeps the record of all visitors. You are not a guest. You are home. No king can enter it: you are sovereign.</string>
   <string name="why_built_p5">Your conversations belong to you, as it had always been before the Internet. The network is not a place you visit. It is a place you create and own. And nobody can take it from you, whether you make it private or public.</string>
-  <string name="why_built_p6">The oldest human freedom — to speak to another person without being watched — built on infrastructure that cannot betray it.</string>
+  <string name="why_built_p6">The oldest human freedom, to speak to another person without being watched, built on infrastructure that cannot betray it.</string>
   <string name="why_built_p7">Because we destroyed the power to know who you are. So that your power can never be taken.</string>
   <string name="why_built_tagline">Be free in your network.</string>
 
@@ -1365,7 +1365,7 @@
   <string name="onboarding_notifications_mode_off_desc_short">No background service</string>
   <string name="onboarding_notifications_mode_periodic_desc"><![CDATA[<b>Good for battery</b>. App checks messages every 10 minutes. You may miss radio invitations or urgent messages.]]></string>
   <string name="onboarding_notifications_mode_periodic_desc_short">Check messages every 10 minutes</string>
-  <string name="onboarding_notifications_mode_service_desc"><![CDATA[<b>Uses more battery</b>! App always runs in background – notifications are shown instantly.]]></string>
+  <string name="onboarding_notifications_mode_service_desc"><![CDATA[<b>Uses more battery</b>! App always runs in background, notifications are shown instantly.]]></string>
   <string name="onboarding_notifications_mode_service_desc_short">App always runs in background</string>
   <string name="onboarding_notifications_mode_battery">Notifications and battery</string>
 
@@ -1376,7 +1376,7 @@
 
   <!-- ChooseServerOperators.kt -->
   <string name="onboarding_conditions_private_chats_not_accessible">Operators commit to:\n- Be independent\n- Minimize metadata usage\n- Run verified open-source code</string>
-  <string name="onboarding_conditions_by_using_you_agree">You commit to:\n- Only legal content in public groups\n- Respect other users — no spam</string>
+  <string name="onboarding_conditions_by_using_you_agree">You commit to:\n- Only legal content in public groups\n- Respect other users, no spam</string>
   <string name="onboarding_conditions_privacy_policy_and_conditions_of_use">Privacy policy and conditions of use.</string>
   <string name="onboarding_conditions_accept">Accept</string>
   <string name="onboarding_choose_server_operators">Server operators</string>
@@ -1780,7 +1780,7 @@
   <string name="alert_title_no_group">Group not found!</string>
   <string name="alert_message_no_group">This group no longer exists.</string>
   <string name="alert_title_cant_invite_contacts">Can\'t invite contacts!</string>
-  <string name="alert_title_cant_invite_contacts_descr">You\'re using an incognito profile for this group - to prevent sharing your main profile inviting contacts is not allowed</string>
+  <string name="alert_title_cant_invite_contacts_descr">You\'re using an incognito profile for this group. To prevent sharing your main profile, inviting contacts is not allowed</string>
 
   <!-- CIGroupInvitationView.kt -->
   <string name="you_sent_group_invitation">You sent group invitation</string>
@@ -1934,12 +1934,12 @@
   <string name="delete_group_question">Delete group?</string>
   <string name="delete_channel_question">Delete channel?</string>
   <string name="delete_chat_question">Delete chat?</string>
-  <string name="delete_group_for_all_members_cannot_undo_warning">Group will be deleted for all members - this cannot be undone!</string>
-  <string name="delete_channel_for_all_subscribers_cannot_undo_warning">Channel will be deleted for all subscribers - this cannot be undone!</string>
+  <string name="delete_group_for_all_members_cannot_undo_warning">Group will be deleted for all members. This cannot be undone!</string>
+  <string name="delete_channel_for_all_subscribers_cannot_undo_warning">Channel will be deleted for all subscribers. This cannot be undone!</string>
   <string name="delete_chat_for_all_members_cannot_undo_warning">Chat will be deleted for all members - this cannot be undone!</string>
-  <string name="delete_group_for_self_cannot_undo_warning">Group will be deleted for you - this cannot be undone!</string>
-  <string name="delete_channel_for_self_cannot_undo_warning">Channel will be deleted for you - this cannot be undone!</string>
-  <string name="delete_chat_for_self_cannot_undo_warning">Chat will be deleted for you - this cannot be undone!</string>
+  <string name="delete_group_for_self_cannot_undo_warning">Group will be deleted for you. This cannot be undone!</string>
+  <string name="delete_channel_for_self_cannot_undo_warning">Channel will be deleted for you. This cannot be undone!</string>
+  <string name="delete_chat_for_self_cannot_undo_warning">Chat will be deleted for you. This cannot be undone!</string>
   <string name="button_leave_group">Leave group</string>
   <string name="button_leave_channel">Leave channel</string>
   <string name="button_leave_chat">Leave chat</string>
@@ -1967,7 +1967,7 @@
   <string name="button_create_group_link">Create link</string>
   <string name="delete_link_question">Delete link?</string>
   <string name="delete_link">Delete link</string>
-  <string name="you_can_share_group_link_anybody_will_be_able_to_connect">You can share a link or a QR code - anybody will be able to join the group. You won\'t lose members of the group if you later delete it.</string>
+  <string name="you_can_share_group_link_anybody_will_be_able_to_connect">You can share a link or a QR code: anybody will be able to join the group. You won\'t lose members of the group if you later delete it.</string>
   <string name="you_can_share_channel_link_anybody_will_be_able_to_connect">You can share a link or a QR code: anybody will be able to join the channel.</string>
   <string name="all_group_members_will_remain_connected">All group members will remain connected.</string>
   <string name="error_creating_link_for_group">Error creating group link</string>
@@ -2034,9 +2034,9 @@
   <string name="button_delete_member_messages">Delete member messages</string>
   <string name="button_support_chat_member">Chat with member</string>
   <string name="button_send_direct_message">Send direct message</string>
-  <string name="member_will_be_removed_from_group_cannot_be_undone">Member will be removed from group - this cannot be undone!</string>
-  <string name="subscriber_will_be_removed_from_channel_cannot_be_undone">Subscriber will be removed from channel - this cannot be undone!</string>
-  <string name="members_will_be_removed_from_group_cannot_be_undone">Members will be removed from group - this cannot be undone!</string>
+  <string name="member_will_be_removed_from_group_cannot_be_undone">Member will be removed from group. This cannot be undone!</string>
+  <string name="subscriber_will_be_removed_from_channel_cannot_be_undone">Subscriber will be removed from channel. This cannot be undone!</string>
+  <string name="members_will_be_removed_from_group_cannot_be_undone">Members will be removed from group. This cannot be undone!</string>
   <string name="member_will_be_removed_from_chat_cannot_be_undone">Member will be removed from chat - this cannot be undone!</string>
   <string name="members_will_be_removed_from_chat_cannot_be_undone">Members will be removed from chat - this cannot be undone!</string>
   <string name="member_messages_will_be_deleted_cannot_be_undone">Member messages will be deleted - this cannot be undone!</string>
@@ -2127,7 +2127,7 @@
 
   <!-- AddGroupView.kt -->
   <string name="create_secret_group_title">Create secret group</string>
-  <string name="group_is_decentralized">Fully decentralized – visible only to members.</string>
+  <string name="group_is_decentralized">Fully decentralized: visible only to members.</string>
   <string name="group_display_name_field">Enter group name:</string>
   <string name="group_full_name_field">Group full name:</string>
   <string name="channel_full_name_field">Channel full name:</string>
@@ -3127,7 +3127,7 @@
   <string name="network_error">Network error</string>
   <string name="error_prefix">Error</string>
   <string name="cancel_creating_channel_question">Cancel creating channel?</string>
-  <string name="cancel_channel_alert_msg">Your new channel %1$s is connected to %2$d of %3$d relays.\nIf you cancel, the channel will be deleted - you can create it again.</string>
+  <string name="cancel_channel_alert_msg">Your new channel %1$s is connected to %2$d of %3$d relays.\nIf you cancel, the channel will be deleted. You can create it again.</string>
   <string name="enable_at_least_one_chat_relay">Enable at least one chat relay to create a channel.</string>
   <string name="your_profile_shared_with_channel_relays">Your profile %1$s will be shared with channel relays and subscribers.\nRelays can access channel messages.</string>
   <string name="configure_relays">Configure relays</string>
@@ -3386,7 +3386,7 @@
   <string name="tor_status_error">Tor connection failed</string>
   <string name="tor_reconnect">Reconnect Tor</string>
   <string name="tor_only_notice_title">Têkilî works only via Tor</string>
-  <string name="tor_only_notice_text">Every connection of Têkilî goes through the Tor network. Without Tor, Têkilî does not connect to any server at all - there is no fallback to the open Internet. Servers and your Internet provider never see which servers you talk to, and your IP address stays hidden. Calls are not available for this reason. Instead of calls there is radio: hold the button, talk, release.</string>
+  <string name="tor_only_notice_text">Every connection of Têkilî goes through the Tor network. Without Tor, Têkilî does not connect to any server at all: there is no fallback to the open Internet. Servers and your Internet provider never see which servers you talk to, and your IP address stays hidden. Calls are not available for this reason. Instead of calls there is radio: hold the button, talk, release.</string>
   <string name="tor_bridges">Tor bridges</string>
   <string name="tor_bridge_none">No bridges</string>
   <string name="tor_bridge_none_desc">Direct connection to the Tor network. Use this unless Tor is blocked where you are.</string>
@@ -3410,7 +3410,7 @@
   <string name="tor_notification_title">Têkilî</string>
   <string name="tor_notification_text">Connected via Tor</string>
   <string name="tor_waiting_for_tor">Waiting for Tor…</string>
-  <string name="tor_browser_warning">Opens in your browser - outside of Têkilî and Tor. The website will see your IP address.</string>
+  <string name="tor_browser_warning">Opens in your browser, outside of Têkilî and Tor. The website will see your IP address.</string>
   <string name="tekili_website">Têkilî website</string>
   <string name="tekili_license_section">License</string>
   <string name="tekili_based_on_simplex">Based on SimpleX Chat</string>
@@ -3469,7 +3469,7 @@
   <string name="tekili_funk_secure">End-to-end encrypted, only over Tor</string>
   <string name="tekili_start_title">Silav! Welcome to Têkilî</string>
   <string name="tekili_start_text">Têkilî works without a phone number. Invite someone with a link, or open an invitation you received.</string>
-  <string name="tekili_start_invite">Invite a friend</string>
+  <string name="tekili_start_invite">Invite someone</string>
   <string name="tekili_start_have_invitation">I have an invitation</string>
   <string name="tekili_start_card_title">Write to someone new</string>
   <string name="tekili_new_invite_desc">Create a link and send it</string>
@@ -3485,7 +3485,6 @@
   <string name="tekili_help_safe_text">Messages and radio are end-to-end encrypted and travel only over Tor. You need no phone number and no e-mail address.</string>
   <string name="tekili_invite_explain">Send this invitation to the person you want to talk to. It works only once.</string>
   <string name="tekili_invite_share_button">Send invitation</string>
-  <string name="tekili_invite_share_text">Silav! Write to me in Têkilî.\n\n1. Copy this whole message.\n2. Open Têkilî and tap the golden button.\n3. Choose “I have an invitation” and paste.\n\n%s</string>
   <string name="tekili_funk_volume_key">Radio with the volume key</string>
   <string name="tekili_funk_volume_key_hint">Or hold the volume down key</string>
   <string name="tekili_report_problem">Report a problem</string>
@@ -3547,7 +3546,7 @@
   <string name="tekili_update_fdroid_failed">F-Droid could not be opened.</string>
   <string name="tekili_channel_new">New channel</string>
   <string name="tekili_channel_new_menu_desc">You post, the others read</string>
-  <string name="tekili_channel_new_desc">In a channel only you and the authors you choose post. Whoever comes through the link can only read. Up to %d subscribers.</string>
+  <string name="tekili_channel_new_desc">You write, the others read. Up to %d subscribers.</string>
   <string name="tekili_channel_name">Channel name</string>
   <string name="tekili_channel_description">Description</string>
   <string name="tekili_channel_description_hint">What is the channel about? New subscribers see this when they join.</string>
@@ -3562,12 +3561,65 @@
   <string name="tekili_channel_count_failed">“%1$s”: the members could not be counted. To be safe, nobody new is let in and the channel link is switched off. You can create a new link later.</string>
   <string name="tekili_channel_limit_title">No more channels</string>
   <string name="tekili_channel_limit_text">This profile already has %d channels. For a new one, delete one of them or have a look at “Bigger channels”.</string>
-  <string name="tekili_channel_reader_hint">You are a reader: you can only read here.</string>
+  <string name="tekili_channel_reader_hint">You can only read here.</string>
   <string name="tekili_donate">Donate</string>
-  <string name="tekili_donate_title">Support Têkilî</string>
-  <string name="tekili_donate_text">Têkilî is free and has no ads. Your support keeps these projects alive and growing.</string>
-  <string name="tekili_donate_tor">Open in Tor Browser</string>
-  <string name="tekili_donate_github">GitHub page</string>
-  <string name="tekili_donate_github_hint">This way does not use Tor: the site sees your IP address.</string>
-  <string name="tekili_donate_no_tor_browser">No Tor Browser found on this phone. Install it, or use the GitHub page.</string>
+  <string name="tekili_bgs_intro">Têkilî works without Google. So that messages also arrive while the app is closed, please allow two things.</string>
+  <string name="tekili_bgs_ntf_why">Otherwise you will not see when a new message arrives.</string>
+  <string name="tekili_bgs_ntf_button">Allow notifications</string>
+  <string name="tekili_bgs_open_settings">Open settings</string>
+  <string name="tekili_bgs_how_allow">In the window that opens, tap “Allow”.</string>
+  <string name="tekili_bgs_ntf_how_settings">Android no longer shows the question. Tap the button, switch on “Show notifications” and come back.</string>
+  <string name="tekili_bgs_battery_title">Always in the background</string>
+  <string name="tekili_bgs_battery_why">Otherwise Android stops Têkilî, and messages only arrive when you open the app.</string>
+  <string name="tekili_bgs_battery_button">Allow in the background</string>
+  <string name="tekili_bgs_battery_how_restricted">Tap “Battery” (or “App battery usage”), choose “Unrestricted” and come back.</string>
+  <string name="tekili_bgs_vendor_title">Extra step for %s phones</string>
+  <string name="tekili_bgs_vendor_why">Your phone has its own block for apps. Têkilî cannot check it, so please look yourself.</string>
+  <string name="tekili_bgs_vendor_button">Open phone settings</string>
+  <string name="tekili_bgs_vendor_xiaomi">Switch on “Autostart” for Têkilî. Under “Battery saver” choose “No restrictions”.</string>
+  <string name="tekili_bgs_vendor_huawei">Under “App launch”, set Têkilî to “Manage manually” and leave all three switches on.</string>
+  <string name="tekili_bgs_vendor_oppo">Allow “Auto launch” and “Background activity” for Têkilî.</string>
+  <string name="tekili_bgs_vendor_vivo">Allow “Autostart” and “High background power consumption” for Têkilî.</string>
+  <string name="tekili_bgs_vendor_samsung">Under “Battery”, set Têkilî to “Unrestricted” and keep it off the list of sleeping apps.</string>
+  <string name="tekili_bgs_done">Done</string>
+  <string name="tekili_bgs_continue">Continue</string>
+  <string name="tekili_bgs_wait">“Continue” works as soon as every numbered step has a green tick.</string>
+  <string name="tekili_bgs_settings_entry">Messages in the background</string>
+  <string name="tekili_tour_chats">Your chats appear here.</string>
+  <string name="tekili_tour_plus">Tap + to invite someone or to open an invitation.</string>
+  <string name="tekili_tour_tor">This shows whether Tor is connected. Green means connected.</string>
+  <string name="tekili_tour_heart">Here you can support Têkilî.</string>
+  <string name="tekili_tour_next">Next</string>
+  <string name="tekili_tour_skip">Skip</string>
+  <string name="tekili_tour_done">Got it</string>
+  <string name="tekili_tour_count">%1$d of %2$d</string>
+  <string name="tekili_tour_again">Show the short tour again</string>
+  <string name="tekili_guide_web">Guide for switching (website)</string>
+  <string name="tekili_no_number">Têkilî has no phone numbers: you invite someone with a link.</string>
+  <string name="tekili_plus_invite_desc">Send a link with WhatsApp, Signal, SMS or any other app.</string>
+  <string name="tekili_plus_more">More</string>
+  <string name="tekili_empty_title">No one here yet</string>
+  <string name="tekili_empty_text">Invite a friend.</string>
+  <string name="tekili_steps_title">First steps %1$d/%2$d</string>
+  <string name="tekili_steps_message">Send your first message</string>
+  <string name="tekili_steps_photo">Set a profile picture</string>
+  <string name="tekili_steps_hide">Hide</string>
+  <string name="tekili_invite_share_text2">I am on Têkilî now.\n1. Get the app: %1$s\n2. Then tap this link: %2$s</string>
+  <string name="tekili_links_title">Links</string>
+  <string name="tekili_links_footer">“Over Tor” opens the onion page in Tor Browser. GitHub opens in your normal browser, without Tor.</string>
+  <string name="tekili_link_hevpar">Hevpar website</string>
+  <string name="tekili_link_donate_page">Donation page</string>
+  <string name="tekili_link_via_tor">Over Tor</string>
+  <string name="tekili_link_via_github">GitHub, without Tor</string>
+  <string name="tekili_onion_no_browser">Tor Browser could not be opened. Install it, or copy the address and open it in Tor Browser.</string>
+  <string name="tekili_copy_address">Copy address</string>
+  <string name="tekili_plus_group_desc">Everyone can write.</string>
+  <string name="tekili_plus_channel_desc">You write, the others read.</string>
+  <string name="tekili_plus_address_desc">Your permanent address, like a business card. For digital media.</string>
+  <string name="tekili_address_line1">A permanent address, like a business card.</string>
+  <string name="tekili_address_line2">Anyone who taps it sends you a request. You decide.</string>
+  <string name="tekili_address_line2_auto">Anyone who taps it is connected right away.</string>
+  <string name="tekili_address_line3">You can delete it at any time. Your contacts stay.</string>
+  <string name="tekili_channel_owner_writes">You can only read here.</string>
+  <string name="tekili_accept_as_subscriber">Accept as subscriber</string>
 </resources>

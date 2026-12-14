@@ -333,7 +333,7 @@ private fun RoleSelectionRow(groupInfo: GroupInfo, selectedRole: MutableState<Gr
     verticalAlignment = Alignment.CenterVertically,
     horizontalArrangement = Arrangement.SpaceBetween
   ) {
-    val values = listOf(GroupMemberRole.Member, GroupMemberRole.Observer).map { it to it.text(isChannel = groupInfo.isChannel) }
+    val values = listOf(GroupMemberRole.Member, GroupMemberRole.Observer).map { it to it.text(isChannel = TekiliKanal.isChannel(groupInfo)) }
     ExposedDropDownSettingRow(
       generalGetString(MR.strings.initial_member_role),
       values,
@@ -353,7 +353,7 @@ private fun FixedRoleRow(groupInfo: GroupInfo, role: GroupMemberRole) {
       horizontalArrangement = Arrangement.SpaceBetween
     ) {
       Text(generalGetString(MR.strings.initial_member_role))
-      Text(role.text(isChannel = groupInfo.isChannel), color = MaterialTheme.colors.secondary)
+      Text(role.text(isChannel = TekiliKanal.isChannel(groupInfo)), color = MaterialTheme.colors.secondary)
     }
   }
 }

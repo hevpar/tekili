@@ -32,6 +32,8 @@ import chat.simplex.common.model.GroupInfo
 import chat.simplex.common.platform.*
 import chat.simplex.common.views.chat.*
 import chat.simplex.common.views.newchat.planAndConnect
+import chat.simplex.common.views.newchat.TekiliKanal
+import chat.simplex.common.views.newchat.TekiliChannelTag
 import chat.simplex.common.views.chat.item.*
 import chat.simplex.res.*
 import dev.icerock.moko.resources.ImageResource
@@ -82,9 +84,10 @@ fun ChatPreviewView(
   }
 
   @Composable
-  fun chatPreviewTitleText(color: Color = Color.Unspecified) {
+  fun chatPreviewTitleText(color: Color = Color.Unspecified, modifier: Modifier = Modifier) {
     Text(
       cInfo.chatViewName,
+      modifier,
       maxLines = 1,
       overflow = TextOverflow.Ellipsis,
       style = MaterialTheme.typography.h3,
@@ -173,7 +176,16 @@ fun ChatPreviewView(
             else -> if (cInfo.groupInfo.nextConnectPrepared) MaterialTheme.colors.primary else Color.Unspecified
           }
         }
-        chatPreviewTitleText(color = color)
+        if (TekiliKanal.isChannel(cInfo.groupInfo)) {
+          // Têkilî: a channel is marked as such in the list, so that it is not taken for a group
+          Row(verticalAlignment = Alignment.CenterVertically) {
+            chatPreviewTitleText(color = color, modifier = Modifier.weight(1f, fill = false))
+            Spacer(Modifier.width(6.dp))
+            TekiliChannelTag()
+          }
+        } else {
+          chatPreviewTitleText(color = color)
+        }
       }
       else -> chatPreviewTitleText()
     }
@@ -256,7 +268,7 @@ fun ChatPreviewView(
           val descr = chatLink.shortDescription?.let { "\n$it" } ?: ""
           (chatLink.displayName + descr) to null
         }
-        else -> ci.text(chat.chatInfo.isChannel) to null
+        else -> ci.text(TekiliKanal.isChannel(chat.chatInfo.groupInfo_)) to null
       }
       val formattedText: List<FormattedText>? = when {
         ci.meta.itemDeleted != null -> null

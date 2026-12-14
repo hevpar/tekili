@@ -220,7 +220,7 @@ fun UserPicker(
       if (!chatModel.desktopNoUserNoRemote) {
         UserPickerOptionRow(
           painterResource(MR.images.ic_qr_code),
-          if (chatModel.userAddress.value != null) generalGetString(MR.strings.your_simplex_contact_address) else generalGetString(MR.strings.create_simplex_address),
+          generalGetString(MR.strings.your_simplex_contact_address), // Têkilî: the same name whether the address exists or not
           showCustomModal { it, close ->
             val user = it.currentUser.value
             if (user != null) {

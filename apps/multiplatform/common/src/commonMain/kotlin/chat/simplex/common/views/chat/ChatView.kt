@@ -45,6 +45,7 @@ import chat.simplex.common.platform.*
 import chat.simplex.common.platform.AudioPlayer
 import chat.simplex.common.views.newchat.ContactConnectionInfoView
 import chat.simplex.common.views.newchat.alertProfileImageSize
+import chat.simplex.common.views.newchat.TekiliKanal
 import chat.simplex.res.*
 import dev.icerock.moko.resources.ImageResource
 import dev.icerock.moko.resources.StringResource
@@ -1328,7 +1329,10 @@ fun BoxScope.ChatInfoToolbar(
     is ChatInfo.Group -> {
       // Add members / group link moved to menu
       if (chatInfo.groupInfo.canAddMembers) {
-        if (!chatInfo.incognito && !chatInfo.groupInfo.useRelays) {
+        // Têkilî: in an own channel the menu offers the channel link, as in the channels of the original; in a group of
+        // someone else the channel mark changes no actions, so admins there keep "Add members"
+        val tekiliChannel = chatInfo.groupInfo.useRelays || TekiliKanal.isOwnChannel(chatModel.currentUser.value?.userId, chatInfo.groupInfo.groupId)
+        if (!chatInfo.incognito && !tekiliChannel) {
           menuItems.add {
             ItemAction(stringResource(MR.strings.icon_descr_add_members), painterResource(MR.images.ic_person_add_500), onClick = {
               showMenu.value = false
@@ -1338,8 +1342,8 @@ fun BoxScope.ChatInfoToolbar(
         } else {
           menuItems.add {
             ItemAction(
-              stringResource(if (chatInfo.groupInfo.useRelays) MR.strings.channel_link else MR.strings.group_link),
-              painterResource(if (chatInfo.groupInfo.useRelays) MR.images.ic_link else MR.images.ic_add_link),
+              stringResource(if (tekiliChannel) MR.strings.channel_link else MR.strings.group_link),
+              painterResource(if (tekiliChannel) MR.images.ic_link else MR.images.ic_add_link),
               onClick = {
                 showMenu.value = false
                 openGroupLink(chatInfo.groupInfo)
@@ -2109,7 +2113,7 @@ fun BoxScope.ChatItemsList(
                         val tailRendered = chatItemTailRendered(cItem, itemSeparation.largeGap, revealed = true)
 
                         Text(
-                          member.memberRole.text(isChannel = chatInfo.isChannel),
+                          member.memberRole.text(isChannel = TekiliKanal.isChannel(chatInfo.groupInfo_)),
                           Modifier.padding(start = DEFAULT_PADDING_HALF * 1.5f, end = DEFAULT_PADDING_HALF + if (tailRendered) msgTailWidthDp else 0.dp),
                           fontSize = 13.5.sp,
                           fontWeight = FontWeight.Medium,
@@ -2315,7 +2319,7 @@ fun BoxScope.ChatItemsList(
           val groupInfo = chatInfo.groupInfo
           when (groupInfo.businessChat?.chatType) {
             null -> {
-              val isChannel = groupInfo.useRelays
+              val isChannel = TekiliKanal.isChannel(groupInfo) // Têkilî: own channels too
               if (groupInfo.nextConnectPrepared) {
                 generalGetString(if (isChannel) MR.strings.chat_banner_join_channel else MR.strings.chat_banner_join_group)
               } else {

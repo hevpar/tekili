@@ -179,6 +179,11 @@ class AppPreferences {
   val tekiliLanguageMode = mkStrPreference(SHARED_PREFS_TEKILI_LANGUAGE_MODE, null) // Têkilî: "system" follows the phone, "fixed" keeps the chosen language (TekiliSprache)
   val tekiliSystemLocales = mkStrPreference(SHARED_PREFS_TEKILI_SYSTEM_LOCALES, null) // Têkilî: per-app language of Android 13+ at the last start (TekiliSprache)
   val tekiliOwnChannels = mkStrPreference(SHARED_PREFS_TEKILI_OWN_CHANNELS, null) // Têkilî: "userId:groupId" of my own channels (TekiliKanal)
+  val tekiliNtfRequests = mkIntPreference(SHARED_PREFS_TEKILI_NTF_REQUESTS, 0) // Têkilî: how often the setup screen asked Android for the notification permission
+  val tekiliTourDone = mkBoolPreference(SHARED_PREFS_TEKILI_TOUR_DONE, false) // Têkilî: the short tour of the chat list was finished or skipped
+  val tekiliFirstStepsHidden = mkBoolPreference(SHARED_PREFS_TEKILI_FIRST_STEPS_HIDDEN, false) // Têkilî: card "first steps" tapped away
+  val tekiliInvitedSomeone = mkBoolPreference(SHARED_PREFS_TEKILI_INVITED_SOMEONE, false) // Têkilî: an invitation was shared or copied
+  val tekiliFirstMessageSent = mkBoolPreference(SHARED_PREFS_TEKILI_FIRST_MESSAGE_SENT, false) // Têkilî: a message was sent at least once
   val networkShowSubscriptionPercentage = mkBoolPreference(SHARED_PREFS_NETWORK_SHOW_SUBSCRIPTION_PERCENTAGE, false)
   private val _networkProxy = mkStrPreference(SHARED_PREFS_NETWORK_PROXY_HOST_PORT, json.encodeToString(NetworkProxy()))
   val networkProxy: SharedPreference<NetworkProxy> = SharedPreference(
@@ -497,6 +502,11 @@ class AppPreferences {
     private const val SHARED_PREFS_TEKILI_LOCK_ASKED_AT = "TekiliLockAskedAt"
     private const val SHARED_PREFS_TEKILI_LOCK_REMINDER_OFF = "TekiliLockReminderOff"
     private const val SHARED_PREFS_TEKILI_OWN_CHANNELS = "TekiliOwnChannels"
+    private const val SHARED_PREFS_TEKILI_NTF_REQUESTS = "TekiliNtfRequests"
+    private const val SHARED_PREFS_TEKILI_TOUR_DONE = "TekiliTourDone"
+    private const val SHARED_PREFS_TEKILI_FIRST_STEPS_HIDDEN = "TekiliFirstStepsHidden"
+    private const val SHARED_PREFS_TEKILI_INVITED_SOMEONE = "TekiliInvitedSomeone"
+    private const val SHARED_PREFS_TEKILI_FIRST_MESSAGE_SENT = "TekiliFirstMessageSent"
     private const val SHARED_PREFS_TEKILI_SYSTEM_LOCALES = "TekiliSystemLocales"
     private const val SHARED_PREFS_TEKILI_LANGUAGE_MODE = "TekiliLanguageMode"
     private const val SHARED_PREFS_NETWORK_SHOW_SUBSCRIPTION_PERCENTAGE = "ShowSubscriptionPercentage"

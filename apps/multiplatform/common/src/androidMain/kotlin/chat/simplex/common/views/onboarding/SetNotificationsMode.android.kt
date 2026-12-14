@@ -15,16 +15,11 @@ actual fun SetNotificationsModeAdditions() {
     LaunchedEffect(notificationsPermissionState.status == PermissionStatus.Granted) {
       val canAsk = appPrefs.canAskToEnableNotifications.get()
       if (notificationsPermissionState.status is PermissionStatus.Denied) {
-        // Têkilî: ask on the first start and once after every update; otherwise the settings show a permanent notice
-        if (appPrefs.tekiliNotificationsAskedVersion.get() != TEKILI_VERSION_CODE) {
-          appPrefs.tekiliNotificationsAskedVersion.set(TEKILI_VERSION_CODE)
-          notificationsPermissionState.launchPermissionRequest()
-        } else {
-          if (canAsk) {
-            appPrefs.canAskToEnableNotifications.set(false)
-          }
-          Log.w(TAG, "Notifications are disabled; the settings show a notice")
+        // Têkilî (39513): the permission is asked on the setup screen "messages in the background", not here
+        if (canAsk) {
+          appPrefs.canAskToEnableNotifications.set(false)
         }
+        Log.w(TAG, "Notifications are disabled; the setup screen and the settings show it")
       } else {
         if (!canAsk) {
           // the user allowed notifications in system alert or manually in settings, allow to ask him next time if needed

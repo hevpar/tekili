@@ -122,7 +122,7 @@ private fun showSupportSimpleXDismissAlert() {
   )
 }
 
-private fun showNewChatSheet(oneHandUI: State<Boolean>) {
+fun showNewChatSheet(oneHandUI: State<Boolean>) {
   connectProgressManager.cancelConnectProgress()
   ModalManager.start.closeModals()
   ModalManager.end.closeModals()
@@ -292,6 +292,8 @@ fun ChatListView(chatModel: ChatModel, userPickerState: MutableStateFlow<Animate
         NewChatSheetFloatingButton(oneHandUI, stopped)
       }
     }
+    // Têkilî: short tour over the real elements, once (again from Help & support)
+    TekiliTourOverlay(enabled = chatModel.chatRunning.value == true && !chatModel.desktopNoUserNoRemote && searchText.value.text.isEmpty())
   }
 
   if (searchText.value.text.isEmpty()) {
@@ -485,7 +487,9 @@ private fun BoxScope.ChatListWithLoadingScreen(searchText: MutableState<TextFiel
       ChatList(searchText = searchText, listState)
     }
     if (chatModel.chats.value.isEmpty() && !chatModel.switchingUsersAndHosts.value && !chatModel.desktopNoUserNoRemote) {
-      Text(stringResource(MR.strings.you_have_no_chats), Modifier.align(Alignment.Center), color = MaterialTheme.colors.secondary)
+      // Têkilî: the friendly card with the two ways instead of a bare "no chats"
+      if (appPlatform.isAndroid) AndroidOnboardingCards()
+      else Text(stringResource(MR.strings.you_have_no_chats), Modifier.align(Alignment.Center), color = MaterialTheme.colors.secondary)
     }
   }
 }
@@ -506,23 +510,23 @@ private fun AndroidOnboardingCards() {
 
 @Composable
 private fun BoxScope.NewChatSheetFloatingButton(oneHandUI: State<Boolean>, stopped: Boolean) {
-  // Têkilî: the "new chat" button is a golden diamond (kilim sign), large enough for the thumb
-  val size = 76.dp * fontSizeSqrtMultiplier
+  // Têkilî: round golden "+" bottom right, as in the messengers people know; large enough for the thumb
+  val size = 64.dp * fontSizeSqrtMultiplier
   Box(
     Modifier
       .navigationBarsPadding()
-      .padding(end = DEFAULT_PADDING_HALF, bottom = DEFAULT_PADDING_HALF)
+      // drawn only without one-hand mode, there the bar "+" takes its place; the extra padding would lift it above a bottom bar
+      .padding(end = DEFAULT_PADDING, bottom = DEFAULT_PADDING + if (oneHandUI.value) AppBarHeight * fontSizeSqrtMultiplier else 0.dp)
       .align(Alignment.BottomEnd)
+      .tekiliTourAnchor(TekiliTourTarget.PLUS)
       .size(size)
       .clip(CircleShape)
-      .clickable(enabled = !stopped, role = Role.Button) { showNewChatSheet(oneHandUI) },
+      .background(if (!stopped) TekiliGold else MaterialTheme.colors.secondary)
+      .border(2.dp, TekiliGoldDeep, CircleShape)
+      .clickable(enabled = !stopped, role = Role.Button) { showTekiliPlus(oneHandUI) },
     contentAlignment = Alignment.Center
   ) {
-    // darker gold border so the button also stands out clearly from the light background
-    TekiliDiamond(size, TekiliGoldDeep)
-    TekiliDiamond(size - 5.dp, if (!stopped) TekiliGold else MaterialTheme.colors.secondary) {
-      Icon(painterResource(MR.images.ic_add), stringResource(MR.strings.add_contact_or_create_group), Modifier.size(30.dp * fontSizeSqrtMultiplier), tint = TekiliInk)
-    }
+    Icon(painterResource(MR.images.ic_add), stringResource(MR.strings.new_chat), Modifier.size(32.dp * fontSizeSqrtMultiplier), tint = TekiliInk)
   }
 }
 
@@ -567,7 +571,7 @@ private fun ChatListToolbar(userPickerState: MutableStateFlow<AnimatedViewState>
     }
   }
 
-  // Têkilî: calm donate pill right of the title, opens a small sheet with the two ways to the Hevpar page
+  // Têkilî: round heart left of the Tor button, both the same size; opens the support page with the QR codes
   barButtons.add { TekiliDonateButton() }
 
   if (stopped) {
@@ -589,7 +593,7 @@ private fun ChatListToolbar(userPickerState: MutableStateFlow<AnimatedViewState>
     // Têkilî: Tor state always visible (green connected, gold connecting, red off); tapping opens the Tor view
     barButtons.add {
       val torStatus by TekiliTor.status.collectAsState()
-      IconButton(onClick = { ModalManager.start.showModalCloseable { _ -> TorSettingsView() } }) {
+      IconButton(onClick = { ModalManager.start.showModalCloseable { _ -> TorSettingsView() } }, Modifier.tekiliTourAnchor(TekiliTourTarget.TOR)) {
         Box(contentAlignment = Alignment.Center) {
           Icon(painterResource(MR.images.ic_shield), torStateText(torStatus), tint = torStateColor(torStatus))
           if (torStatus.state == TorState.STARTING) {
@@ -622,11 +626,14 @@ private fun ChatListToolbar(userPickerState: MutableStateFlow<AnimatedViewState>
         }
       }
 
+      // Têkilî: in one-hand mode this bar "+" is the only one and carries the tour anchor; the round button is drawn only
+      // without one-hand mode (see ChatListView), so the anchor always sits on exactly one visible button
       barButtons.add {
         IconButton(
           onClick = {
-            showNewChatSheet(oneHandUI)
+            showTekiliPlus(oneHandUI)
           },
+          Modifier.tekiliTourAnchor(TekiliTourTarget.PLUS)
         ) {
           Box(
             contentAlignment = Alignment.Center,
@@ -635,8 +642,8 @@ private fun ChatListToolbar(userPickerState: MutableStateFlow<AnimatedViewState>
               .size(33.dp * fontSizeSqrtMultiplier)
           ) {
             Icon(
-              painterResource(MR.images.ic_edit_filled),
-              stringResource(MR.strings.add_contact_or_create_group),
+              painterResource(MR.images.ic_add),
+              stringResource(MR.strings.new_chat),
               Modifier.size(sp16),
               tint = Color.White
             )
@@ -669,7 +676,7 @@ private fun ChatListToolbar(userPickerState: MutableStateFlow<AnimatedViewState>
     },
     title = {
       if (!shouldShowOnboarding()) {
-        Column { // Têkilî: below the title the small Tor line with the current relay
+        Column(horizontalAlignment = Alignment.CenterHorizontally) { // Têkilî: below the title the small Tor line, centred
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(DEFAULT_SPACE_AFTER_ICON)) {
           // Têkilî: word mark with golden diamond instead of the "Chats" heading
           Text(
@@ -703,7 +710,7 @@ private fun ChatListToolbar(userPickerState: MutableStateFlow<AnimatedViewState>
         TorRouteLine()
         }
       } else {
-        Column { // Têkilî: word mark and Tor line also without chats
+        Column(horizontalAlignment = Alignment.CenterHorizontally) { // Têkilî: word mark and Tor line also without chats
           Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(DEFAULT_SPACE_AFTER_ICON)) {
             Text("Têkilî", color = tekiliTextGreen(), fontWeight = FontWeight.Bold, fontSize = 22.sp)
             TekiliDiamond(11.dp, TekiliGold)
@@ -715,6 +722,7 @@ private fun ChatListToolbar(userPickerState: MutableStateFlow<AnimatedViewState>
     onTitleClick = if (canScrollToZero.value) { { scrollToBottom(scope, listState) } } else null,
     onTop = !oneHandUI.value,
     onSearchValueChanged = {},
+    symmetricTitle = true,
     buttons = { barButtons.forEach { it() } }
   )
 }
@@ -1073,8 +1081,9 @@ private fun BoxScope.ChatList(searchText: MutableState<TextFieldValue>, listStat
   val chats = filteredChats(searchShowingSimplexLink, searchChatFilteredBySimplexLink, searchText.value.text, allChats.value.toList(), activeFilter.value)
   val topPaddingToContent = topPaddingToContent(false)
   val blankSpaceSize = if (oneHandUI.value) WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() + AppBarHeight * fontSizeSqrtMultiplier else topPaddingToContent
+  val tekiliSteps = tekiliFirstStepsState()
   LazyColumnWithScrollBar(
-    if (!oneHandUI.value) Modifier.imePadding() else Modifier,
+    (if (!oneHandUI.value) Modifier.imePadding() else Modifier).then(if (chats.isNotEmpty()) Modifier.tekiliTourAnchor(TekiliTourTarget.CHATS) else Modifier),
     listState,
     reverseLayout = oneHandUI.value
   ) {
@@ -1176,6 +1185,15 @@ private fun BoxScope.ChatList(searchText: MutableState<TextFieldValue>, listStat
             onTap = { openGetStake(ModalManager.start) },
             onDismiss = { appPrefs.getStakeBannerDismissed.set(true) }
           )
+        }
+      }
+    }
+    // Têkilî: "First steps x/3" at the top until done or tapped away
+    if (searchText.value.text.isEmpty()) {
+      val steps = tekiliSteps
+      if (steps != null) {
+        item(key = "tekiliFirstSteps") {
+          Box(Modifier.padding(horizontal = 16.dp, vertical = 10.dp)) { TekiliFirstStepsCard(steps) }
         }
       }
     }
@@ -1354,7 +1372,8 @@ private fun NoChatsView(searchText: MutableState<TextFieldValue>) {
 private fun ChatListFeatureCards() {
   val addressCreationCardShown = remember { appPrefs.addressCreationCardShown.state }
 
-  if (!addressCreationCardShown.value && hasConversations(chatModel.chats.value)) {
+  // Têkilî: while the first-steps card is there, it already offers the invitation
+  if (!addressCreationCardShown.value && hasConversations(chatModel.chats.value) && tekiliFirstStepsState() == null) {
     Column(modifier = Modifier.padding(16.dp)) {
       TekiliStartCard(onDismiss = { appPrefs.addressCreationCardShown.set(true) }) // Têkilî
     }
@@ -1675,11 +1694,11 @@ fun presetTagMatchesChat(tag: PresetTagKind, chatInfo: ChatInfo, chatStats: Chat
       else -> false
     }
     PresetTagKind.GROUPS -> when (chatInfo) {
-      is ChatInfo.Group -> chatInfo.groupInfo.businessChat == null && !chatInfo.groupInfo.isChannel
+      is ChatInfo.Group -> chatInfo.groupInfo.businessChat == null && !TekiliKanal.isChannel(chatInfo.groupInfo)
       else -> false
     }
     PresetTagKind.CHANNELS -> when (chatInfo) {
-      is ChatInfo.Group -> chatInfo.groupInfo.isChannel
+      is ChatInfo.Group -> TekiliKanal.isChannel(chatInfo.groupInfo)
       else -> false
     }
     PresetTagKind.BUSINESS -> when (chatInfo) {

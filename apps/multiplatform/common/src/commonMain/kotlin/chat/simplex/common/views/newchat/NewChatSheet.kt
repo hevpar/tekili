@@ -111,6 +111,25 @@ private fun filterContactTypes(c: List<Chat>, contactTypes: List<ContactType>): 
   return c.filter { chat -> contactTypes.contains(chatContactType(chat)) && !TekiliCleanup.isSimplexTeamChat(chat) } // Têkilî
 }
 
+// Têkilî: archived contacts are also reached from "More" of the + sheet, as long as there is at least one
+fun hasDeletedContacts(chats: List<Chat>): Boolean = filterContactTypes(chats, listOf(ContactType.CHAT_DELETED)).isNotEmpty()
+
+fun showDeletedContacts(rh: RemoteHostInfo?, oneHandUI: State<Boolean>) {
+  ModalManager.start.showCustomModal { closeDeletedChats ->
+    ModalView(
+      close = closeDeletedChats,
+      showAppBar = !oneHandUI.value,
+    ) {
+      if (oneHandUI.value) {
+        BackHandler(onBack = closeDeletedChats)
+      }
+      DeletedContactsView(rh = rh, closeDeletedChats = closeDeletedChats, close = {
+        ModalManager.start.closeModals()
+      })
+    }
+  }
+}
+
 @Composable
 private fun ModalData.NewChatSheetLayout(
   rh: RemoteHostInfo?,
@@ -241,21 +260,7 @@ private fun ModalData.NewChatSheetLayout(
         SectionDividerSpaced(maxBottomPadding = false)
         SectionView {
           SectionItemView(
-            click = {
-              ModalManager.start.showCustomModal { closeDeletedChats ->
-                ModalView(
-                  close = closeDeletedChats,
-                  showAppBar = !oneHandUI.value,
-                ) {
-                  if (oneHandUI.value) {
-                    BackHandler(onBack = closeDeletedChats)
-                  }
-                  DeletedContactsView(rh = rh, closeDeletedChats = closeDeletedChats, close = {
-                    ModalManager.start.closeModals()
-                  })
-                }
-              }
-            }
+            click = { showDeletedContacts(rh, oneHandUI) }
           ) {
             Icon(
               painterResource(MR.images.ic_inventory_2),

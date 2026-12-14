@@ -26,6 +26,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.*
+import chat.simplex.common.views.newchat.TekiliKanal
 import chat.simplex.common.model.*
 import chat.simplex.common.model.ChatModel.controller
 import chat.simplex.common.model.ChatModel.currentUser
@@ -623,7 +624,7 @@ fun ChatItemView(
               return if (count <= 1) {
                 null
               } else if (ns.isEmpty()) {
-                generalGetString(if (cInfo.isChannel) MR.strings.rcv_channel_events_count else MR.strings.rcv_group_events_count).format(count)
+                generalGetString(if (TekiliKanal.isChannel(cInfo.groupInfo_)) MR.strings.rcv_channel_events_count else MR.strings.rcv_group_events_count).format(count)
               } else if (count > ns.size) {
                 members + " " + generalGetString(MR.strings.rcv_group_and_other_events).format(count - ns.size)
               } else {
@@ -640,9 +641,9 @@ fun ChatItemView(
                 buildAnnotatedString {
                   withStyle(chatEventStyle) { append(memberDisplayName) }
                   append(" ")
-                }.plus(chatEventText(cItem, cInfo.isChannel, ts))
+                }.plus(chatEventText(cItem, TekiliKanal.isChannel(cInfo.groupInfo_), ts))
               } else {
-                chatEventText(cItem, cInfo.isChannel, ts)
+                chatEventText(cItem, TekiliKanal.isChannel(cInfo.groupInfo_), ts)
               }
             }
 
@@ -656,7 +657,7 @@ fun ChatItemView(
             @Composable fun PendingReviewEventItemView() {
               Text(
                 buildAnnotatedString {
-                  withStyle(chatEventStyle.copy(fontWeight = FontWeight.Bold)) { append(cItem.content.text(cInfo.isChannel)) }
+                  withStyle(chatEventStyle.copy(fontWeight = FontWeight.Bold)) { append(cItem.content.text(TekiliKanal.isChannel(cInfo.groupInfo_))) }
                 },
                 Modifier.tekiliEventPlate().padding(chatEventPadding()),
                 style = chatEventTextStyle()

@@ -175,6 +175,9 @@ fun HelpAndSupportView(
       SettingsActionItem(painterResource(MR.images.ic_help), stringResource(MR.strings.how_to_use_simplex_chat), showModal { HelpView(userDisplayName) }, disabled = stopped)
       if (TEKILI_SHOW_SIMPLEX_EXTRAS) SettingsActionItem(painterResource(MR.images.ic_add), stringResource(MR.strings.whats_new), showCustomModal { _, close -> WhatsNewView(viaSettings = true, close = close) }, disabled = stopped)
       SettingsActionItem(painterResource(MR.images.ic_info), stringResource(MR.strings.about_simplex_chat), showModal { SimpleXInfo(it, onboarding = false) })
+      // Têkilî: the short tour of the chat list once more, and the guide for switching from other messengers (website, asks first)
+      SettingsActionItem(painterResource(MR.images.ic_lightbulb), stringResource(MR.strings.tekili_tour_again), { chat.simplex.common.views.chatlist.TekiliTour.restart() }, disabled = stopped)
+      SettingsActionItem(painterResource(MR.images.ic_travel_explore), stringResource(MR.strings.tekili_guide_web), { uriHandler.openExternalLink(TEKILI_GUIDE_WEB) })
       // Têkilî: report a problem to the help contact Hevpar (only if a help address is built in)
       if (TekiliHelp.configured) {
         SettingsActionItem(painterResource(MR.images.ic_report), stringResource(MR.strings.tekili_report_problem), { ModalManager.start.showModalCloseable { close -> TekiliReportView(close) } }, disabled = stopped)

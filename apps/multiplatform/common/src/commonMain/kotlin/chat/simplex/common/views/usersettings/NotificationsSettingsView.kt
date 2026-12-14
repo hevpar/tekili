@@ -26,6 +26,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import chat.simplex.common.model.*
 import chat.simplex.common.platform.*
 import chat.simplex.common.views.helpers.*
+import chat.simplex.common.views.onboarding.TekiliBackgroundSetup
 import chat.simplex.res.*
 import kotlin.collections.ArrayList
 
@@ -38,6 +39,14 @@ fun NotificationsSettingsView(
   ColumnWithScrollBar {
     AppBarTitle(stringResource(MR.strings.notifications))
     TekiliBackgroundHint(showWhenOk = true)
+    // Têkilî: the guide from the first start, always findable here (the whole page is Android only; kept off the desktop anyway)
+    if (appPlatform.isAndroid) SectionView {
+      SettingsActionItem(
+        painterResource(MR.images.ic_bolt),
+        stringResource(MR.strings.tekili_bgs_settings_entry),
+        { ModalManager.start.showModalCloseable { close -> TekiliBackgroundSetup(inSettings = true, onContinue = close) } }
+      )
+    }
     SectionTextFooter(stringResource(MR.strings.tekili_notifications_always))
     if (platform.androidIsXiaomiDevice()) {
       SectionTextFooter(annotatedStringResource(MR.strings.xiaomi_ignore_battery_optimization))

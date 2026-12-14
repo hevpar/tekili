@@ -40,6 +40,18 @@
     <package android:name="org.fdroid.basic" />
     <package android:name="org.torproject.torbrowser" />
     <package android:name="org.torproject.torbrowser_alpha" />
+    <!-- Têkilî: the phone maker's own page for background apps (setup screen "messages in the background") -->
+    <package android:name="com.miui.securitycenter" />
+    <package android:name="com.huawei.systemmanager" />
+    <package android:name="com.hihonor.systemmanager" />
+    <package android:name="com.coloros.safecenter" />
+    <package android:name="com.oplus.safecenter" />
+    <package android:name="com.oppo.safe" />
+    <package android:name="com.oneplus.security" />
+    <package android:name="com.vivo.permissionmanager" />
+    <package android:name="com.iqoo.secure" />
+    <package android:name="com.samsung.android.lool" />
+    <package android:name="com.samsung.android.sm" />
   </queries>
 
   <!-- enableOnBackInvokedCallback="false": Activity.onBackPressed() overrides are not called on Android 16+ without it.

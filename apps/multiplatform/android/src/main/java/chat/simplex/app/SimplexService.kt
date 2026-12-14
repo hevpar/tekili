@@ -437,9 +437,9 @@ class SimplexService: Service() {
       SimplexApp.context.schedulePeriodicServiceRestartWorker()
       SimplexApp.context.schedulePeriodicWakeUp()
       if (isBackgroundAllowed()) return
-      // Têkilî: ask on the first start and once after every update, never on every return to the app.
-      // It counts as asked only when the user answers (tekiliBackgroundAnswered); an alert that was covered
-      // or closed by other screens comes back on the next return. Afterwards the settings show a permanent notice.
+      // Têkilî (39513): no alert any more. The setup screen "messages in the background" (TekiliBackgroundSetup) comes
+      // before the profile step and before the chat list whenever a permission is missing; the settings keep the notice.
+      if (TEKILI_BACKGROUND_SETUP_SCREEN) return
       if (appPrefs.tekiliBackgroundAskedVersion.get() == TEKILI_VERSION_CODE) return
       appPrefs.backgroundServiceNoticeShown.set(true)
       appPrefs.backgroundServiceBatteryNoticeShown.set(true)
