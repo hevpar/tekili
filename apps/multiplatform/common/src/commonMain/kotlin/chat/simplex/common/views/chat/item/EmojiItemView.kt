@@ -15,7 +15,6 @@ import chat.simplex.common.model.ChatItem
 import chat.simplex.common.model.MREmojiChar
 import chat.simplex.common.ui.theme.EmojiFont
 import chat.simplex.common.views.chat.*
-import chat.simplex.common.views.helpers.tekiliEmojiCount
 import chat.simplex.common.views.helpers.toDp
 import java.sql.Timestamp
 
@@ -61,7 +60,5 @@ private val emojiRegex = Regex(emojiStr)
 
 fun isShortEmoji(str: String): Boolean {
   val s = str.trim()
-  // Têkilî: a Kurdish flag counts as one emoji; the tag characters (U+E0020..U+E007F) of the
-  // Kurdistan flag are matched by the supplementary range above
-  return tekiliEmojiCount(s) in 1..5 && emojiRegex.matches(str)
+  return s.codePoints().count() in 1..5 && emojiRegex.matches(str)
 }

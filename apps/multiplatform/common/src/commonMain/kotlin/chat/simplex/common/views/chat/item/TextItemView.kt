@@ -292,12 +292,11 @@ fun MarkdownText (
     val textSelection = selection?.text(textIndex)
     if (formattedText == null) {
       var selectableEnd = 0
-      val flags = mutableListOf<TekiliFlagRange>()
       val annotatedText = buildAnnotatedString {
         inlineContent?.first?.invoke(this)
         appendSender(this, sender, senderBold)
         if (prefix != null) append(prefix)
-        if (text is String) appendWithTekiliFlags(text, flags)
+        if (text is String) append(text)
         else if (text is AnnotatedString) append(text)
         selectableEnd = this.length
         if (meta?.isLive == true) {
@@ -306,11 +305,10 @@ fun MarkdownText (
         if (reserve != null) withStyle(reserveTimestampStyle) { append(reserve) }
       }
       val clampedRange = textSelection?.highlightRange?.let { it.first .. minOf(it.last, selectableEnd - 1) }?.takeUnless { it.isEmpty() }
-      val flagsLayout = remember { mutableStateOf<TextLayoutResult?>(null) }
       if (textSelection != null) {
-        SelectableText(annotatedText, style = style, modifier = modifier.then(textSelection.positionModifier).tekiliFlags(flags, flagsLayout), maxLines = maxLines, overflow = overflow, selectionRange = clampedRange, onTextLayoutResult = { flagsLayout.value = it; textSelection.onTextLayoutResult(it) })
+        SelectableText(annotatedText, style = style, modifier = modifier.then(textSelection.positionModifier), maxLines = maxLines, overflow = overflow, selectionRange = clampedRange, onTextLayoutResult = textSelection.onTextLayoutResult)
       } else {
-        Text(annotatedText, style = style, modifier = modifier.tekiliFlags(flags, flagsLayout), maxLines = maxLines, overflow = overflow, inlineContent = inlineContent?.second ?: mapOf(), onTextLayout = { flagsLayout.value = it })
+        Text(annotatedText, style = style, modifier = modifier, maxLines = maxLines, overflow = overflow, inlineContent = inlineContent?.second ?: mapOf())
       }
     } else {
       var selectableEnd = 0
@@ -319,7 +317,6 @@ fun MarkdownText (
       var hasCommands = false
       var hasModals = false
       val hiddenSecrets = mutableListOf<IntRange>()
-      val flags = mutableListOf<TekiliFlagRange>()
       val annotatedText = buildAnnotatedString {
         inlineContent?.first?.invoke(this)
         appendSender(this, sender, senderBold)
@@ -334,15 +331,14 @@ fun MarkdownText (
           val ft = formattedText[i]
           val heading = headings?.get(i) == true
           if (heading) pushStyle(SpanStyle(fontWeight = FontWeight.Bold))
-          // Têkilî: Kurdish flags are drawn in plain and styled text; code, secrets, links and mentions stay as they are
-          if (ft.format == null) appendWithTekiliFlags(ft.text, flags)
+          if (ft.format == null) append(ft.text)
           else when(ft.format) {
-            is Format.Bold -> withStyle(if (ft.format.singleStar) Format.Italic().style else ft.format.style) { appendWithTekiliFlags(ft.text, flags) }
-            is Format.Italic -> withStyle(ft.format.style) { appendWithTekiliFlags(ft.text, flags) }
-            is Format.StrikeThrough -> withStyle(ft.format.style) { appendWithTekiliFlags(ft.text, flags) }
+            is Format.Bold -> withStyle(if (ft.format.singleStar) Format.Italic().style else ft.format.style) { append(ft.text) }
+            is Format.Italic -> withStyle(ft.format.style) { append(ft.text) }
+            is Format.StrikeThrough -> withStyle(ft.format.style) { append(ft.text) }
             is Format.Snippet -> withStyle(ft.format.style) { append(ft.text) }
-            is Format.Small -> withStyle(ft.format.style) { appendWithTekiliFlags(ft.text, flags) }
-            is Format.Colored -> withStyle(ft.format.style) { appendWithTekiliFlags(ft.text, flags) }
+            is Format.Small -> withStyle(ft.format.style) { append(ft.text) }
+            is Format.Colored -> withStyle(ft.format.style) { append(ft.text) }
             is Format.Secret -> {
               if (toggleSecrets) {
                 hasSecrets = true
@@ -476,7 +472,6 @@ fun MarkdownText (
           drawContent()
           drawSecretPattern(hiddenSecrets, layoutResult.value)
         })
-        .tekiliFlags(flags, layoutResult)
       if ((hasLinks && uriHandler != null) || hasSecrets || (hasCommands && sendCommandMsg != null) || hasModals) {
         val icon = remember { mutableStateOf(PointerIcon.Text) }
         ClickableText(annotatedText, style = style, selectionRange = clampedRange, modifier = textModifier.pointerHoverIcon(icon.value), softWrap = softWrap, maxLines = maxLines, overflow = overflow,
