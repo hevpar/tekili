@@ -1,6 +1,6 @@
 # Têkilî
 
-Têkilî is a private messenger in Kurmanji, German and English, published by Hevpar.
+Têkilî is a private messenger in ten languages, published by Hevpar.
 
 A Hevpar program. Developed and published by Senar Zagros.
 
@@ -8,11 +8,11 @@ A Hevpar program. Developed and published by Senar Zagros.
 * Every connection goes through the embedded Tor network. If Tor is not connected, the app does not connect at all.
 * No phone number, no e-mail address, no account.
 * Calls are switched off because they would bypass Tor. Instead there is Bêtêl, a walkie-talkie mode: press, talk, release.
-* The app starts in Kurmanji. German and English can be selected.
+* The app starts in Kurmanji. Sorani, German, English, Greek, French, Italian, Dutch, Catalan and Swedish can be selected.
 
-**Kurmancî:** Têkilî peyamnêrek taybet e bi Kurmancî, Almanî û Îngilîzî. Peyam ji serî heta dawî şîfrekirî ne. Hemû tişt tenê bi rêya Torê diçe. Ne hejmara telefonê, ne e-name, ne jî hesab pêwîst e. Li şûna bangan Bêtêl heye: bişkokê bigire, biaxive, berde. Lîsans: AGPL-3.0.
+**Kurmancî:** Têkilî peyamnêrek taybet e bi deh zimanan. Peyam ji serî heta dawî şîfrekirî ne. Hemû tişt tenê bi rêya Torê diçe. Ne hejmara telefonê, ne e-name, ne jî hesab pêwîst e. Li şûna bangan Bêtêl heye: bişkokê bigire, biaxive, berde. Lîsans: AGPL-3.0.
 
-**Deutsch:** Têkilî ist ein privater Messenger auf Kurmancî, Deutsch und Englisch. Nachrichten sind Ende-zu-Ende verschlüsselt, alles läuft nur über das Tor-Netz, und es braucht weder Telefonnummer noch E-Mail-Adresse noch Konto. Statt Anrufen gibt es den Funkmodus Bêtêl: drücken, sprechen, loslassen. Lizenz: AGPL-3.0.
+**Deutsch:** Têkilî ist ein privater Messenger in zehn Sprachen. Nachrichten sind Ende-zu-Ende verschlüsselt, alles läuft nur über das Tor-Netz, und es braucht weder Telefonnummer noch E-Mail-Adresse noch Konto. Statt Anrufen gibt es den Funkmodus Bêtêl: drücken, sprechen, loslassen. Lizenz: AGPL-3.0.
 
 ## Based on SimpleX Chat
 
