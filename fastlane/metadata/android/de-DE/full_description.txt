@@ -1,4 +1,4 @@
-Têkilî ist ein privater Messenger auf Kurmancî, Deutsch und Englisch.
+Têkilî ist ein privater Messenger für Menschen, die Kurmancî sprechen. Die App startet auf Kurmancî. Dazu lassen sich Soranî, Deutsch, Englisch, Griechisch, Französisch, Italienisch, Niederländisch, Katalanisch und Schwedisch wählen.
 
 <b>Ende-zu-Ende verschlüsselt.</b> Nachrichten werden auf deinem Handy verschlüsselt und öffnen sich nur bei deinem Gegenüber. Server können sie nicht lesen.
 
@@ -8,4 +8,8 @@ Têkilî ist ein privater Messenger auf Kurmancî, Deutsch und Englisch.
 
 <b>Bêtêl statt Anrufen.</b> Anrufe würden am Tor-Netz vorbeigehen, deshalb sind sie abgeschaltet. Stattdessen gibt es den Funkmodus: Knopf halten, sprechen, loslassen.
 
+<b>Empfang im Hintergrund.</b> Nachrichten kommen auch bei geschlossener App an, ohne Push-Dienst von Google.
+
 Têkilî beruht auf SimpleX Chat. Der Kern (libsimplex) ist unverändert. Têkilî ist freie Software unter der AGPL-3.0 und gehört nicht zu SimpleX Chat Ltd.
+
+Diese Fassung baut F-Droid. Sie hat keine eigene Update-Funktion: Die Updates kommen über F-Droid.

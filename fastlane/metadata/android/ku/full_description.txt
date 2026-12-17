@@ -1,4 +1,4 @@
-Têkilî peyamnêrek taybet e bi Kurmancî, Almanî û Îngilîzî.
+Têkilî peyamnêrek taybet e ji bo kesên ku bi Kurmancî diaxivin. Sepan berî her tiştî bi Kurmancî ye û bi deh zimanan heye.
 
 <b>Ji serî heta dawî şîfrekirî.</b> Peyam li ser telefona te tên şîfrekirin û tenê li ba hevalê te vedibin. Server nikarin wan bixwînin.
 
@@ -8,4 +8,8 @@ Têkilî peyamnêrek taybet e bi Kurmancî, Almanî û Îngilîzî.
 
 <b>Bêtêl li şûna lêgerîna telefonê.</b> Lêgerîn dê ji derveyî Tor biçin, ji ber vê yekê girtî ne. Li şûna wê Bêtêl heye: bişkokê bigire, biaxive, berde.
 
+<b>Peyam di paşperdeyê de jî tên.</b> Dema sepan girtî be jî peyam digihîjin te, bê karûbarê push ê Google.
+
 Têkilî li ser bingeha SimpleX Chat ava bûye. Beşa şîfrekirinê (libsimplex) nehatiye guhertin. Têkilî nermalava azad e (AGPL-3.0) û ne girêdayî SimpleX Chat Ltd e.
+
+Ev guherto ji aliyê F-Droid ve tê çêkirin. Nûkirina wê ya taybet tune: nûkirin bi rêya F-Droid tên.

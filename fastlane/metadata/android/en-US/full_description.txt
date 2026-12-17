@@ -1,4 +1,4 @@
-Têkilî is a private messenger in Kurmanji, German and English.
+Têkilî is a private messenger made for Kurmanji speakers. The app starts in Kurmanji. Sorani, German, English, Greek, French, Italian, Dutch, Catalan and Swedish can be selected.
 
 <b>End-to-end encrypted.</b> Messages are encrypted on your phone and can only be opened by the person you write to. Servers cannot read them.
 
@@ -8,4 +8,8 @@ Têkilî is a private messenger in Kurmanji, German and English.
 
 <b>Bêtêl instead of calls.</b> Calls would bypass Tor, so they are switched off. Instead there is a walkie-talkie mode: hold the button, talk, release.
 
+<b>Background delivery.</b> Messages arrive while the app is closed, without any push service from Google.
+
 Têkilî is based on SimpleX Chat. The core (libsimplex) is unchanged. Têkilî is free software under the AGPL-3.0 and is not affiliated with SimpleX Chat Ltd.
+
+This version is built by F-Droid. It contains no update function of its own: F-Droid delivers the updates.
