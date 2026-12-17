@@ -31,6 +31,12 @@ object TekiliNuvekirinImze {
    */
   fun derbasDibe(code: Long, eigene: Long, bilindtirin: Long): Boolean = code > eigene && code >= bilindtirin
 
+  /**
+   * The versionCode announced for this device: the one of its APK ([abi], since 39515 one per ABI) or, in older
+   * announcements, the common one.
+   */
+  fun kodaApk(abi: Long?, hevpar: Long): Long = abi ?: hevpar
+
   /** The downloaded APK must carry exactly the versionCode of the announcement. */
   fun apkLiHevDike(apkCode: Long, ragihandin: Long): Boolean = apkCode == ragihandin
 

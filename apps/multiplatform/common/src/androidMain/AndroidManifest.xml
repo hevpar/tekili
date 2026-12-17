@@ -5,6 +5,8 @@
   <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
   <uses-permission android:name="android.permission.FOREGROUND_SERVICE_REMOTE_MESSAGING" />
   <application>
+    <!-- Têkilî: entry of the original tor-android manifest (the wrapper is compiled in, see org/torproject/jni/README.md) -->
+    <service android:name="org.torproject.jni.TorService" />
     <!-- Têkilî: embedded Tor (runs in the app's own process, no Orbot needed) -->
     <service
         android:name="chat.simplex.common.platform.TekiliTorService"

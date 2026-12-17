@@ -24,8 +24,8 @@ import java.util.*
  * Android API level, app language, Tor state and the error memory ([TekiliErrorLog]).
  * No profile name, no device model, no contacts, no server or link addresses.
  */
-/** Têkilî: the real Android version code (SimpleX version code × 100 + own revision), e.g. 39506. */
-val TEKILI_VERSION_CODE: Int get() = BuildConfigCommon.ANDROID_VERSION_CODE * 100 + BuildConfigCommon.TEKILI_REVISION
+/** Têkilî version (SimpleX version code × 100 + own revision), e.g. 39510. The APK versionCode is this × 10 + ABI. */
+val TEKILI_VERSION_CODE: Int get() = BuildConfigCommon.TEKILI_VERSION_CODE
 
 object TekiliHelp {
   val address: String = BuildConfigCommon.TEKILI_HILFE

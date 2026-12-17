@@ -55,11 +55,15 @@ import java.util.concurrent.TimeUnit
  * package name, version code and the Têkilî signing certificate fingerprint, and then opens the Android installer.
  * The announcement itself is signed (guherto.json.sig, see [TekiliNuvekirinImze]); without a valid signature nothing is
  * shown. An announcement lower than the highest one seen so far is ignored, and the APK must carry exactly the announced
- * version code.
+ * version code (since 39515 the one of the APK for this device, from "apkAbi").
  * All requests go exclusively through the embedded Tor (SOCKS 127.0.0.1, name resolution inside the proxy);
  * without a connected Tor nothing is checked or downloaded (fail-closed).
+ * Built with -Ptekili.self_update=false (F-Droid) the whole function is off: no check, no download, no dialog, no
+ * background job, no install permission. Updates then come from F-Droid.
  */
 object TekiliNuvekirin {
+  /** false in the F-Droid build (gradle.properties tekili.self_update). */
+  val aktiv: Boolean = BuildConfig.TEKILI_SELF_UPDATE
   // Têkilî: updates only from our own onion website; the connection never leaves the Tor network
   private const val ONION = "tekilig2i5n5uxlpegusjlc3zca4xctoykyy3x2qis5w3u46gxginbad.onion"
   private const val FEED = "http://$ONION/nuve/guherto.json"
@@ -126,6 +130,7 @@ object TekiliNuvekirin {
 
   /** Schedule the background check (twice a day, only with network). */
   fun planBike(ctx: Context) {
+    if (!aktiv) { ctx.getWorkManagerInstance().cancelUniqueWork(ARBEIT); return }
     if (prefs(ctx).getString("amade", null) == null) File(ctx.filesDir, "nuvekirin").deleteRecursively()
     val req = PeriodicWorkRequestBuilder<Karker>(12, TimeUnit.HOURS)
       .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
@@ -172,7 +177,7 @@ object TekiliNuvekirin {
   }
 
   /** Newer version on the Têkilî site? Fixed address only, response at most 64 KB, signed announcement only. */
-  fun kontrol(ctx: Context): Guherto? = try {
+  fun kontrol(ctx: Context): Guherto? = if (!aktiv) null else try {
     kontrolBike(ctx)
   } catch (e: Exception) {
     prefs(ctx).edit().putLong("serneketin", System.currentTimeMillis()).apply()
@@ -192,12 +197,15 @@ object TekiliNuvekirin {
     val sp = prefs(ctx)
     sp.edit().putLong("zuletzt", System.currentTimeMillis()).apply() // only after a valid signature
     val j = JSONObject(String(bytes, Charsets.UTF_8))
-    val code = j.getLong("versionCode")
+    val abi = if (Build.SUPPORTED_ABIS.contains("arm64-v8a")) "arm64-v8a" else "armeabi-v7a"
+    // Since 39515 every APK has its own versionCode (× 10 + ABI), announced in "apkAbi". "apk" with the common versionCode
+    // on top stays for the versions up to 39514, which take only an APK carrying exactly that code; for armeabi-v7a it
+    // may therefore point to a bridge APK with the arm64 code. This version never takes that one.
+    val a = (j.optJSONObject("apkAbi") ?: j.getJSONObject("apk")).getJSONObject(abi)
+    val code = TekiliNuvekirinImze.kodaApk(if (a.has("versionCode")) a.getLong("versionCode") else null, j.getLong("versionCode"))
     val berê = bilindtirinBilindBike(ctx, code)
     if (code < berê) { logFehler(IllegalStateException("announcement-older-than-seen")); return null }
     if (!TekiliNuvekirinImze.derbasDibe(code, eigeneVersion(ctx), berê)) return null
-    val abi = if (Build.SUPPORTED_ABIS.contains("arm64-v8a")) "arm64-v8a" else "armeabi-v7a"
-    val a = j.getJSONObject("apk").getJSONObject(abi)
     val url = a.getString("url"); val sha = a.getString("sha256").lowercase(Locale.ROOT)
     if (!url.startsWith(ERLAUBT) || url.contains("..") || !Regex("[0-9a-f]{64}").matches(sha)) return null
     return Guherto(code, j.optString("versionName").take(40), url, sha, j.optString("not").take(500))
@@ -339,6 +347,7 @@ object TekiliNuvekirin {
 
   /** When the app is opened: ask once a day (always when coming from the notification). */
   fun liSerDestpeke(act: Activity, jiAgahdariye: Boolean) {
+    if (!aktiv) return
     if (kar?.isActive == true) { if (jiAgahdariye && !betal) pesveNisanDe(act.applicationContext); return }
     val sp = prefs(act)
     if (!jiAgahdariye && !TekiliNuvekirinImze.diveKontrolBike(System.currentTimeMillis(), sp.getLong("zuletzt", 0), sp.getLong("serneketin", 0), ABSTAND_MS, ABSTAND_PISTI_SERNEKETINE_MS)) return
@@ -410,6 +419,7 @@ object TekiliNuvekirin {
 
   /** Continue after returning from the Android settings ("install unknown apps"). */
   fun liSerVegere(act: Activity) {
+    if (!aktiv) return
     if (kar?.isActive == true) return // an APK is being written right now
     val sp = prefs(act)
     sp.getString("amade", null)?.let { pfad ->
@@ -424,6 +434,7 @@ object TekiliNuvekirin {
   }
 
   private fun dakeVeSazBike(act: Activity, g: Guherto) {
+    if (!aktiv) return
     // an old "amade" entry would point to an APK that the next good download removes
     prefs(act).edit().remove("amade").apply()
     if (Build.VERSION.SDK_INT >= 26 && !act.packageManager.canRequestPackageInstalls()) {

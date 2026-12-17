@@ -1,3 +1,5 @@
+import java.security.MessageDigest
+
 plugins {
   kotlin("multiplatform")
   id("org.jetbrains.compose")
@@ -91,6 +93,7 @@ kotlin {
       }
     }
     val androidMain by getting {
+      kotlin.srcDir("src/androidMain/java") // Têkilî: tor-android wrapper (Java), see org/torproject/jni/README.md
       dependencies {
         implementation("androidx.activity:activity-compose:1.9.1")
         val workVersion = "2.9.1"
@@ -129,10 +132,9 @@ kotlin {
         // Calls lifecycle listener
         implementation("androidx.lifecycle:lifecycle-process:2.8.4")
 
-        // Têkilî: embedded Tor (Guardian Project, same version as Orbot) + bridges obfs4/Snowflake (IPtProxy).
-        // Checksums and PGP signatures of the upstream artifacts were verified before import (see README).
-        // Wrapper recompiled (Java 11), libtor.so byte-identical with the signed original (see README).
-        implementation("chat.tekili.vendor:tor-android:0.4.9.14") // from apps/multiplatform/vendor-maven (local, verified)
+        // Têkilî: embedded Tor (Guardian Project tor-android 0.4.9.14, same library as Orbot) + bridges obfs4/Snowflake
+        // (IPtProxy). libtor.so comes from the original AAR on Maven Central (task extractTorJni below), the Java
+        // wrapper is compiled from src/androidMain/java/org/torproject/jni (see the README there).
         implementation("info.guardianproject:jtorctl:0.4.5.7")
         implementation("com.netzarchitekten:IPtProxy:5.7.0")
         implementation("androidx.localbroadcastmanager:localbroadcastmanager:1.1.0")
@@ -162,10 +164,36 @@ kotlin {
   }
 }
 
+// Têkilî: native Tor libraries from the original tor-android AAR on Maven Central (signed by the Guardian Project).
+// Only jni/ is used; the SHA-256 of the AAR is fixed here, so a changed file stops the build.
+val torAndroidAar: Configuration by configurations.creating { isTransitive = false }
+dependencies { torAndroidAar("info.guardianproject:tor-android:0.4.9.14@aar") }
+val torAndroidAarSha256 = "28ff2bb6d4d42eabe57183dedd7a97fce77e8ce4b6f5af6fa03993b3ca054edd"
+val torJniDir = layout.buildDirectory.dir("tor-android/jni")
+val extractTorJni = tasks.register<Sync>("extractTorJni") {
+  val aar = torAndroidAar
+  inputs.files(aar)
+  inputs.property("sha256", torAndroidAarSha256)
+  from({ zipTree(aar.singleFile) }) {
+    include("jni/**")
+    eachFile { relativePath = RelativePath(true, *relativePath.segments.drop(1).toTypedArray()) }
+    includeEmptyDirs = false
+  }
+  into(torJniDir)
+  doFirst {
+    val f = aar.singleFile
+    val sha = MessageDigest.getInstance("SHA-256").digest(f.readBytes()).joinToString("") { "%02x".format(it) }
+    if (sha != torAndroidAarSha256) throw GradleException("SHA-256 of ${f.name} is $sha, expected $torAndroidAarSha256")
+  }
+}
+tasks.matching { it.name.startsWith("merge") && it.name.endsWith("JniLibFolders") }.configureEach { dependsOn(extractTorJni) }
+
 android {
   namespace = "chat.simplex.common"
   compileSdk = 36
   sourceSets["main"].manifest.srcFile("src/androidMain/AndroidManifest.xml")
+  sourceSets["main"].jniLibs.srcDir(torJniDir)
+  sourceSets["main"].java.srcDir("src/androidMain/java")
   defaultConfig {
     minSdk = 26
   }
@@ -225,7 +253,7 @@ buildConfig {
     buildConfigField("String", "TEKILI_SPENDE_XMR", "\"$spendeXmr\"")
     buildConfigField("String", "TEKILI_SPENDE_BTC", "\"$spendeBtc\"")
     buildConfigField("String", "TEKILI_SPENDE_SOL", "\"$spendeSol\"")
-    buildConfigField("int", "TEKILI_REVISION", "${extra["tekili.revision"]}")
+    buildConfigField("int", "TEKILI_VERSION_CODE", "${(extra["tekili.version_code"] as String).trim().toInt()}")
   }
 }
 

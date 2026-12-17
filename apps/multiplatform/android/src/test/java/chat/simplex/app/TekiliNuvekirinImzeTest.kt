@@ -1,5 +1,6 @@
 package chat.simplex.app
 
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -43,6 +44,23 @@ class TekiliNuvekirinImzeTest {
     assertTrue(TekiliNuvekirinImze.apkLiHevDike(39512, 39512))
     assertFalse(TekiliNuvekirinImze.apkLiHevDike(39513, 39512))
     assertFalse(TekiliNuvekirinImze.apkLiHevDike(39511, 39512))
+  }
+
+  @Test
+  fun versionPerAbi() {
+    // since 39515 the APK of this device has its own versionCode, older announcements only the common one
+    assertEquals(395151L, TekiliNuvekirinImze.kodaApk(395151, 395152))
+    assertEquals(39514L, TekiliNuvekirinImze.kodaApk(null, 39514))
+    // coming from 39514, both APKs of 39515 are newer
+    assertTrue(TekiliNuvekirinImze.derbasDibe(395151, 39514, 0))
+    assertTrue(TekiliNuvekirinImze.derbasDibe(395152, 39514, 39514))
+    // an older app may have stored the higher arm64 code as highest seen: armv7a then waits for the next version
+    assertFalse(TekiliNuvekirinImze.derbasDibe(395151, 39514, 395152))
+    assertTrue(TekiliNuvekirinImze.derbasDibe(395161, 395151, 395152))
+    // a 32-bit phone that came over the bridge APK (armeabi-v7a with 395152) is not sent back to 395151,
+    // and the next version is higher than the bridge
+    assertFalse(TekiliNuvekirinImze.derbasDibe(395151, 395152, 395152))
+    assertTrue(TekiliNuvekirinImze.derbasDibe(395161, 395152, 395152))
   }
 
   @Test

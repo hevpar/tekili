@@ -8,6 +8,19 @@ plugins {
     id("org.jetbrains.kotlin.plugin.compose")
 }
 
+// Têkilî: version and own updater, see gradle.properties
+val tekiliVersionCode = (extra["tekili.version_code"] as String).trim().toInt()
+val tekiliSelfUpdate = ((project.findProperty("tekili.self_update") as String?) ?: "true").trim().toBooleanStrict()
+// Bridge APK for the own updater only (never F-Droid, never the download page): armeabi-v7a with the arm64 versionCode,
+// because the versions up to 39514 take only an APK carrying exactly the one common code of the announcement
+val tekiliBruecke = ((project.findProperty("tekili.bruecke") as String?) ?: "false").trim().toBooleanStrict()
+if (tekiliBruecke && !tekiliSelfUpdate) {
+    throw GradleException("tekili.bruecke needs tekili.self_update=true")
+}
+if ((extra["android.version_code"] as String).toInt() != tekiliVersionCode / 100) {
+    throw GradleException("tekili.version_code must start with android.version_code (SimpleX version code × 100 + revision)")
+}
+
 android {
     compileSdk = 36
 
@@ -16,10 +29,9 @@ android {
         namespace = "chat.simplex.app"
         minSdk = 26
         targetSdk = 36
-        // !!!
-        // skip version code after release to F-Droid, as it uses two version codes
-        // Têkilî: SimpleX version code × 100 + own revision (gradle.properties tekili.revision), so every Têkilî release is higher
-        versionCode = (extra["android.version_code"] as String).toInt() * 100 + (extra["tekili.revision"] as String).toInt()
+        // Têkilî: gradle.properties tekili.version_code (SimpleX version code × 100 + own revision). Every APK gets
+        // its own versionCode (× 10 + ABI, see androidComponents below), as F-Droid needs one per APK.
+        versionCode = tekiliVersionCode * 10
         versionName = extra["android.version_name"] as String
 
         testInstrumentationRunner = "android.support.test.runner.AndroidJUnitRunner"
@@ -52,6 +64,11 @@ android {
             isDefault = true
             buildConfigField("boolean", "PLAY_STORE", "false")
         }
+    }
+    defaultConfig.buildConfigField("boolean", "TEKILI_SELF_UPDATE", "$tekiliSelfUpdate")
+    // Without the own updater the install permission and the F-Droid visibility leave the merged manifest (F-Droid build)
+    if (!tekiliSelfUpdate) {
+        sourceSets["foss"].manifest.srcFile("src/ohne-selbstaktualisierung/AndroidManifest.xml")
     }
 
     buildTypes {
@@ -129,6 +146,17 @@ android {
                     isUniversalApk = false
                 }
             }
+        }
+    }
+}
+
+// Têkilî: one versionCode per APK (F-Droid needs this): tekili.version_code × 10 + ABI
+androidComponents {
+    onVariants { variant ->
+        variant.outputs.forEach { output ->
+            val abi = output.filters.find { it.filterType == com.android.build.api.variant.FilterConfiguration.FilterType.ABI }?.identifier
+            val abiCode = when (abi) { "armeabi-v7a" -> if (tekiliBruecke) 2 else 1; "arm64-v8a" -> 2; null -> 0; else -> throw GradleException("No versionCode for ABI $abi") }
+            output.versionCode.set(tekiliVersionCode * 10 + abiCode)
         }
     }
 }

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Têkilî: used only with -Ptekili.self_update=false (F-Droid build). Removes what only the own updater needs: the
+     install permission and the visibility of F-Droid (the update hint is not shown in this build). -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+  <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" tools:node="remove" />
+
+  <queries>
+    <package android:name="org.fdroid.fdroid" tools:node="remove" />
+    <package android:name="org.fdroid.basic" tools:node="remove" />
+  </queries>
+</manifest>
