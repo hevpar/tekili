@@ -131,6 +131,32 @@ patch -p1 --fuzz=0 < "$recipe/ghc-9.6.3-ios.patch"
 # relocate the allocator spinlock declarations without changing locking.
 patch -p1 --dry-run --fuzz=0 < "$script_dir/ghc-23385.patch"
 patch -p1 --fuzz=0 < "$script_dir/ghc-23385.patch"
+# GHC configure canonicalizes Apple's LLVM target as arm64-apple-ios,
+# while GHC 9.6.3's LLVM resource table only lists aarch64-apple-ios.
+# Verify the existing entry against the pinned LLVM iPhoneOS frontend
+# before adding the equivalent spelling; never substitute macOS layout.
+printf 'int layout_probe(void) { return 0; }\n' > "$work/layout-probe.c"
+"$llvm/bin/clang" -target arm64-apple-ios15.0 -isysroot "$sdk" -S -emit-llvm \
+    "$work/layout-probe.c" -o "$work/layout-probe.ll"
+grep -E '^target (datalayout|triple)' "$work/layout-probe.ll"
+python3 - "$work/layout-probe.ll" llvm-targets <<'PY'
+import pathlib
+import re
+import sys
+
+ir = pathlib.Path(sys.argv[1]).read_text()
+table_path = pathlib.Path(sys.argv[2])
+table = table_path.read_text()
+layout = re.search(r'^target datalayout = "([^"]+)"$', ir, re.M).group(1)
+entry = re.search(r'^,\("aarch64-apple-ios", \("([^"]+)",[^\n]+$', table, re.M)
+if entry is None or entry.group(1) != layout:
+    raise SystemExit("GHC iOS LLVM layout differs from the verified Clang iPhoneOS layout")
+assert '"arm64-apple-ios"' not in table
+alias = entry.group(0).replace('"aarch64-apple-ios"', '"arm64-apple-ios"', 1)
+table_path.write_text(table[:entry.end()] + '\n' + alias + table[entry.end():])
+print('Verified LLVM iPhoneOS data layout:', layout)
+print('Added exact equivalent LLVM target alias:', alias)
+PY
 for generated in compiler/GHC/Parser.hs compiler/GHC/Cmm/Parser.hs \
     compiler/GHC/Parser/Lexer.hs compiler/GHC/Cmm/Lexer.hs; do
     test -f "$generated"
