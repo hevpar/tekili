@@ -1,0 +1,55 @@
+name: ios-toolchain-probe
+
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  probe:
+    if: github.ref == 'refs/heads/ios-phase2-toolchain'
+    runs-on: macos-15-intel
+    timeout-minutes: 5
+    steps:
+      - name: Validate iPhoneOS ARM64 toolchain
+        shell: bash
+        run: |
+          set -euxo pipefail
+          sw_vers
+          uname -m
+          xcodebuild -version
+          sdk_version=$(xcrun --sdk iphoneos --show-sdk-version)
+          sdk=$(xcrun --sdk iphoneos --show-sdk-path)
+          echo "iPhoneOS SDK: $sdk_version"
+          test -d "$sdk"
+          xcrun --sdk iphoneos --find clang
+          xcrun --sdk iphoneos clang --version
+
+          probe_dir=$(mktemp -d "${RUNNER_TEMP}/ios-toolchain-probe.XXXXXX")
+          trap 'rm -rf "$probe_dir"' EXIT
+          cat > "$probe_dir/probe.c" <<'EOF'
+          int tekili_sdk_probe(void) {
+              return 1;
+          }
+          EOF
+
+          object="$probe_dir/probe.o"
+          xcrun --sdk iphoneos clang \
+            -target arm64-apple-ios15.0 \
+            -isysroot "$sdk" \
+            -Wall -Wextra -Werror \
+            -c "$probe_dir/probe.c" -o "$object"
+
+          file "$object"
+          arch=$(xcrun lipo -archs "$object")
+          echo "Architecture: $arch"
+          test "$arch" = arm64
+
+          xcrun otool -l "$object" | tee "$probe_dir/load-commands.txt"
+          xcrun vtool -show-build "$object" | tee "$probe_dir/build-version.txt"
+          grep -Eq '^[[:space:]]*platform[[:space:]]+(IOS|2)[[:space:]]*$' "$probe_dir/build-version.txt"
+          grep -Eq '^[[:space:]]*minos[[:space:]]+15\.0(\.0)?[[:space:]]*$' "$probe_dir/build-version.txt"
+          xcrun nm -gU "$object" | grep -E '[[:space:]]_tekili_sdk_probe$'
+
+          shasum -a 256 "$object"
+          echo 'Verified: ARM64 iPhoneOS object, minimum iOS 15.0'
