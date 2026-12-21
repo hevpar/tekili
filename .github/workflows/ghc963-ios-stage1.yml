@@ -1,0 +1,43 @@
+name: ghc963-ios-stage1
+
+on:
+  push:
+    branches:
+      - ios-phase2-toolchain
+    paths:
+      - .github/workflows/ghc963-ios-stage1.yml
+      - scripts/ci/ghc963-ios-stage1/**
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  stage1:
+    if: github.ref == 'refs/heads/ios-phase2-toolchain'
+    runs-on: macos-15-intel
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Configure and build GHC 9.6.3 for iPhoneOS
+        timeout-minutes: 82
+        shell: bash
+        run: |
+          set -o pipefail
+          bash scripts/ci/ghc963-ios-stage1/build.sh 2>&1 | tee "$RUNNER_TEMP/ghc963-stage1.log"
+      - name: Preserve bounded build evidence and components
+        if: always()
+        timeout-minutes: 3
+        run: python3 scripts/ci/ghc963-ios-stage1/collect.py
+      - name: Upload bounded experiment artifact
+        if: always()
+        timeout-minutes: 4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: ghc963-ios-stage1-evidence
+          path: ${{ runner.temp }}/ghc963-stage1-evidence/
+          retention-days: 7
+          compression-level: 1
+          if-no-files-found: warn
