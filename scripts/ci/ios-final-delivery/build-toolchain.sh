@@ -146,6 +146,30 @@ printf '#!/bin/bash\nexec /bin/bash "%s" "%s" "%s" "$@" -target arm64-apple-ios1
 chmod +x "$target_cc" "$target_cxx"
 cat "$target_cc" "$target_cxx"
 printf 'int ios_target_check(void) { return 1; }\n' > "$work/target-check.c"
+echo '=== Reproduce captured RTS response-file argument reversal ==='
+# Run 50911232525 logged the reversed target flags in a GHC response file.
+# The standalone probe retains the same order and the actual iPhoneOS SDK.
+printf '"%s"\n' -x c -c "$work/target-check.c" -o "$work/target-original.o" \
+    -fno-common -U__PIC__ -D__PIC__ -Wimplicit -Ddarwin_HOST_OS -D_DARWIN_C_SOURCE \
+    "$sdk" -isysroot arm64-apple-ios15.0 -target --target=arm64-apple-ios \
+    > "$work/target-original.rsp"
+set +e
+"$target_cc" "@$work/target-original.rsp" > "$work/rts-argument-reproduction.log" 2>&1
+original_target_status=$?
+set -e
+cat "$work/rts-argument-reproduction.log"
+test "$original_target_status" -ne 0
+grep -F 'cannot specify -o when generating multiple output files' "$work/rts-argument-reproduction.log"
+# Keep only single-token target configuration flags. The wrapper supplies
+# the deployment triple and sysroot at the driver boundary, in correct order.
+printf '"%s"\n' -x c -c "$work/target-check.c" -o "$work/target-corrected.o" \
+    -fno-common -U__PIC__ -D__PIC__ -Wimplicit -Ddarwin_HOST_OS -D_DARWIN_C_SOURCE \
+    --target=arm64-apple-ios > "$work/target-corrected.rsp"
+"$target_cc" "@$work/target-corrected.rsp"
+test "$(xcrun lipo -archs "$work/target-corrected.o")" = arm64
+xcrun vtool -show-build "$work/target-corrected.o" | tee "$work/rts-argument-corrected.log"
+grep -Eq '^[[:space:]]*platform[[:space:]]+(IOS|2)[[:space:]]*$' "$work/rts-argument-corrected.log"
+grep -Eq '^[[:space:]]*minos[[:space:]]+15\.0(\.0)?[[:space:]]*$' "$work/rts-argument-corrected.log"
 "$target_cc" -c "$work/target-check.c" -o "$work/target-check.o"
 file "$work/target-check.o"
 test "$(xcrun lipo -archs "$work/target-check.o")" = arm64
@@ -164,9 +188,9 @@ if ! env GHC="$boot/bin/ghc" \
     CONF_CC_OPTS_STAGE0="-arch x86_64 -isysroot $host_sdk" \
     CONF_CPP_OPTS_STAGE0="-isysroot $host_sdk" \
     CONF_GCC_LINKER_OPTS_STAGE0="-arch x86_64 -isysroot $host_sdk" \
-    CONF_CC_OPTS_STAGE1="-target arm64-apple-ios15.0 -isysroot $sdk -D_DARWIN_C_SOURCE -Ddarwin_HOST_OS" \
-    CONF_CC_OPTS_STAGE2="-target arm64-apple-ios15.0 -isysroot $sdk -D_DARWIN_C_SOURCE -Ddarwin_HOST_OS" \
-    CONF_GCC_LINKER_OPTS_STAGE1="-isysroot $sdk" CONF_GCC_LINKER_OPTS_STAGE2="-isysroot $sdk" \
+    CONF_CC_OPTS_STAGE1="-D_DARWIN_C_SOURCE -Ddarwin_HOST_OS" \
+    CONF_CC_OPTS_STAGE2="-D_DARWIN_C_SOURCE -Ddarwin_HOST_OS" \
+    CONF_GCC_LINKER_OPTS_STAGE1="" CONF_GCC_LINKER_OPTS_STAGE2="" \
     ./configure --target=aarch64-apple-ios --disable-large-address-space; then
     echo 'GHC configure failed; stopping without retry.' >&2
     if test -f config.log; then cat config.log; fi
@@ -181,8 +205,13 @@ echo 'Configured genuine iOS target with the proven Stage0 SDK flags.'
 
 echo '=== Bootstrap Hadrian offline from verified source archive ==='
 cd "$src/hadrian/bootstrap"
-SDKROOT="$host_sdk" python3 bootstrap.py -w "$boot/bin/ghc" -s "$bootstrap" --no-archive
 hadrian="$src/hadrian/bootstrap/_build/bin/hadrian"
+if [[ -x $hadrian ]]; then
+    echo 'Reusing Hadrian from the pinned Intel/Xcode incremental cache.'
+    test "$(xcrun lipo -archs "$hadrian")" = x86_64
+else
+    SDKROOT="$host_sdk" python3 bootstrap.py -w "$boot/bin/ghc" -s "$bootstrap" --no-archive
+fi
 test -x "$hadrian"
 "$hadrian" --numeric-version
 
