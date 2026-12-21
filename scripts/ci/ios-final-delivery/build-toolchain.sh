@@ -4,7 +4,7 @@ set -x
 
 script_dir=$(cd "$(dirname "$0")" && pwd)
 recipe=$(cd "$script_dir/../ghc963-ios-source-probe" && pwd)
-probe="$recipe/../ios-haskell-probe/Probe.hs"
+probe="$script_dir/Probe.hs"
 export DEVELOPER_DIR=/Applications/Xcode_16.4.app/Contents/Developer
 
 echo '=== Resource and host prerequisite gate ==='
@@ -263,6 +263,11 @@ done < <(find "$src/_build/stage1/lib" -type f -name 'libHSrts*.a')
 test "$rts_count" -gt 0
 test "$threaded_count" -gt 0
 echo "Target RTS archives observed: $rts_count; threaded: $threaded_count"
+
+echo '=== Verify every installed RTS and base Mach-O archive member ==='
+find "$src/_build/stage1/lib" -type f \( -name 'libHSrts*.a' -o -name 'libHSbase*.a' \) \
+    -exec python3 "$script_dir/../../ios/verify-device-archives.py" {} + \
+    | tee "$work/rts-base-archive-verification.log"
 
 mkdir "$work/ffi"
 cp "$probe" "$work/ffi/Probe.hs"

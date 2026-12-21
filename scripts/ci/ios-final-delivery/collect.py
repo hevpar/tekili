@@ -14,7 +14,7 @@ output = runner_temp / "ghc963-stage1-evidence"
 output.mkdir(exist_ok=True)
 repo = Path(__file__).resolve().parents[3]
 previous = repo / "scripts/ci/ghc963-ios-source-probe"
-budget = 120 * 1024 * 1024
+budget = 175 * 1024 * 1024
 records = []
 
 
@@ -51,7 +51,7 @@ for name in ("host-ghc-info.txt", "cross-info.txt", "c-target.txt", "llc-version
              "opt-version.txt", "ffi-build-version.txt", "rts-loadcmds.txt",
              "stage0-original.log", "stage0-corrected.log", "stage0-link.log", "target-clang-argv.log",
              "target-original.rsp", "target-corrected.rsp", "rts-argument-reproduction.log",
-             "rts-argument-corrected.log"):
+             "rts-argument-corrected.log", "rts-base-archive-verification.log"):
     preserve(work / name, f"verification/{name}")
 
 log = runner_temp / "ghc963-stage1.log"
