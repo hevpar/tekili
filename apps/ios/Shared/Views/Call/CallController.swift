@@ -18,7 +18,7 @@ import WebRTC
 // Spec: spec/services/calls.md#CallController
 class CallController: NSObject, CXProviderDelegate, PKPushRegistryDelegate, ObservableObject {
     static let shared = CallController()
-    static let isInChina = SKStorefront().countryCode == "CHN"
+    static let isInChina = false
     static func useCallKit() -> Bool { false }
 
     private let provider = CXProvider(configuration: {
@@ -37,14 +37,9 @@ class CallController: NSObject, CXProviderDelegate, PKPushRegistryDelegate, Obse
     var shouldSuspendChat: Bool = false
     var fulfillOnConnect: CXAnswerCallAction? = nil
 
-    // PKPushRegistry is used from notification service extension
-    private let registry = PKPushRegistry(queue: nil)
-
     override init() {
         super.init()
-        provider.setDelegate(self, queue: nil)
-        registry.delegate = self
-        registry.desiredPushTypes = [.voIP]
+        // No PushKit registration or CallKit provider for the Tor-only build.
     }
 
     func providerDidReset(_ provider: CXProvider) {

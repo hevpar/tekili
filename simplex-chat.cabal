@@ -25,6 +25,11 @@ flag swift
   manual: True
   default: False
 
+flag tekili_ios
+  description: Require the embedded Tor transport in Têkilî iOS builds
+  manual: True
+  default: False
+
 flag client_library
   description: Don't build server- and CLI-related code.
   manual: True
@@ -416,6 +421,8 @@ library
   default-language: Haskell2010
   if flag(swift)
     cpp-options: -DswiftJSON
+  if flag(tekili_ios)
+    cpp-options: -DTEKILI_IOS
   if flag(swift) || os(android)
     cpp-options: -DmobileBuild
   if flag(client_postgres)

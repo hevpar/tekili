@@ -3253,47 +3253,20 @@ func groupChatItemsDeleted(_ user: UserRef, _ groupInfo: GroupInfo, _ chatItemID
 }
 
 func refreshCallInvitations() async throws {
-    let m = ChatModel.shared
-    let callInvitations = try await apiGetCallInvitations()
+    let invitations = try await apiGetCallInvitations()
+    for invitation in invitations { try? await apiRejectCall(invitation.contact) }
     await MainActor.run {
-        m.callInvitations = callsByChat(callInvitations)
-        if let (chatId, ntfAction) = m.ntfCallInvitationAction,
-           let invitation = m.callInvitations.removeValue(forKey: chatId) {
-            m.ntfCallInvitationAction = nil
-            CallController.shared.callAction(invitation: invitation, action: ntfAction)
-        } else if let invitation = callInvitations.last(where: { $0.user.showNotifications }) {
-            activateCall(invitation)
-        }
+        ChatModel.shared.callInvitations.removeAll()
+        ChatModel.shared.ntfCallInvitationAction = nil
     }
 }
 
 func justRefreshCallInvitations() async throws {
-    let callInvitations = try apiGetCallInvitationsSync()
-    await MainActor.run {
-        ChatModel.shared.callInvitations = callsByChat(callInvitations)
-    }
-}
-
-private func callsByChat(_ callInvitations: [RcvCallInvitation]) -> [ChatId: RcvCallInvitation] {
-    callInvitations.reduce(into: [ChatId: RcvCallInvitation]()) {
-        result, inv in result[inv.contact.id] = inv
-    }
+    try await refreshCallInvitations()
 }
 
 func activateCall(_ callInvitation: RcvCallInvitation) {
-    let m = ChatModel.shared
-    logger.debug("reportNewIncomingCall activeCallUUID \(String(describing: m.activeCall?.callUUID)) invitationUUID \(String(describing: callInvitation.callUUID))")
-    if !callInvitation.user.showNotifications || m.activeCall?.callUUID == callInvitation.callUUID { return }
-    CallController.shared.reportNewIncomingCall(invitation: callInvitation) { error in
-        if let error = error {
-            DispatchQueue.main.async {
-                m.callInvitations[callInvitation.contact.id]?.callUUID = nil
-            }
-            logger.error("reportNewIncomingCall error: \(error.localizedDescription)")
-        } else {
-            logger.debug("reportNewIncomingCall success")
-        }
-    }
+    Task { try? await apiRejectCall(callInvitation.contact) }
 }
 
 private struct UserResponse: Decodable {

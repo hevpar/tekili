@@ -45,6 +45,16 @@ struct AdvancedNetworkSettings: View {
     var body: some View {
         VStack {
             List {
+                Section("Tor") {
+                    if let proxy = TekiliTor.shared.proxyAddress {
+                        Text("Connected to embedded Tor")
+                        Text(proxy).foregroundColor(theme.colors.secondary)
+                    } else {
+                        Text("Tor unavailable — network access blocked")
+                    }
+                    Text("Têkilî's proxy and fallback policy are managed by the embedded Tor runtime.")
+                        .font(.callout)
+                }
                 Section {
                     NavigationLink {
                         List {
@@ -68,6 +78,7 @@ struct AdvancedNetworkSettings: View {
                             Text(netCfg.smpProxyMode.label)
                         }
                     }
+                    .disabled(true)
 
                     NavigationLink {
                         List {
@@ -92,6 +103,7 @@ struct AdvancedNetworkSettings: View {
                             Text(netCfg.smpProxyFallback.label)
                         }
                     }
+                    .disabled(true)
 
                     Toggle("Show message status", isOn: $showSentViaProxy)
                 } header: {
@@ -153,6 +165,7 @@ struct AdvancedNetworkSettings: View {
                             .foregroundColor(theme.colors.secondary)
                     }
                 }
+                .disabled(true)
                 .onChange(of: useNetProxy) { useNetProxy in
                     netCfg.socksProxy = useNetProxy && currentNetProxy.valid
                         ? currentNetProxy.toProxyString()
@@ -183,9 +196,10 @@ struct AdvancedNetworkSettings: View {
                     }
                     .frame(height: 36)
                 } footer: {
-                    Text(onionHostsInfo(onionHosts))
+                    Text("Onion hosts are preferred through the embedded Tor connection.")
                         .foregroundColor(theme.colors.secondary)
                 }
+                .disabled(true)
                 .onChange(of: onionHosts) { hosts in
                     if hosts != OnionHosts(netCfg: currentNetCfg) {
                         let (hostMode, requiredHostMode) = hosts.hostMode
@@ -247,7 +261,13 @@ struct AdvancedNetworkSettings: View {
 
                 Section {
                     Button("Reset to defaults") {
-                        updateNetCfgView(NetCfg.defaults, NetworkProxy.def)
+                        var cfg = NetCfg.defaults
+                        cfg.socksProxy = currentNetCfg.socksProxy
+                        cfg.hostMode = .onionViaSocks
+                        cfg.requiredHostMode = false
+                        cfg.smpProxyMode = .always
+                        cfg.smpProxyFallback = .prohibit
+                        updateNetCfgView(cfg, currentNetProxy)
                     }
                     .disabled(netCfg == NetCfg.defaults)
 
@@ -273,7 +293,14 @@ struct AdvancedNetworkSettings: View {
             if cfgLoaded { return }
             cfgLoaded = true
             currentNetCfg = getNetCfg()
-            currentNetProxy = networkProxyDefault.get()
+            var proxy = NetworkProxy.def
+            if let address = TekiliTor.shared.proxyAddress,
+               let port = Int(address.split(separator: ":").last ?? "") {
+                proxy.host = "127.0.0.1"
+                proxy.port = port
+                proxy.auth = .isolate
+            }
+            currentNetProxy = proxy
             updateNetCfgView(currentNetCfg, currentNetProxy)
         }
         .alert(item: $showSettingsAlert) { a in

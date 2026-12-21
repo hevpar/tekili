@@ -54,7 +54,7 @@ import Simplex.Chat.Store.Profiles
 import Simplex.Chat.Types
 import Simplex.Messaging.Agent.Client (agentClientStore)
 import Simplex.Messaging.Agent.Env.SQLite (createAgentStore)
-import Simplex.Messaging.Agent.Protocol (AgentErrorType (..))
+import Simplex.Messaging.Agent.Protocol (AgentErrorType)
 import Simplex.Messaging.Agent.Store.Interface (closeDBStore, reopenDBStore)
 import Simplex.Messaging.Agent.Store.Shared (MigrationConfig (..), MigrationConfirmation (..), MigrationError)
 import qualified Simplex.Messaging.Crypto as C
@@ -67,6 +67,7 @@ import System.Timeout (timeout)
 import qualified URI.ByteString as U
 #if defined(TEKILI_IOS)
 import Data.List (stripPrefix)
+import qualified Simplex.Messaging.Agent.Protocol as AP
 import qualified Simplex.Messaging.Client as MC
 import Simplex.Messaging.Transport.Client (SocksProxyWithAuth)
 import System.Environment (lookupEnv)
@@ -356,7 +357,7 @@ chatMigrateInitKey chatDbOpts keepKey confirm backgroundMode queueSize = runExce
   confirmMigrations <- liftEitherWith (const DBMInvalidConfirmation) $ strDecode $ B.pack confirm
   let opts = mobileChatOpts (removeDbKey chatDbOpts) (fromIntegral queueSize)
 #if defined(TEKILI_IOS)
-  proxy <- liftIO tekiliTorProxy >>= maybe (throwError $ DBMAgentError $ INTERNAL "Têkilî Tor is unavailable") pure
+  proxy <- liftIO tekiliTorProxy >>= maybe (throwError $ DBMAgentError $ AP.INTERNAL "Têkilî Tor is unavailable") pure
   let opts' = opts {coreOptions = (coreOptions opts) {simpleNetCfg = requireTekiliTor proxy defaultSimpleNetCfg}}
       cfg = defaultMobileConfig {chatHooks = defaultChatHooks {preCmdHook = Just (\_ cmd -> pure $ tekiliTorCommand proxy cmd)}}
 #else

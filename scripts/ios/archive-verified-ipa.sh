@@ -13,6 +13,7 @@ expected=$2
 mkdir -p "$3"
 output=$(cd "$3" && pwd)
 test -f "$core"
+test -d "$(dirname "$core")/native-core-licenses"
 printf '%s  %s\n' "$expected" "$core" | shasum -a 256 -c -
 
 work=$(mktemp -d)
@@ -34,7 +35,7 @@ with zipfile.ZipFile(sys.argv[1]) as archive:
         with archive.open(member) as source, (pathlib.Path(sys.argv[2]) / name).open("wb") as target:
             import shutil
             shutil.copyfileobj(source, target)
-    if not {"libffi.a", "libgmp.a", "libgmpxx.a"}.issubset(seen):
+    if not {"libffi.a", "libgmp.a", "libgmpxx.a", "libcrypto.a"}.issubset(seen):
         raise SystemExit("Required genuine device dependencies are absent")
     core = [name for name in seen if name.startswith("libHSsimplex-chat-")]
     if len(core) != 2 or sum("-ghc" in name for name in core) != 1:
@@ -72,6 +73,7 @@ mkdir -p "$app/Frameworks"
 cp -R "$work/frameworks/TorRuntime.framework" "$app/Frameworks/"
 mkdir -p "$app/LicenseNotices"
 cp LICENSE "$app/LicenseNotices/SimpleX-AGPL.txt"
+cp "$(dirname "$core")/native-core-licenses/"* "$app/LicenseNotices/"
 printf 'Corresponding source: https://github.com/hevpar/tekili/tree/%s\n' "$(git rev-parse HEAD)" > "$app/LicenseNotices/SOURCE.txt"
 python3 "$recipe/verify-ipa-app.py" "$app"
 bash "$recipe/tekili-package-ipa.sh" "$app" "$output/Tekili-iOS-7.1.3-unsigned.ipa" \

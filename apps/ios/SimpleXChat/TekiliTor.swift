@@ -10,6 +10,7 @@ public final class TekiliTor: ObservableObject {
     private typealias Start = @convention(c) (UnsafePointer<CChar>) -> Int32
     private typealias Port = @convention(c) () -> Int32
     private var getPort: Port?
+    private var approvedPort: Int32 = 0
     private var handle: UnsafeMutableRawPointer?
     private var timer: Timer?
     private var started = false
@@ -22,7 +23,8 @@ public final class TekiliTor: ObservableObject {
         defer { lock.unlock() }
         guard let getPort else { return nil }
         let current = getPort()
-        return (1...65535).contains(current) ? "127.0.0.1:\(current)" : nil
+        return current == approvedPort && (1...65535).contains(current)
+            ? "127.0.0.1:\(current)" : nil
     }
 
     /// Call from the main thread once per process; Tor's C API does not
@@ -69,6 +71,7 @@ public final class TekiliTor: ObservableObject {
         let current = getPort?() ?? -1
         lock.unlock()
         let value = Int(current)
+        guard port != value else { return }
         if value > 0 {
             // The core reads the authenticated loopback endpoint before it
             // creates any agent client, and keeps that endpoint thereafter.
@@ -83,7 +86,10 @@ public final class TekiliTor: ObservableObject {
         } else {
             unsetenv("TEKILI_TOR_PROXY")
         }
-        if port != value { port = value }
+        lock.lock()
+        approvedPort = current > 0 ? current : 0
+        lock.unlock()
+        port = value
         if value < 0 {
             timer?.invalidate()
             timer = nil
