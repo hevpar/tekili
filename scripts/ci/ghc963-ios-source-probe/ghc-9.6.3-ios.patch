@@ -1,0 +1,52 @@
+--- a/hadrian/src/Oracles/Setting.hs
++++ b/hadrian/src/Oracles/Setting.hs
+@@ -263,7 +263,7 @@
+ isJsTarget = anyTargetArch ["javascript"]
+ 
+ isOsxTarget :: Action Bool
+-isOsxTarget = anyTargetOs ["darwin"]
++isOsxTarget = anyTargetOs ["darwin", "ios"]
+ 
+ -- | Check whether the target architecture setting matches one of the given
+ -- strings.
+--- a/libraries/Cabal/Cabal/src/Distribution/Simple/BuildPaths.hs
++++ b/libraries/Cabal/Cabal/src/Distribution/Simple/BuildPaths.hs
+@@ -259,6 +259,7 @@
+ dllExtension (Platform _arch os)= case os of
+                    Windows -> "dll"
+                    OSX     -> "dylib"
++                   IOS     -> "dylib"
+                    _       -> "so"
+ 
+ -- | Extension for static libraries
+--- a/rts/ReportMemoryMap.c
++++ b/rts/ReportMemoryMap.c
+@@ -14,7 +14,7 @@
+ 
+ #include <string.h>
+ 
+-#if defined(darwin_HOST_OS)
++#if defined(darwin_HOST_OS) && !defined(__ENVIRONMENT_IPHONE_OS_VERSION_MIN_REQUIRED__)
+ #include <mach/mach.h>
+ #include <mach/mach_vm.h>
+ #include <mach/vm_region.h>
+@@ -72,7 +72,7 @@
+     }
+ }
+ 
+-#elif defined(darwin_HOST_OS)
++#elif defined(darwin_HOST_OS) && !defined(__ENVIRONMENT_IPHONE_OS_VERSION_MIN_REQUIRED__)
+ 
+ void reportMemoryMap(void) {
+     // Inspired by MacFUSE /proc implementation
+--- a/libraries/process/cbits/posix/posix_spawn.c
++++ b/libraries/process/cbits/posix/posix_spawn.c
+@@ -135,7 +135,7 @@
+     }
+ 
+     if (workingDirectory) {
+-#if defined(HAVE_posix_spawn_file_actions_addchdir_np)
++#if defined(HAVE_posix_spawn_file_actions_addchdir_np) && !defined(__ENVIRONMENT_IPHONE_OS_VERSION_MIN_REQUIRED__)
+         // N.B. this function is broken on macOS.
+         // See https://github.com/rust-lang/rust/pull/80537.
+         r = posix_spawn_file_actions_addchdir(&fa, workingDirectory);
