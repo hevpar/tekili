@@ -42,6 +42,7 @@ for name in ("TorRuntime", "Info.plist"):
 preserve(runner_temp / "tekili-tor.log", "verification/tor-link.log")
 (output / "source-commit.txt").write_text(os.environ.get("GITHUB_SHA", "") + "\n")
 for path in (previous / "SHA256SUMS", previous / "ghc-9.6.3-ios.patch",
+             Path(__file__).with_name("ghc-23385.patch"),
              Path(__file__).with_name("build-toolchain.sh"), Path(__file__)):
     preserve(path, f"recipe/{path.name}")
 for name in ("config.log", "hadrian/cfg/system.config", "_build/stage1/lib/settings"):

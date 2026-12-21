@@ -127,6 +127,10 @@ echo '=== Apply reviewed GHC 9.6.3 source compatibility patch ==='
 cd "$src"
 patch -p1 --dry-run --fuzz=0 < "$recipe/ghc-9.6.3-ios.patch"
 patch -p1 --fuzz=0 < "$recipe/ghc-9.6.3-ios.patch"
+# Upstream GHC a8f0435fc5516ad978064eeabcc24776b6b86351 fixes #23385:
+# relocate the allocator spinlock declarations without changing locking.
+patch -p1 --dry-run --fuzz=0 < "$script_dir/ghc-23385.patch"
+patch -p1 --fuzz=0 < "$script_dir/ghc-23385.patch"
 for generated in compiler/GHC/Parser.hs compiler/GHC/Cmm/Parser.hs \
     compiler/GHC/Parser/Lexer.hs compiler/GHC/Cmm/Lexer.hs; do
     test -f "$generated"
