@@ -2,6 +2,11 @@ name: ios-toolchain-probe
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - ios-phase2-toolchain
+    paths:
+      - .github/workflows/ios-toolchain-probe.yml
 
 permissions: {}
 
