@@ -69,9 +69,9 @@ public func getGroupContainerDirectory() -> URL {
 // Without any group container the data lives in the app's own Application Support folder.
 private let groupContainerDirectory: URL = {
     let fm = FileManager.default
-    let renamed = Bundle.main.object(forInfoDictionaryKey: "ALTAppGroups") as? [String] ?? []
-    for group in [APP_GROUP_NAME] + renamed {
-        if let url = fm.containerURL(forSecurityApplicationGroupIdentifier: group) { return url }
+    if let group = activeAppGroupName,
+       let url = fm.containerURL(forSecurityApplicationGroupIdentifier: group) {
+        return url
     }
     let dir = fm.urls(for: .applicationSupportDirectory, in: .userDomainMask).first!
         .appendingPathComponent("group", isDirectory: true)

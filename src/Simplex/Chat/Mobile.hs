@@ -54,7 +54,7 @@ import Simplex.Chat.Store.Profiles
 import Simplex.Chat.Types
 import Simplex.Messaging.Agent.Client (agentClientStore)
 import Simplex.Messaging.Agent.Env.SQLite (createAgentStore)
-import Simplex.Messaging.Agent.Protocol (AgentErrorType)
+import Simplex.Messaging.Agent.Protocol (AgentErrorType (..))
 import Simplex.Messaging.Agent.Store.Interface (closeDBStore, reopenDBStore)
 import Simplex.Messaging.Agent.Store.Shared (MigrationConfig (..), MigrationConfirmation (..), MigrationError)
 import qualified Simplex.Messaging.Crypto as C
@@ -65,6 +65,13 @@ import Simplex.Messaging.Util (catchAll, liftEitherWith, safeDecodeUtf8)
 import System.IO (utf8)
 import System.Timeout (timeout)
 import qualified URI.ByteString as U
+#if defined(TEKILI_IOS)
+import Data.List (stripPrefix)
+import qualified Simplex.Messaging.Client as MC
+import Simplex.Messaging.Transport.Client (SocksProxyWithAuth)
+import System.Environment (lookupEnv)
+import Text.Read (readMaybe)
+#endif
 #if !defined(dbPostgres)
 import Data.ByteArray (ScrubbedBytes)
 import Database.SQLite.Simple (SQLError (..))
@@ -347,15 +354,23 @@ chatMigrateInitKey :: ChatDbOpts -> Bool -> String -> Bool -> Int -> IO (Either 
 chatMigrateInitKey chatDbOpts keepKey confirm backgroundMode queueSize = runExceptT $ do
   unless (queueSize > 0) $ throwError DBMInvalidQueueSize
   confirmMigrations <- liftEitherWith (const DBMInvalidConfirmation) $ strDecode $ B.pack confirm
+  let opts = mobileChatOpts (removeDbKey chatDbOpts) (fromIntegral queueSize)
+#if defined(TEKILI_IOS)
+  proxy <- liftIO tekiliTorProxy >>= maybe (throwError $ DBMAgentError $ INTERNAL "Têkilî Tor is unavailable") pure
+  let opts' = opts {coreOptions = (coreOptions opts) {simpleNetCfg = requireTekiliTor proxy defaultSimpleNetCfg}}
+      cfg = defaultMobileConfig {chatHooks = defaultChatHooks {preCmdHook = Just (\_ cmd -> pure $ tekiliTorCommand proxy cmd)}}
+#else
+  let opts' = opts
+      cfg = defaultMobileConfig
+#endif
   let migrationConfig = MigrationConfig confirmMigrations (Just "")
   chatStore <- migrate createChatStore (toDBOpts chatDbOpts chatSuffix keepKey chatDBFunctions) migrationConfig
   agentStore <- migrate createAgentStore (toDBOpts chatDbOpts agentSuffix keepKey []) migrationConfig
-  ExceptT $ initialize chatStore ChatDatabase {chatStore, agentStore}
+  ExceptT $ initialize chatStore ChatDatabase {chatStore, agentStore} opts' cfg
   where
-    opts = mobileChatOpts (removeDbKey chatDbOpts) (fromIntegral queueSize)
-    initialize st db = do
+    initialize st db opts cfg = do
       user_ <- liftIO $ getActiveUser_ st
-      first DBMAgentError <$> newChatController db user_ defaultMobileConfig opts backgroundMode
+      first DBMAgentError <$> newChatController db user_ cfg opts backgroundMode
     migrate createStore dbOpts confirmMigrations =
       ExceptT $
         (first (DBMErrorMigration errDbStr) <$> createStore dbOpts confirmMigrations)
@@ -372,6 +387,71 @@ chatMigrateInitKey chatDbOpts keepKey confirm backgroundMode queueSize = runExce
 #endif
         dbError :: Show e => e -> Either DBMigrationResult DBStore
         dbError e = Left . DBMErrorSQL errDbStr $ show e
+
+#if defined(TEKILI_IOS)
+foreign export ccall "chat_tekili_tor_policy_ready" cTekiliTorPolicyReady :: IO CInt
+
+-- This exported check uses the same policy parser as controller creation.
+-- Linking an unmodified core will fail because this symbol is absent.
+cTekiliTorPolicyReady :: IO CInt
+cTekiliTorPolicyReady = maybe 0 (const 1) <$> tekiliTorProxy
+
+-- The native Tor controller publishes its authenticated loopback listener
+-- before opening the database. Never default to a direct network route.
+tekiliTorProxy :: IO (Maybe SocksProxyWithAuth)
+tekiliTorProxy = do
+  address_ <- lookupEnv "TEKILI_TOR_PROXY"
+  pure $ do
+    address <- address_
+    portString <- stripPrefix "127.0.0.1:" address
+    port <- readMaybe @Int portString
+    guard (port > 0 && port <= 65535)
+    either (const Nothing) Just $ strDecode $ B.pack address
+
+requireTekiliTor :: SocksProxyWithAuth -> SimpleNetCfg -> SimpleNetCfg
+requireTekiliTor proxy cfg =
+  cfg
+    { socksProxy = Just proxy,
+      socksMode = MC.SMAlways,
+      hostMode = MC.HMOnionViaSocks,
+      requiredHostMode = False,
+      smpProxyMode_ = Just MC.SPMAlways,
+      smpProxyFallback_ = Just MC.SPFProhibit
+    }
+
+-- This existing hook is applied to parsed local commands, including console
+-- commands. Force the same proxy on every network update. Calls and desktop
+-- remote control can open non-SOCKS sockets, so they are unavailable.
+tekiliTorCommand :: SocksProxyWithAuth -> ChatCommand -> Either (Either ChatError ChatResponse) ChatCommand
+tekiliTorCommand proxy = \case
+  APISetNetworkConfig cfg ->
+    Right $
+      APISetNetworkConfig
+        cfg
+          { MC.socksProxy = Just proxy,
+            MC.socksMode = MC.SMAlways,
+            MC.hostMode = MC.HMOnionViaSocks,
+            MC.requiredHostMode = False,
+            MC.smpProxyMode = MC.SPMAlways,
+            MC.smpProxyFallback = MC.SPFProhibit
+          }
+  SetNetworkConfig cfg -> Right $ SetNetworkConfig $ requireTekiliTor proxy cfg
+  APISendCallInvitation {} -> prohibited
+  SendCallInvitation {} -> prohibited
+  APISendCallOffer {} -> prohibited
+  APISendCallAnswer {} -> prohibited
+  APISendCallExtraInfo {} -> prohibited
+  StartRemoteHost {} -> prohibited
+  SwitchRemoteHost {} -> prohibited
+  ConnectRemoteCtrl {} -> prohibited
+  FindKnownRemoteCtrl -> prohibited
+  ConfirmRemoteCtrl {} -> prohibited
+  VerifyRemoteCtrlSession {} -> prohibited
+  DebugEvent {} -> prohibited
+  cmd -> Right cmd
+  where
+    prohibited = Left $ chatCmdError "Disabled by Têkilî's Tor-only network policy"
+#endif
 
 chatCloseStore :: ChatController -> IO String
 chatCloseStore ChatController {chatStore, smpAgent} = handleErr $ do

@@ -338,6 +338,9 @@ func apiDeleteUser(_ userId: Int64, _ delSMPQueues: Bool, viewPwd: String?) asyn
 }
 
 func apiStartChat(ctrl: chat_ctrl? = nil) throws -> Bool {
+    guard TekiliTor.shared.proxyAddress != nil else {
+        throw ChatError.error(errorType: .commandError(message: "Têkilî Tor is unavailable"))
+    }
     let r: ChatResponse0 = try chatSendCmdSync(.startChat(mainApp: true, enableSndFiles: true), ctrl: ctrl)
     switch r {
     case .chatStarted: return true
@@ -2990,10 +2993,8 @@ func processReceivedMsg(_ res: ChatEvent) async {
             await chatItemSimpleUpdate(user, aChatItem)
         }
     case let .callInvitation(invitation):
-        await MainActor.run {
-            m.callInvitations[invitation.contact.id] = invitation
-        }
-        activateCall(invitation)
+        // WebRTC would create sockets outside the Tor SOCKS connection.
+        try? await apiRejectCall(invitation.contact)
     case let .callOffer(_, contact, callType, offer, sharedKey, askConfirmation):
         await withCall(contact) { call in
             await MainActor.run {

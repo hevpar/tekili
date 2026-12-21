@@ -11,7 +11,7 @@ import Foundation
 import BackgroundTasks
 import SimpleXChat
 
-private let receiveTaskId = "chat.simplex.app.receive"
+private let receiveTaskId = "chat.tekili.app.receive"
 
 // TCP timeout + 2 sec
 private let waitForMessages: TimeInterval = 6
@@ -44,6 +44,7 @@ class BGManager {
 
     // Spec: spec/services/notifications.md#schedule
     func schedule(interval: TimeInterval? = nil) {
+        guard TekiliTor.shared.proxyAddress != nil else { return }
         if !ChatModel.shared.ntfEnableLocal {
             logger.debug("BGManager.schedule: disabled")
             return
@@ -72,6 +73,10 @@ class BGManager {
 
     // Spec: spec/services/notifications.md#handleRefresh
     private func handleRefresh(_ task: BGAppRefreshTask) {
+        guard TekiliTor.shared.proxyAddress != nil else {
+            task.setTaskCompleted(success: false)
+            return
+        }
         if !ChatModel.shared.ntfEnableLocal {
             logger.debug("BGManager.handleRefresh: disabled")
             return

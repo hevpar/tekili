@@ -10,7 +10,7 @@ import Foundation
 import Security
 
 private let ACCESS_POLICY: CFString = kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
-private let ACCESS_GROUP: String = "5NN7GUYB6T.chat.simplex.app"
+private let KEYCHAIN_SERVICE = "chat.tekili.app"
 private let DATABASE_PASSWORD_ITEM: String = "databasePassword"
 private let APP_PASSWORD_ITEM: String = "appPassword"
 private let SELF_DESTRUCT_PASSWORD_ITEM: String = "selfDestructPassword"
@@ -112,8 +112,8 @@ private func baseItemQuery(forKey key: String) -> [NSString : AnyObject] {
     var query = [NSString : AnyObject]()
     query[kSecClass] = kSecClassGenericPassword
     query[kSecAttrAccount] = key as AnyObject?
-    #if TARGET_OS_IOS && !TARGET_OS_SIMULATOR
-        query[kSecAttrAccessGroup] = ACCESS_GROUP
-    #endif
+    // Let the OS choose the application's provisioned default Keychain group.
+    // This works with personal-team re-signing without using another team's ID.
+    query[kSecAttrService] = KEYCHAIN_SERVICE as AnyObject
     return query
 }

@@ -145,7 +145,7 @@ final class BadgeStore: ObservableObject {
     // of an Apple ID that subscribed before into the earlier one, which core resumes only for the profile it retired
     @Published private(set) var priorSubscriptions: Set<String>? = nil
     // right from the first frame, and confirmed by readEnvironment on iOS 16
-    @Published private(set) var servedByAppStore = appStoreReceiptIsProduction
+    @Published private(set) var servedByAppStore = false
     // the sweep has no buyer waiting and runs at four triggers, so a failure that cannot clear is told once a run
     private var sweepFailureShown = false
     private var transactionUpdates: Task<Void, Never>? = nil
@@ -222,6 +222,7 @@ final class BadgeStore: ObservableObject {
 
     // iOS 16 includes the environment in the app transaction
     func readEnvironment() async {
+        guard servedByAppStore else { return }
         if #available(iOS 16.0, *) {
             if let verification = try? await AppTransaction.shared,
                case .verified(let appTransaction) = verification {
@@ -232,6 +233,7 @@ final class BadgeStore: ObservableObject {
     }
 
     func load() async {
+        guard servedByAppStore else { await MainActor.run { state = .failed }; return }
         guard await startLoading() else { return }
         do {
             let loaded = try await Product.products(for: badgeProductIds)
@@ -257,6 +259,7 @@ final class BadgeStore: ObservableObject {
 
     // A purchase has its core record before the store charges, and every store outcome reaches it.
     func purchase(_ level: BadgeLevel, _ period: BadgePeriod) async throws -> BadgePurchaseOutcome {
+        guard servedByAppStore else { throw BadgeStoreError.productUnavailable(productId: badgeProductId(level, period)) }
         let productId = badgeProductId(level, period)
         guard let product = await MainActor.run(body: { products[productId] }) else {
             throw BadgeStoreError.productUnavailable(productId: productId)
@@ -346,6 +349,7 @@ final class BadgeStore: ObservableObject {
     }
 
     func storePurchaseCredited(_ user: UserRef, _ invoiceId: String) async {
+        guard servedByAppStore else { return }
         await MainActor.run {
             // an open badges screen is the notice only for the active profile, whose badge it shows
             if !active(user) || !badgesViewShown { showBadgeAddedAlert(user) }
@@ -354,6 +358,7 @@ final class BadgeStore: ObservableObject {
     }
 
     func storePurchaseRefused(_ user: UserRef, _ invoiceId: String, _ refusal: BadgeIssueFailure) async {
+        guard servedByAppStore else { return }
         await MainActor.run {
             if active(user) && openStorePurchases(user.userId).contains(where: { $0.invoiceId == invoiceId }) {
                 showAlert(refusal.purchaseAlertTitle, message: refusal.purchaseText)
@@ -381,6 +386,7 @@ final class BadgeStore: ObservableObject {
 
     // at launch, on return to the foreground and on a profile switch, never on a timer
     func presentUnfinished() async {
+        guard servedByAppStore else { await loadCurrentBadgeState(); return }
         await listenForTransactions()
         for await verification in Transaction.unfinished {
             await reconcileListed(verification)
@@ -436,6 +442,7 @@ final class BadgeStore: ObservableObject {
     // The service asks the store only once the paid period ends, so a cancellation or a failed charge before
     // then is seen only here. Sent with the latest transaction, which names the subscription as its first one did.
     func reportSubscriptionStates() async {
+        guard servedByAppStore else { return }
         guard !(await subscriptionOriginalIds()).isEmpty else { return }
         await load()
         guard let subscription = await MainActor.run(body: { products.values.first { $0.type == .autoRenewable }?.subscription }) else { return }
@@ -458,6 +465,7 @@ final class BadgeStore: ObservableObject {
     }
 
     func manageSubscriptions() async {
+        guard servedByAppStore else { return }
         let scene = await MainActor.run {
             UIApplication.shared.connectedScenes
                 .compactMap { $0 as? UIWindowScene }
@@ -479,6 +487,7 @@ final class BadgeStore: ObservableObject {
     // Hands over as restored whatever the store lists, so this profile claims it, also from another install or profile.
     // Answers whether a badge is shown, or a purchase is being added or awaits approval, afterwards.
     func restorePurchases() async throws -> Bool {
+        guard servedByAppStore else { throw BadgeStoreError.productUnavailable(productId: "StoreKit") }
         try await AppStore.sync()
         var handOverError: Error? = nil
         var handedOver: Set<UInt64> = []

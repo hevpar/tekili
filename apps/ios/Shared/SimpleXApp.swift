@@ -17,6 +17,7 @@ let logger = Logger()
 struct SimpleXApp: App {
     @UIApplicationDelegateAdaptor(AppDelegate.self) var appDelegate
     @StateObject private var chatModel = ChatModel.shared
+    @StateObject private var tor = TekiliTor.shared
     @ObservedObject var alertManager = AlertManager.shared
 
     @Environment(\.scenePhase) var scenePhase
@@ -37,6 +38,8 @@ struct SimpleXApp: App {
 
     var body: some Scene {
         WindowGroup {
+            Group {
+            if tor.port > 0 {
             // contentAccessAuthenticationExtended has to be passed to ContentView on view initialization,
             // so that it's computed by the time view renders, and not on event after rendering
             ContentView(contentAccessAuthenticationExtended: !authenticationExpired())
@@ -120,6 +123,20 @@ struct SimpleXApp: App {
                         break
                     }
                 }
+            } else {
+                VStack(spacing: 16) {
+                    if tor.port == 0 { ProgressView() }
+                    Text(tor.port == 0 ? "Connecting to Tor…" : "Tor is unavailable")
+                        .font(.headline)
+                    Text(tor.port == 0
+                         ? "Chat will start after Tor connects."
+                         : "Network access is blocked. Close and reopen Têkilî to try again.")
+                        .multilineTextAlignment(.center)
+                }
+                .padding()
+            }
+            }
+            .onAppear { tor.start() }
         }
     }
 

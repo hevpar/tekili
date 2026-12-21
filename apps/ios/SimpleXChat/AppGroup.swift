@@ -66,9 +66,23 @@ public let GROUP_DEFAULT_PQ_EXPERIMENTAL_ENABLED = "pqExperimentalEnabled" // no
 public let GROUP_DEFAULT_ONE_HAND_UI = "oneHandUI"
 public let GROUP_DEFAULT_CHAT_BOTTOM_BAR = "chatBottomBar"
 
-public let APP_GROUP_NAME = "group.chat.simplex.app"
+public let APP_GROUP_NAME = "group.chat.tekili.app"
 
-public let groupDefaults = UserDefaults(suiteName: APP_GROUP_NAME)!
+// Personal-team installers can rename the group or omit its entitlement.
+// Select the same accessible group for preferences and database files.
+let activeAppGroupName: String? = {
+    let renamed = Bundle.main.object(forInfoDictionaryKey: "ALTAppGroups") as? [String] ?? []
+    return ([APP_GROUP_NAME] + renamed).first {
+        FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: $0) != nil
+    }
+}()
+
+public let groupDefaults: UserDefaults = {
+    if let group = activeAppGroupName, let defaults = UserDefaults(suiteName: group) {
+        return defaults
+    }
+    return UserDefaults.standard
+}()
 
 public let groupAppDefaults: [String: Any] = [
     GROUP_DEFAULT_NTF_ENABLE_LOCAL: false,
@@ -95,7 +109,7 @@ public let groupAppDefaults: [String: Any] = [
     GROUP_DEFAULT_INITIAL_RANDOM_DB_PASSPHRASE: false,
     GROUP_DEFAULT_APP_LOCAL_AUTH_ENABLED: true,
     GROUP_DEFAULT_ALLOW_SHARE_EXTENSION: false,
-    GROUP_DEFAULT_PRIVACY_LINK_PREVIEWS: true,
+    GROUP_DEFAULT_PRIVACY_LINK_PREVIEWS: false,
     GROUP_DEFAULT_PRIVACY_LINK_PREVIEWS_SHOW_ALERT: true,
     GROUP_DEFAULT_PRIVACY_SANITIZE_LINKS: false,
     GROUP_DEFAULT_PRIVACY_ACCEPT_IMAGES: true,
@@ -104,7 +118,7 @@ public let groupAppDefaults: [String: Any] = [
     GROUP_DEFAULT_PRIVACY_ASK_TO_APPROVE_RELAYS: true,
     GROUP_DEFAULT_PROFILE_IMAGE_CORNER_RADIUS: defaultProfileImageCorner,
     GROUP_DEFAULT_CONFIRM_DB_UPGRADES: false,
-    GROUP_DEFAULT_CALL_KIT_ENABLED: true,
+    GROUP_DEFAULT_CALL_KIT_ENABLED: false,
     GROUP_DEFAULT_PQ_EXPERIMENTAL_ENABLED: false,
     GROUP_DEFAULT_ONE_HAND_UI: true,
     GROUP_DEFAULT_CHAT_BOTTOM_BAR: true
@@ -358,12 +372,12 @@ public class Default<T> {
 }
 
 public func getNetCfg() -> NetCfg {
-    let socksProxy = groupDefaults.string(forKey: GROUP_DEFAULT_NETWORK_SOCKS_PROXY)
-    let onionHosts = networkUseOnionHostsGroupDefault.get()
-    let (hostMode, requiredHostMode) = onionHosts.hostMode
+    let socksProxy = TekiliTor.shared.proxyAddress
+    let hostMode = HostMode.onionViaSocks
+    let requiredHostMode = false
     let sessionMode = networkSessionModeGroupDefault.get()
-    let smpProxyMode = networkSMPProxyModeGroupDefault.get()
-    let smpProxyFallback = networkSMPProxyFallbackGroupDefault.get()
+    let smpProxyMode = SMPProxyMode.always
+    let smpProxyFallback = SMPProxyFallback.prohibit
     let smpWebPortServers = networkSMPWebPortServersDefault.get()
     let tcpConnectTimeout = NetworkTimeout(
             backgroundTimeout: groupDefaults.integer(forKey: GROUP_DEFAULT_NETWORK_TCP_CONNECT_TIMEOUT_BACKGROUND),

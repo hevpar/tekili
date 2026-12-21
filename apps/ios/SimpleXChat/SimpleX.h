@@ -13,6 +13,7 @@
 #include "objc.h"
 
 extern void hs_init(int argc, char **argv[]);
+extern int chat_tekili_tor_policy_ready(void);
 
 typedef void* chat_ctrl;
 

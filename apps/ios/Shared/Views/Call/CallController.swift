@@ -19,7 +19,7 @@ import WebRTC
 class CallController: NSObject, CXProviderDelegate, PKPushRegistryDelegate, ObservableObject {
     static let shared = CallController()
     static let isInChina = SKStorefront().countryCode == "CHN"
-    static func useCallKit() -> Bool { !isInChina && callKitEnabledGroupDefault.get() }
+    static func useCallKit() -> Bool { false }
 
     private let provider = CXProvider(configuration: {
         let configuration = CXProviderConfiguration()
@@ -349,39 +349,12 @@ class CallController: NSObject, CXProviderDelegate, PKPushRegistryDelegate, Obse
     }
 
     func startCall(_ contact: Contact, _ media: CallMediaType) {
-        logger.debug("CallController.startCall")
-        let callUUID = callManager.newOutgoingCall(contact, media)
-        guard let uuid = UUID(uuidString: callUUID) else {
-            return
-        }
-        if CallController.useCallKit() {
-            let handle = CXHandle(type: .generic, value: contact.id)
-            let action = CXStartCallAction(call: uuid, handle: handle)
-            action.isVideo = media == .video
-            requestTransaction(with: action) {
-                let update = CXCallUpdate()
-                update.remoteHandle = CXHandle(type: .generic, value: contact.id)
-                update.hasVideo = media == .video
-                update.localizedCallerName = contact.displayName
-                self.provider.reportCall(with: uuid, updated: update)
-            }
-        } else if callManager.startOutgoingCall(callUUID: callUUID) {
-            logger.debug("CallController.startCall: call started")
-        } else {
-            logger.error("CallController.startCall: no active call")
-        }
+        showAlert("Calls unavailable", message: "WebRTC calls cannot use Têkilî's Tor-only connection.")
     }
 
     func answerCall(invitation: RcvCallInvitation) {
-        logger.debug("CallController: answering a call")
-        if CallController.useCallKit(), let callUUID = invitation.callUUID, let uuid = UUID(uuidString: callUUID) {
-            requestTransaction(with: CXAnswerCallAction(call: uuid))
-        } else {
-            callManager.answerIncomingCall(invitation: invitation)
-        }
-        if invitation.contact.id == self.activeCallInvitation?.contact.id {
-            self.activeCallInvitation = nil
-        }
+        Task { try? await apiRejectCall(invitation.contact) }
+        showAlert("Calls unavailable", message: "WebRTC calls cannot use Têkilî's Tor-only connection.")
     }
 
     func endCall(callUUID: String) {

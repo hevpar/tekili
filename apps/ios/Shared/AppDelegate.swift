@@ -15,7 +15,8 @@ import SwiftUI
 class AppDelegate: NSObject, UIApplicationDelegate {
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey : Any]? = nil) -> Bool {
         logger.debug("AppDelegate: didFinishLaunchingWithOptions")
-        application.registerForRemoteNotifications()
+        // Personal-team packages have no APNs entitlement. The embedded
+        // Tor session is the only supported route for Têkilî traffic.
         removePasscodesIfReinstalled()
         prepareForLaunch()
         deleteOldChatArchive()

@@ -1,0 +1,71 @@
+name: ios-delivery
+
+on:
+  push:
+    branches:
+      - ios-phase2-toolchain
+    paths:
+      - .github/workflows/ios-delivery.yml
+      - scripts/ci/ios-delivery/**
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  tor-runtime:
+    if: github.ref == 'refs/heads/ios-phase2-toolchain'
+    runs-on: macos-15-intel
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Build genuine iOS Tor runtime with hidden crypto dependency symbols
+        env:
+          DEVELOPER_DIR: /Applications/Xcode_16.4.app/Contents/Developer
+        shell: bash
+        run: |
+          set -o pipefail
+          xcodebuild -version
+          test "$(xcrun --sdk iphoneos --show-sdk-version)" = 18.5
+          bash scripts/ios/prepare-embedded-tor.sh "$RUNNER_TEMP/tekili-frameworks" 2>&1 | tee "$RUNNER_TEMP/tekili-tor.log"
+      - name: Preserve Tor link output
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: tekili-tor-link-evidence
+          path: |
+            ${{ runner.temp }}/tekili-tor.log
+            ${{ runner.temp }}/tekili-frameworks/TorRuntime.framework/
+          retention-days: 7
+          if-no-files-found: warn
+          compression-level: 1
+  source-toolchain:
+    if: github.ref == 'refs/heads/ios-phase2-toolchain'
+    runs-on: macos-15-intel
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Build corrected GHC and verify FFI and Template Haskell
+        timeout-minutes: 82
+        shell: bash
+        run: |
+          set -o pipefail
+          bash scripts/ci/ios-delivery/build-toolchain.sh 2>&1 | tee "$RUNNER_TEMP/ghc963-stage1.log"
+      - name: Preserve compiler evidence
+        if: always()
+        timeout-minutes: 3
+        run: python3 scripts/ci/ios-delivery/collect.py
+      - name: Upload compiler evidence
+        if: always()
+        timeout-minutes: 4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: ghc963-ios-delivery-evidence
+          path: ${{ runner.temp }}/ghc963-stage1-evidence/
+          retention-days: 7
+          compression-level: 1
+          if-no-files-found: warn
