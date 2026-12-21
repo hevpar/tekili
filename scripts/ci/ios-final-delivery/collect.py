@@ -48,7 +48,7 @@ for name in ("config.log", "hadrian/cfg/system.config", "_build/stage1/lib/setti
     preserve(src / name, f"configuration/{Path(name).name}")
 for name in ("host-ghc-info.txt", "cross-info.txt", "c-target.txt", "llc-version.txt",
              "opt-version.txt", "ffi-build-version.txt", "rts-loadcmds.txt",
-             "stage0-original.log", "stage0-corrected.log", "stage0-link.log"):
+             "stage0-original.log", "stage0-corrected.log", "stage0-link.log", "target-clang-argv.log"):
     preserve(work / name, f"verification/{name}")
 
 log = runner_temp / "ghc963-stage1.log"

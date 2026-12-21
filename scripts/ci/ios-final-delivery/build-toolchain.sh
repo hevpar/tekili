@@ -2,7 +2,8 @@
 set -euo pipefail
 set -x
 
-recipe=$(cd "$(dirname "$0")/../ghc963-ios-source-probe" && pwd)
+script_dir=$(cd "$(dirname "$0")" && pwd)
+recipe=$(cd "$script_dir/../ghc963-ios-source-probe" && pwd)
 probe="$recipe/../ios-haskell-probe/Probe.hs"
 export DEVELOPER_DIR=/Applications/Xcode_16.4.app/Contents/Developer
 
@@ -33,14 +34,15 @@ test "$memory_bytes" -ge 8589934592 || {
 sysctl -n hw.ncpu hw.memsize
 
 work="${RUNNER_TEMP}/ghc963-stage1"
-mkdir "$work"
-mkdir "$work/downloads" "$work/toolchain"
+mkdir -p "$work/downloads" "$work/toolchain"
 cd "$work/downloads"
 
 fetch() {
     local url=$1 filename=$2
-    curl --fail --location --silent --show-error --connect-timeout 30 \
-        --max-time 480 --output "$filename" "$url"
+    if [[ ! -f $filename ]]; then
+        curl --fail --location --silent --show-error --connect-timeout 30 \
+            --max-time 480 --output "$filename" "$url"
+    fi
     awk -v file="$filename" '$2 == file {print}' "$recipe/SHA256SUMS" | shasum -a 256 -c -
 }
 
@@ -137,10 +139,10 @@ target_cc="$work/toolchain/aarch64-apple-ios-clang"
 target_cxx="$work/toolchain/aarch64-apple-ios-clang++"
 # Append the deployment target after configure-supplied flags, so a versionless
 # --target cannot override the iOS 15.0 setting. Keep the actual SDK sysroot.
-printf '#!/bin/sh\nexec "%s" "$@" -target arm64-apple-ios15.0 -isysroot "%s"\n' \
-    "$llvm/bin/clang" "$sdk" > "$target_cc"
-printf '#!/bin/sh\nexec "%s" "$@" -target arm64-apple-ios15.0 -isysroot "%s"\n' \
-    "$llvm/bin/clang++" "$sdk" > "$target_cxx"
+printf '#!/bin/bash\nexec /bin/bash "%s" "%s" "%s" "$@" -target arm64-apple-ios15.0 -isysroot "%s"\n' \
+    "$script_dir/trace-clang.sh" "$work/target-clang-argv.log" "$llvm/bin/clang" "$sdk" > "$target_cc"
+printf '#!/bin/bash\nexec /bin/bash "%s" "%s" "%s" "$@" -target arm64-apple-ios15.0 -isysroot "%s"\n' \
+    "$script_dir/trace-clang.sh" "$work/target-clang-argv.log" "$llvm/bin/clang++" "$sdk" > "$target_cxx"
 chmod +x "$target_cc" "$target_cxx"
 cat "$target_cc" "$target_cxx"
 printf 'int ios_target_check(void) { return 1; }\n' > "$work/target-check.c"
@@ -171,6 +173,7 @@ if ! env GHC="$boot/bin/ghc" \
     exit 1
 fi
 grep -Ei 'target-(platform|arch|os)|cross-compiling|llvm-target|LLVM' hadrian/cfg/system.config
+grep -Ei 'cc-args|cpp-args|gcc-linker-opts|cc-command' hadrian/cfg/system.config || true
 
 grep -Eq '^target-platform[[:space:]]*=[[:space:]]*aarch64-apple-ios$' hadrian/cfg/system.config
 grep -Eq '^cross-compiling[[:space:]]*=[[:space:]]*YES$' hadrian/cfg/system.config
