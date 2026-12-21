@@ -1,0 +1,76 @@
+name: ios-final-delivery
+
+on:
+  push:
+    branches:
+      - ios-phase2-toolchain
+    paths:
+      - .github/workflows/ios-final-delivery.yml
+      - scripts/ci/ios-final-delivery/**
+
+permissions:
+  contents: read
+
+jobs:
+  device-ipa:
+    runs-on: macos-15-intel
+    timeout-minutes: 300
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_16.4.app/Contents/Developer
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Build genuine iOS GHC and gate on FFI and Template Haskell
+        timeout-minutes: 90
+        shell: bash
+        run: |
+          set -o pipefail
+          bash scripts/ci/ios-final-delivery/build-toolchain.sh 2>&1 | tee "$RUNNER_TEMP/ghc963-stage1.log"
+      - name: Preserve compiler evidence
+        if: always()
+        timeout-minutes: 3
+        run: python3 scripts/ci/ios-final-delivery/collect.py
+      - name: Upload compiler evidence
+        if: always()
+        timeout-minutes: 4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: ghc963-ios-final-evidence
+          path: ${{ runner.temp }}/ghc963-stage1-evidence/
+          retention-days: 7
+          compression-level: 1
+          if-no-files-found: warn
+      - name: Build real iPhoneOS SimpleX core from this commit
+        timeout-minutes: 150
+        shell: bash
+        run: |
+          set -o pipefail
+          bash scripts/ios/build-core-ios.sh "$RUNNER_TEMP/ghc963-stage1" "$RUNNER_TEMP/core/core.zip" 2>&1 | tee "$RUNNER_TEMP/core-build.log"
+      - name: Archive and validate re-signable IPA
+        timeout-minutes: 45
+        shell: bash
+        run: |
+          set -o pipefail
+          digest=$(shasum -a 256 "$RUNNER_TEMP/core/core.zip" | awk '{print $1}')
+          bash scripts/ios/archive-verified-ipa.sh "$RUNNER_TEMP/core/core.zip" "$digest" "$RUNNER_TEMP/ipa" 2>&1 | tee "$RUNNER_TEMP/ipa-build.log"
+      - name: Upload verified IPA and checksum
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: Tekili-iOS-7.1.3-unsigned
+          path: |
+            ${{ runner.temp }}/ipa/Tekili-iOS-7.1.3-unsigned.ipa
+            ${{ runner.temp }}/ipa/SHA256SUMS
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0
+      - name: Preserve core and archive logs
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: tekili-final-build-logs
+          path: |
+            ${{ runner.temp }}/core-build.log
+            ${{ runner.temp }}/ipa-build.log
+          if-no-files-found: ignore
+          retention-days: 7
