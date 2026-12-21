@@ -1,0 +1,26 @@
+name: ghc963-ios-stage0-probe
+
+on:
+  push:
+    branches:
+      - ios-phase2-toolchain
+    paths:
+      - .github/workflows/ghc963-ios-stage0-probe.yml
+      - scripts/ci/ghc963-ios-stage0-probe/**
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  configure:
+    if: github.ref == 'refs/heads/ios-phase2-toolchain'
+    runs-on: macos-15-intel
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Diagnose original Stage0 C99 and verify configure
+        shell: bash
+        run: bash scripts/ci/ghc963-ios-stage0-probe/configure.sh
