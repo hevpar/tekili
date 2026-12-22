@@ -36,6 +36,10 @@ if [[ ! -f "$llvm_archive" ]]; then
 fi
 printf '%s  %s\n' d16b6d536364c5bec6583d12dd7e6cf841b9f508c4430d9ee886726bd9983f1c "$llvm_archive" | shasum -a 256 -c -
 tar -xJf "$llvm_archive" -C "$root"
+for tool in clang llc opt; do
+    arch -x86_64 "$root/$llvm_name/bin/$tool" --version | tee "$out/llvm-$tool-version.txt"
+    grep -Eq 'version 15\.0\.7([^0-9]|$)' "$out/llvm-$tool-version.txt"
+done
 mkdir -p "$root/toolchain"
 for driver in clang clang++; do
     printf '#!/bin/sh\nexec "%s" "$@" -target arm64-apple-ios15.0 -isysroot "%s"\n' \

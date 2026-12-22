@@ -5,6 +5,8 @@ workflows:
     max_build_duration: 10
     environment:
       xcode: '16.4'
+      groups:
+        - tekili_toolchain_read
     # No triggering events: start this workflow manually in Codemagic.
     scripts:
       - name: Check macOS, Xcode, Intel execution and ARM64 iPhoneOS SDK
@@ -91,6 +93,12 @@ workflows:
               exit 1
           fi
           echo 'CODEMAGIC_ENVIRONMENT_PREFLIGHT_PASS'
+          umask 077
+          input_dir=$(mktemp -d "${TMPDIR:-/tmp}/tekili-toolchain.XXXXXX")
+          python3 scripts/ci/ios-codemagic/fetch-inputs.py "$input_dir"
+          unset TEKILI_ARTIFACT_READ_TOKEN
+          export TEKILI_TOOLCHAIN_ARCHIVE="$input_dir/ghc963-ios15-intel-runner-toolchain.zip"
+          export TEKILI_LLVM_ARCHIVE="$input_dir/clang+llvm-15.0.7-x86_64-apple-darwin21.0.tar.xz"
           bash scripts/ci/ios-codemagic/relocate-probe.sh "$out" "$sdk_path"
     artifacts:
       - .tekili-ios-preflight/**
