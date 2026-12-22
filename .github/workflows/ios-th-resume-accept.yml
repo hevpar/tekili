@@ -1,0 +1,30 @@
+name: ios-th-resume-accept
+on:
+  push:
+    branches:
+      - ios-phase2-toolchain
+    paths:
+      - .github/workflows/ios-th-resume-accept.yml
+permissions:
+  contents: read
+  actions: read
+jobs:
+  accept:
+    runs-on: macos-15-intel
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Restore verified iOS packages and static driver then finish AST acceptance
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash scripts/ci/ios-th-resume/resume-accept.sh
+      - name: Preserve acceptance evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: tekili-ios-th-resume-evidence
+          path: ${{ runner.temp }}/ios-th-resume-evidence/
+          retention-days: 7
+          if-no-files-found: warn
