@@ -10,6 +10,7 @@ import Data.Time.Clock (UTCTime)
 import Data.Text (Text)
 import Control.Monad (unless)
 import RealBadgeOffer
+import RealBadgeOptions
 
 -- Execute the same Aeson expression-generating operations as the custom
 -- instances in Badges.Service, using the extracted real BadgeOffer type.

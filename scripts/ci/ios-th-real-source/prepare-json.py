@@ -20,6 +20,7 @@ def one_line(source, text):
 
 
 header = """{-# LANGUAGE DerivingStrategies #-}
+{-# LANGUAGE DuplicateRecordFields #-}
 {-# LANGUAGE GeneralizedNewtypeDeriving #-}
 {-# LANGUAGE PatternSynonyms #-}
 {-# LANGUAGE OverloadedStrings #-}
@@ -28,16 +29,25 @@ module RealBadgeOffer where
 import Data.Aeson (FromJSON, ToJSON)
 import qualified Data.Aeson as J
 import qualified Data.Aeson.TH as JQ
-import Data.Char (toLower)
-import Data.String (IsString)
 import Data.Text (Text)
 import Data.Time.Clock (UTCTime)
 import Data.Word (Word8)
+import RealBadgeOptions
 """
-body = "\n\n".join([
+options = "\n\n".join([
     between(parsers, "fstToLower ::", "-- used in platform-specific encoding"),
     between(parsers, "taggedObjectJSON ::", "-- used in platform independent encoding"),
     between(parsers, "defaultJSON ::", "textP ::"),
+])
+options_header = """{-# LANGUAGE PatternSynonyms #-}
+{-# LANGUAGE OverloadedStrings #-}
+module RealBadgeOptions where
+import qualified Data.Aeson as J
+import Data.Char (toLower)
+import Data.String (IsString)
+"""
+(dest / "RealBadgeOptions.hs").write_text(options_header + options + "\n", encoding="utf-8")
+body = "\n\n".join([
     between(types, "newtype BadgePriceId", "-- unconfirmed draft\ndata BadgePurchaseStatus"),
     between(service, "data BadgeOffer =", "data BadgeStatement ="),
 ])

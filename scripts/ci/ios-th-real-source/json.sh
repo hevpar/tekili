@@ -29,7 +29,7 @@ version: 0.1.0.0
 build-type: Simple
 executable real-badge-probe
   main-is: Main.hs
-  other-modules: RealBadgeOffer
+  other-modules: RealBadgeOffer, RealBadgeOptions
   build-depends: base ==4.18.*, aeson ==2.2.1.0, text, time, template-haskell ==2.20.*
   default-language: Haskell2010
   ghc-options: -ddump-splices -dth-dec-file -ddump-to-file
@@ -64,6 +64,7 @@ cat native-probe/declarations-prefix.hs generated/RealBadgeOffer.th.hs > generat
 echo '=== Try replaying real generated declaration code with native package identity checks ==='
 mkdir replay
 cp generated/RealBadgeOffer.hs replay/RealBadgeOffer.hs
+cp native-probe/RealBadgeOptions.hs replay/
 cat > replay/replay.cabal <<'EOF'
 cabal-version: 2.4
 name: replay
@@ -71,6 +72,7 @@ version: 0.1.0.0
 build-type: Simple
 library
   exposed-modules: RealBadgeOffer
+  other-modules: RealBadgeOptions
   build-depends: base ==4.18.*, aeson ==2.2.1.0, text, time, template-haskell ==2.20.*
   default-language: Haskell2010
 EOF
