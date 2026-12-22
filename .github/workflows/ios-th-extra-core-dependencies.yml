@@ -1,3 +1,4 @@
+# Continue from the verified iPhoneOS Aeson acceptance and package artifacts.
 name: ios-th-extra-core-dependencies
 on:
   push:
