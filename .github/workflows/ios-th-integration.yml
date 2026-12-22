@@ -1,0 +1,31 @@
+name: ios-th-integration
+on:
+  push:
+    branches:
+      - ios-phase2-toolchain
+    paths:
+      - .github/workflows/ios-th-integration.yml
+      - scripts/ci/ios-th-integration/**
+permissions:
+  contents: read
+  actions: read
+jobs:
+  integration:
+    runs-on: macos-15-intel
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Restore proven GHC, build target dependencies and static AST driver
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash scripts/ci/ios-th-integration/run.sh
+      - name: Preserve integration evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: tekili-ios-th-integration-evidence
+          path: ${{ runner.temp }}/ios-th-integration-evidence/
+          retention-days: 7
+          if-no-files-found: warn

@@ -1,0 +1,86 @@
+"""Audit the actual target plan, package DB, interface and archive files."""
+import hashlib
+import json
+import shlex
+import subprocess
+import sys
+from pathlib import Path
+
+root, work, proof, repo = map(Path, sys.argv[1:])
+plan = json.loads((proof / "target-plan.json").read_text())
+dbs = sorted({p.parent for p in root.rglob("package.cache") if
+              p.parent.name == "package.db" or p.parent.parent.name == "packagedb"})
+if not dbs:
+    raise SystemExit("No target Cabal package database found")
+
+def fields(path):
+    result = {}
+    key = None
+    for line in path.read_text().splitlines():
+        if line.startswith((" ", "\t")) and key:
+            result[key] += " " + line.strip()
+        elif ":" in line:
+            key, value = line.split(":", 1)
+            result[key] = value.strip()
+    return result
+
+target_db = work / "ghc-9.6.3/_build/stage1/lib/package.conf.d"
+units = {}
+for db in [target_db, *dbs]:
+    for conf in db.glob("*.conf"):
+        data = fields(conf)
+        if "id" not in data:
+            raise SystemExit(f"Invalid target package record: {conf}")
+        if data["id"] in units:
+            raise SystemExit(f"Duplicate target unit: {data['id']}")
+        units[data["id"]] = (db, data)
+
+def paths(db, value):
+    for item in shlex.split(value):
+        p = Path(item.replace("${pkgroot}", str(db.parent))).resolve()
+        if not p.is_relative_to(work.resolve()):
+            raise SystemExit(f"Unexpected foreign library path: {p}")
+        yield p
+
+verified = []
+for item in plan["install-plan"]:
+    if item.get("component-name", "lib") != "lib":
+        continue
+    unit = item["id"]
+    if unit not in units:
+        raise SystemExit(f"Planned library missing its target registration: {unit}")
+    db, data = units[unit]
+    if item["type"] == "pre-existing":
+        continue
+    if data["name"] != item["pkg-name"] or data["version"] != item["pkg-version"]:
+        raise SystemExit(f"Plan and registered unit disagree: {unit}")
+    archives = []
+    for lib in shlex.split(data.get("hs-libraries", "")):
+        matches = [p / ("lib" + lib + ".a") for p in paths(db, data.get("library-dirs", "")) if (p / ("lib" + lib + ".a")).is_file()]
+        if not matches:
+            raise SystemExit(f"Missing target archive for {unit}: {lib}")
+        archives.extend(matches)
+    interfaces = sorted({p for directory in paths(db, data.get("import-dirs", "")) for p in directory.rglob("*.hi")})
+    if not archives or not interfaces:
+        raise SystemExit(f"No archive or interfaces for {unit}")
+    subprocess.run([sys.executable, str(repo / "scripts/ios/verify-device-archives.py"), *map(str, archives)], check=True)
+    subprocess.run([str(work / "target-ghc"), "--show-iface", str(interfaces[0])], check=True, stdout=subprocess.DEVNULL)
+    def digest(p):
+        return {"path": str(p), "sha256": hashlib.sha256(p.read_bytes()).hexdigest()}
+    verified.append({"name": data["name"], "unit": unit, "version": data["version"], "abi": data.get("abi"),
+                     "archives": [digest(p) for p in archives], "interfaces": [digest(p) for p in interfaces]})
+    print(f"TARGET_PACKAGE_VERIFIED {unit}, {len(interfaces)} interfaces")
+    (proof / "verified-target-packages.json").write_text(json.dumps(verified, indent=2))
+
+selected = {}
+for name in ("bytestring", "text", "aeson"):
+    matches = [x["unit"] for x in verified if x["name"] == name]
+    if len(matches) != 1:
+        raise SystemExit(f"No unique verified unit for {name}: {matches}")
+    selected[name] = matches[0]
+(proof / "target-db-paths.txt").write_text("".join(str(p) + "\n" for p in dbs))
+(proof / "target-selected-units.json").write_text(json.dumps(selected, indent=2))
+args = [str(work / "target-ghc-pkg"), "--no-user-package-db", *[f"--package-db={p}" for p in dbs]]
+with (proof / "target-package-dump.txt").open("w") as out:
+    subprocess.run([*args, "dump"], check=True, stdout=out)
+subprocess.run([*args, "check"], check=True)
