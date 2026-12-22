@@ -6,6 +6,7 @@ on:
       - ios-phase2-toolchain
     paths:
       - .github/workflows/ios-th-extra-core-dependencies.yml
+      - scripts/ci/ios-th-extra/run.sh
 permissions:
   contents: read
   actions: read

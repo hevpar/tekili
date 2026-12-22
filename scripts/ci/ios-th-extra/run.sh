@@ -14,7 +14,7 @@ fetch() {
     printf '%s  %s\n' "$3" "$2" | shasum -a 256 -c -
 }
 fetch https://downloads.haskell.org/ghc/9.6.3/ghc-9.6.3-src.tar.xz ghc-src.tar.xz dfcde67b4aa550a0b8a1a9bb8105835dc999fad6397cce33d72fd55d21eb77f5
-tar -xJf ghc-src.tar.xz ghc-9.6.3/libraries/directory ghc-9.6.3/libraries/unix
+tar -xJf ghc-src.tar.xz ghc-9.6.3/libraries/directory ghc-9.6.3/libraries/unix ghc-9.6.3/libraries/integer-gmp
 fetch https://downloads.haskell.org/~cabal/cabal-install-3.10.2.0/cabal-install-3.10.2.0-x86_64-darwin.tar.xz cabal.tar.xz cd64f2a8f476d0f320945105303c982448ca1379ff54b8625b79fb982b551d90
 tar -xJf cabal.tar.xz -C cabal-bin
 cabal="$extra/cabal-bin/cabal"
@@ -34,6 +34,8 @@ cat > cabal.project <<'EOF'
 packages:
   ghc-9.6.3/libraries/directory
   ghc-9.6.3/libraries/unix
+  # GHC 9.6.3's compatibility library delegates to the existing ghc-bignum backend.
+  ghc-9.6.3/libraries/integer-gmp
   Only-0.1
   file-embed-0.0.15.0
   raw-strings-qq-1.1
