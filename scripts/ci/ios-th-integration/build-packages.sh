@@ -6,7 +6,9 @@ export CABAL_DIR="$root/cabal-home"
 cd "$root"
 curl --fail --location --silent --show-error --max-time 360 https://downloads.haskell.org/ghc/9.6.3/ghc-9.6.3-src.tar.xz -o ghc-src.tar.xz
 printf '%s  %s\n' dfcde67b4aa550a0b8a1a9bb8105835dc999fad6397cce33d72fd55d21eb77f5 ghc-src.tar.xz | shasum -a 256 -c -
-tar -xJf ghc-src.tar.xz ghc-9.6.3/libraries
+tar -xJf ghc-src.tar.xz ghc-9.6.3/libraries ghc-9.6.3/mk/system-cxx-std-lib-1.0.conf.in
+export root
+bash "$recipe/register-system-cxx.sh" 2>&1 | tee "$proof/cxx-registration.log"
 curl --fail --location --silent --show-error --max-time 240 https://downloads.haskell.org/~cabal/cabal-install-3.10.2.0/cabal-install-3.10.2.0-x86_64-darwin.tar.xz -o cabal.tar.xz
 printf '%s  %s\n' cd64f2a8f476d0f320945105303c982448ca1379ff54b8625b79fb982b551d90 cabal.tar.xz | shasum -a 256 -c -
 tar -xJf cabal.tar.xz -C cabal-bin

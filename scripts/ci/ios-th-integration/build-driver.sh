@@ -13,3 +13,10 @@ SDKROOT="$host_sdk" "$boot/bin/ghc" --make -v -clear-package-db -package-db "$ho
 test "$(xcrun lipo -archs "$work/ios-hook-driver")" = x86_64
 xcrun vtool -show-build "$work/ios-hook-driver" | tee "$proof/driver-platform.txt"
 shasum -a 256 "$work/ios-hook-driver" > "$proof/driver-SHA256"
+# Preserve a reusable native driver after its successful architecture check,
+# with a bounded artifact size. The executable is a verified host tool.
+driver_size=$(stat -f %z "$work/ios-hook-driver")
+if ((driver_size <= 157286400)); then
+  cp "$work/ios-hook-driver" "$proof/"
+  (cd "$proof" && shasum -a 256 ios-hook-driver > driver-binary-SHA256SUMS)
+fi
