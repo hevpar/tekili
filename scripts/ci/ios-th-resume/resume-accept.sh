@@ -27,8 +27,11 @@ unzip -q "$RUNNER_TEMP/toolchain.zip" -d "$RUNNER_TEMP/verified-toolchain"
 (cd "$RUNNER_TEMP/verified-toolchain" && shasum -a 256 -c SHA256SUMS)
 tar -xzf "$RUNNER_TEMP/verified-toolchain/ghc963-ios15-intel-runner.tar.gz" -C "$work"
 unzip -q "$RUNNER_TEMP/packages.zip" -d "$previous"
-(cd "$previous" && shasum -a 256 -c driver-binary-SHA256SUMS && shasum -a 256 -c verified-target-package-bundle-SHA256)
+(cd "$previous" && shasum -a 256 -c driver-binary-SHA256SUMS && shasum -a 256 -c base-verified-target-package-bundle-SHA256 && shasum -a 256 -c verified-target-package-bundle-SHA256)
 test "$(cat "$previous/status.txt")" = "$(printf 'driver=0\npackages=0')"
+# Restore the independently verified base unit files first; the full DB and
+# full closure overlay then retains its exact final package identities.
+tar -xzf "$previous/base-verified-target-packages.tar.gz" -C "$work"
 tar -xzf "$previous/verified-target-packages.tar.gz" -C "$work"
 cp "$previous/ios-hook-driver" "$work/ios-hook-driver"
 chmod +x "$work/ios-hook-driver"
@@ -59,13 +62,15 @@ chmod +x "$work/target-ghc" "$work/target-ghc-pkg"
 "$work/target-ghc" --info | tee "$proof/target-wrapper-info.txt"
 grep -F '"Target platform","aarch64-apple-ios"' "$proof/target-wrapper-info.txt"
 
-cp "$previous/target-db-paths.txt" "$previous/target-selected-units.json" "$previous/verified-target-packages.json" "$proof/"
+cp "$previous/target-db-paths.txt" "$previous/target-selected-units.json" "$previous/verified-target-packages.json" "$previous/base-verified-target-packages.json" "$proof/"
 cp "$previous/cxx-target-registration.txt" "$previous/driver-binary-SHA256SUMS" "$previous/verified-target-package-bundle-SHA256" "$proof/"
 python3 - "$work" "$proof" "$repo" <<'PY'
 import hashlib, json, subprocess, sys
 from pathlib import Path
 work, proof, repo = map(Path, sys.argv[1:])
 manifest = json.loads((proof / "verified-target-packages.json").read_text())
+full_units = {p["unit"] for p in manifest}
+manifest += [p for p in json.loads((proof / "base-verified-target-packages.json").read_text()) if p["unit"] not in full_units]
 for package in manifest:
     for entry in package["archives"] + package["interfaces"]:
         path = Path(entry["path"]).resolve()

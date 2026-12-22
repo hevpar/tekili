@@ -5,6 +5,7 @@ on:
       - ios-phase2-toolchain
     paths:
       - .github/workflows/ios-th-resume-accept.yml
+      - scripts/ci/ios-th-resume/**
 permissions:
   contents: read
   actions: read
