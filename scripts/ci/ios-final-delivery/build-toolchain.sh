@@ -152,10 +152,11 @@ entry = re.search(r'^,\("aarch64-apple-ios", \("([^"]+)",[^\n]+$', table, re.M)
 if entry is None or entry.group(1) != layout:
     raise SystemExit("GHC iOS LLVM layout differs from the verified Clang iPhoneOS layout")
 assert '"arm64-apple-ios"' not in table
-alias = entry.group(0).replace('"aarch64-apple-ios"', '"arm64-apple-ios"', 1)
-table_path.write_text(table[:entry.end()] + '\n' + alias + table[entry.end():])
+aliases = [entry.group(0).replace('"aarch64-apple-ios"', '"' + target + '"', 1)
+           for target in ('arm64-apple-ios', 'arm64-apple-ios15.0')]
+table_path.write_text(table[:entry.end()] + '\n' + '\n'.join(aliases) + table[entry.end():])
 print('Verified LLVM iPhoneOS data layout:', layout)
-print('Added exact equivalent LLVM target alias:', alias)
+print('Added exact equivalent LLVM target aliases:', *aliases, sep='\n')
 PY
 for generated in compiler/GHC/Parser.hs compiler/GHC/Cmm/Parser.hs \
     compiler/GHC/Parser/Lexer.hs compiler/GHC/Cmm/Lexer.hs; do
@@ -209,7 +210,7 @@ grep -Eq '^[[:space:]]*minos[[:space:]]+15\.0(\.0)?[[:space:]]*$' "$work/c-targe
 
 echo '=== Configure the real GHC 9.6.3 iOS cross compiler ==='
 cd "$src"
-if ! env GHC="$boot/bin/ghc" \
+if ! env GHC="$boot/bin/ghc" bootstrap_llvm_target=arm64-apple-ios15.0 \
     CC_STAGE0="$native_cc" LD_STAGE0="$native_ld" AR_STAGE0="$native_ar" \
     CC="$target_cc" CXX="$target_cxx" \
     LD="$(xcrun --sdk iphoneos --find ld)" AR="$(xcrun --sdk iphoneos --find ar)" \
@@ -231,6 +232,7 @@ grep -Ei 'cc-args|cpp-args|gcc-linker-opts|cc-command' hadrian/cfg/system.config
 
 grep -Eq '^target-platform[[:space:]]*=[[:space:]]*aarch64-apple-ios$' hadrian/cfg/system.config
 grep -Eq '^cross-compiling[[:space:]]*=[[:space:]]*YES$' hadrian/cfg/system.config
+grep -Eq '^llvm-target[[:space:]]*=[[:space:]]*arm64-apple-ios15\.0$' hadrian/cfg/system.config
 echo 'Configured genuine iOS target with the proven Stage0 SDK flags.'
 
 echo '=== Bootstrap Hadrian offline from verified source archive ==='
@@ -269,6 +271,7 @@ cat "$cross_ghc"
 grep -E '"Project version".*9\.6\.3' "$work/cross-info.txt"
 grep -E '"Target platform".*aarch64-apple-ios' "$work/cross-info.txt"
 grep -E '"cross compiling".*YES' "$work/cross-info.txt"
+grep -E '"LLVM target".*arm64-apple-ios15\.0' "$work/cross-info.txt"
 "$cross_ghc" --print-libdir
 "$src/_build/stage0/bin/aarch64-apple-ios-ghc-pkg" --version
 "$src/_build/stage0/bin/aarch64-apple-ios-ghc-pkg" --package-db="$src/_build/stage1/lib/package.conf.d" list
