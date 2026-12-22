@@ -1,0 +1,30 @@
+name: ios-th-extra-core-dependencies
+on:
+  push:
+    branches:
+      - ios-phase2-toolchain
+    paths:
+      - .github/workflows/ios-th-extra-core-dependencies.yml
+permissions:
+  contents: read
+  actions: read
+jobs:
+  extra-core:
+    runs-on: macos-15-intel
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Restore target packages, build genuine SQLCipher and verify remaining splices
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash scripts/ci/ios-th-extra/run.sh
+      - name: Preserve verified target evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: tekili-ios-th-extra-core-evidence
+          path: ${{ runner.temp }}/ios-th-extra-evidence/
+          retention-days: 7
+          if-no-files-found: warn

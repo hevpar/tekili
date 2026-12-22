@@ -9,11 +9,11 @@ from pathlib import Path
 
 root, work, proof, repo = map(Path, sys.argv[1:5])
 phase = sys.argv[5]
-if phase not in ("base", "full"):
+if phase not in ("base", "full", "extra"):
     raise SystemExit(f"Unknown verification phase: {phase}")
-plan_name = "base-plan.json" if phase == "base" else "target-plan.json"
-prefix = "base-" if phase == "base" else ""
-requested = ("bytestring", "text") if phase == "base" else ("bytestring", "text", "aeson")
+plan_name = {"base": "base-plan.json", "full": "target-plan.json", "extra": "extra-plan.json"}[phase]
+prefix = {"base": "base-", "full": "", "extra": "extra-"}[phase]
+requested = {"base": ("bytestring", "text"), "full": ("bytestring", "text", "aeson"), "extra": ("direct-sqlcipher", "sqlcipher-simple", "file-embed", "raw-strings-qq")}[phase]
 plan = json.loads((proof / plan_name).read_text())
 items = {item["id"]: item for item in plan["install-plan"]}
 closure = set()

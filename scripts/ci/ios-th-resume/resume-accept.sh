@@ -5,7 +5,7 @@ export DEVELOPER_DIR=/Applications/Xcode_16.4.app/Contents/Developer
 repo=$(pwd)
 recipe="$repo/scripts/ci/ios-th-integration"
 work="$RUNNER_TEMP/ghc963-stage1"
-proof="$RUNNER_TEMP/ios-th-resume-evidence"
+proof="${TEKILI_PROOF_DIR:-$RUNNER_TEMP/ios-th-resume-evidence}"
 previous="$RUNNER_TEMP/ios-th-resume-input"
 mkdir -p "$proof" "$previous" "$work" "$RUNNER_TEMP/verified-toolchain"
 export repo recipe work proof
@@ -107,5 +107,6 @@ done
 (cd "$work/boot-dist" && CC="$work/toolchain/x86_64-apple-darwin-clang" CXX="$work/toolchain/x86_64-apple-darwin-clang++" SDKROOT="$host_sdk" ./configure --prefix="$boot" && SDKROOT="$host_sdk" make install) > "$proof/bootstrap-install.log" 2>&1
 test "$("$boot/bin/ghc" --numeric-version)" = 9.4.3
 export PATH="$boot/bin:$PATH"
+if [[ "${TEKILI_RESTORE_FOR_EXTRA:-0}" == 1 ]]; then return 0; fi
 recipe="$repo/scripts/ci/ios-th-resume" bash "$repo/scripts/ci/ios-th-integration/build-driver.sh" 2>&1 | tee "$proof/new-driver.log"
 bash "$recipe/accept.sh" 2>&1 | tee "$proof/accept.log"
