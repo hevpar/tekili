@@ -46,6 +46,8 @@ tests: False
 benchmarks: False
 shared: False
 library-profiling: False
+# Permit only the pinned compatibility boot library; all others stay installed.
+allow-boot-library-installs: True
 package direct-sqlcipher
   flags: -systemlib +commoncrypto -openssl -tomcrypt
 EOF
@@ -55,7 +57,12 @@ import json,sys
 from pathlib import Path
 plan=json.loads(Path(sys.argv[1]).read_text())
 with Path(sys.argv[2]).open("a") as f:
-    f.write("constraints: " + ",\n             ".join(p["name"]+" =="+p["version"]+", "+p["name"]+" installed" for p in plan) + "\n")
+    boot_constraints = ["base ==4.18.1.0", "base installed", "ghc-prim ==0.10.0", "ghc-prim installed",
+                        "ghc-bignum ==1.3", "ghc-bignum installed", "rts ==1.0.2", "rts installed",
+                        "template-haskell ==2.20.0.0", "template-haskell installed",
+                        "integer-simple installed", "integer-gmp ==1.1"]
+    verified = [p["name"]+" =="+p["version"]+", "+p["name"]+" installed" for p in plan]
+    f.write("constraints: " + ",\n             ".join(boot_constraints + verified) + "\n")
 PY
 cp cabal.project "$proof/extra.project"
 args=(--with-compiler="$work/target-ghc" --with-hc-pkg="$work/target-ghc-pkg"
@@ -67,6 +74,20 @@ while IFS= read -r db; do args+=("--package-db=$db"); done < "$proof/target-db-p
 "$cabal" update
 "$cabal" build "${args[@]}" --dry-run lib:direct-sqlcipher lib:sqlcipher-simple lib:file-embed lib:raw-strings-qq 2>&1 | tee "$proof/extra-plan.log"
 cp dist-newstyle/cache/plan.json "$proof/extra-plan.json"
+# Stop before building if the solver proposes rebuilding any existing boot library.
+python3 - "$proof/extra-plan.json" <<'PY'
+import json, sys
+from pathlib import Path
+items = json.loads(Path(sys.argv[1]).read_text())["install-plan"]
+boot = {"base", "ghc-prim", "ghc-bignum", "rts", "template-haskell", "integer-simple"}
+unexpected = [p["id"] for p in items if p["pkg-name"] in boot and p["type"] != "pre-existing"]
+if unexpected:
+    raise SystemExit(f"Existing boot packages must not be rebuilt: {unexpected}")
+integer_gmp = [p for p in items if p["pkg-name"] == "integer-gmp"]
+if len(integer_gmp) != 1 or integer_gmp[0]["pkg-version"] != "1.1":
+    raise SystemExit(f"Expected exactly the official integer-gmp-1.1 compatibility unit: {integer_gmp}")
+print("INTEGER_GMP_TARGET_PLAN_VERIFIED", integer_gmp[0]["id"], flush=True)
+PY
 "$cabal" build "${args[@]}" lib:direct-sqlcipher lib:sqlcipher-simple lib:file-embed lib:raw-strings-qq 2>&1 | tee "$proof/extra-build.log"
 cp dist-newstyle/cache/plan.json "$proof/extra-plan.json"
 python3 "$repo/scripts/ci/ios-th-integration/audit-target.py" "$root" "$work" "$proof" "$repo" extra
