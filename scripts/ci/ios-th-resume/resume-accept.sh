@@ -63,7 +63,8 @@ chmod +x "$work/target-ghc" "$work/target-ghc-pkg"
 grep -F '"Target platform","aarch64-apple-ios"' "$proof/target-wrapper-info.txt"
 
 cp "$previous/target-db-paths.txt" "$previous/target-selected-units.json" "$previous/verified-target-packages.json" "$previous/base-verified-target-packages.json" "$proof/"
-cp "$previous/cxx-target-registration.txt" "$previous/driver-binary-SHA256SUMS" "$previous/verified-target-package-bundle-SHA256" "$proof/"
+cp "$previous/cxx-target-registration.txt" "$previous/verified-target-package-bundle-SHA256" "$proof/"
+cp "$previous/driver-binary-SHA256SUMS" "$proof/previous-driver-binary-SHA256SUMS"
 python3 - "$work" "$proof" "$repo" <<'PY'
 import hashlib, json, subprocess, sys
 from pathlib import Path
@@ -89,4 +90,22 @@ while IFS= read -r db; do
 done < "$proof/target-db-paths.txt"
 "$work/target-ghc-pkg" --global field system-cxx-std-lib id,extra-libraries,library-dirs
 "$work/target-ghc-pkg" --no-user-package-db "${args[@]}" check
+# Link the narrow, statically installed empty-finalizer wrapper fix using the
+# already proven bootstrap ABI. The GHC archive and 50 packages are untouched.
+export boot="$work/boot-ghc"
+export host_sdk=$(xcrun --sdk macosx --show-sdk-path)
+export host_db="$host_lib/package.conf.d"
+mkdir "$work/boot-dist"
+curl --fail --location --silent --show-error --max-time 360 \
+  https://downloads.haskell.org/ghc/9.4.3/ghc-9.4.3-x86_64-apple-darwin.tar.xz -o "$work/downloads/ghc-9.4.3-x86_64-apple-darwin.tar.xz"
+printf '%s  %s\n' 501d264f2f73faa63b4e6d9569dc7d12ad97af11827c7b55d346cc6795ff5e04 "$work/downloads/ghc-9.4.3-x86_64-apple-darwin.tar.xz" | shasum -a 256 -c -
+tar -xJf "$work/downloads/ghc-9.4.3-x86_64-apple-darwin.tar.xz" -C "$work/boot-dist" --strip-components 1
+for driver in clang clang++; do
+  printf '#!/bin/sh\nexec "%s" "$@" -arch x86_64 -isysroot "%s"\n' "$(xcrun --sdk macosx --find "$driver")" "$host_sdk" > "$work/toolchain/x86_64-apple-darwin-$driver"
+  chmod +x "$work/toolchain/x86_64-apple-darwin-$driver"
+done
+(cd "$work/boot-dist" && CC="$work/toolchain/x86_64-apple-darwin-clang" CXX="$work/toolchain/x86_64-apple-darwin-clang++" SDKROOT="$host_sdk" ./configure --prefix="$boot" && SDKROOT="$host_sdk" make install) > "$proof/bootstrap-install.log" 2>&1
+test "$("$boot/bin/ghc" --numeric-version)" = 9.4.3
+export PATH="$boot/bin:$PATH"
+recipe="$repo/scripts/ci/ios-th-resume" bash "$repo/scripts/ci/ios-th-integration/build-driver.sh" 2>&1 | tee "$proof/new-driver.log"
 bash "$recipe/accept.sh" 2>&1 | tee "$proof/accept.log"
