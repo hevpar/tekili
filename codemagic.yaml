@@ -1,0 +1,138 @@
+workflows:
+  tekili-ios-preflight:
+    name: tekili-ios-preflight
+    instance_type: mac_mini_m2
+    max_build_duration: 10
+    environment:
+      xcode: '16.4'
+    # No triggering events: start this workflow manually in Codemagic.
+    scripts:
+      - name: Check macOS, Xcode, Intel execution and ARM64 iPhoneOS SDK
+        script: |
+          #!/usr/bin/env bash
+          set -euo pipefail
+          cd "${CM_BUILD_DIR:?Codemagic build directory is required}"
+          out="$CM_BUILD_DIR/.tekili-ios-preflight"
+          mkdir "$out"
+          exec > >(tee "$out/preflight.log") 2>&1
+          failed=0
+
+          echo '=== Host ==='
+          sw_vers
+          uname -m
+          arch
+          sysctl -n hw.memsize
+          df -h "$CM_BUILD_DIR"
+          df -kP "$CM_BUILD_DIR" | awk 'NR == 2 { printf "Free workspace bytes: %.0f\n", $4 * 1024 }'
+          if [[ "$(uname -m)" != arm64 ]]; then
+              echo 'HOST_ARCH_UNEXPECTED: expected a native Apple Silicon Mac mini M2'
+              failed=1
+          fi
+
+          echo '=== Xcode and iPhoneOS SDK ==='
+          xcode_version=$(xcodebuild -version 2>&1) || xcode_version='xcodebuild unavailable'
+          printf '%s\n' "$xcode_version"
+          selected_developer=$(xcode-select -p 2>/dev/null || true)
+          developer="${DEVELOPER_DIR:-$selected_developer}"
+          printf 'Selected developer directory: %s\nEffective developer directory: %s\n' "$selected_developer" "$developer"
+          sdk_version=$(xcrun --sdk iphoneos --show-sdk-version 2>/dev/null || true)
+          sdk_path=$(xcrun --sdk iphoneos --show-sdk-path 2>/dev/null || true)
+          printf 'iPhoneOS SDK version: %s\niPhoneOS SDK path: %s\n' "$sdk_version" "$sdk_path"
+          if grep -Fxq 'Xcode 16.4' <<< "$xcode_version" && grep -Fxq 'Build version 16F6' <<< "$xcode_version" && [[ -d "$developer" && "$sdk_version" == 18.5 && -d "$sdk_path" ]]; then
+              echo 'XCODE_16_4_IPHONEOS_18_5_VERIFIED'
+          else
+              echo 'XCODE_OR_SDK_INCOMPATIBLE'
+              failed=1
+          fi
+          # The verified GHC settings contain this exact absolute Xcode path.
+          archived_developer=/Applications/Xcode_16.4.app/Contents/Developer
+          if [[ -d "$archived_developer" ]] && archived_version=$(DEVELOPER_DIR="$archived_developer" xcodebuild -version 2>/dev/null) && \
+              grep -Fxq 'Xcode 16.4' <<< "$archived_version" && grep -Fxq 'Build version 16F6' <<< "$archived_version"; then
+              echo 'ARCHIVED_XCODE_PATH_VERIFIED'
+          else
+              echo 'ARCHIVED_XCODE_PATH_UNAVAILABLE: further path compatibility work is required'
+              failed=1
+          fi
+
+          echo '=== Intel process / Rosetta ==='
+          if native_translation=$(sysctl -n sysctl.proc_translated 2>/dev/null); then
+              printf 'Native process sysctl.proc_translated: %s\n' "$native_translation"
+          else
+              echo 'ROSETTA_NATIVE_SYSCTL_UNAVAILABLE'
+          fi
+          if arch -x86_64 /usr/bin/true; then
+              echo 'INTEL_PROCESS_EXECUTION_VERIFIED'
+              arch -x86_64 /usr/bin/uname -m
+              if intel_translation=$(arch -x86_64 /usr/sbin/sysctl -n sysctl.proc_translated 2>/dev/null); then
+                  printf 'Intel process sysctl.proc_translated: %s\n' "$intel_translation"
+              else
+                  echo 'ROSETTA_INTEL_SYSCTL_UNAVAILABLE'
+              fi
+          else
+              echo 'INTEL_PROCESS_EXECUTION_UNAVAILABLE'
+              failed=1
+          fi
+
+          echo '=== Absolute toolchain directory compatibility ==='
+          # Never create another user's home, use sudo, redirect symlinks, or
+          # replace existing contents. Only create owned, empty directories.
+          if python3 - <<'PY'
+          import os
+          import stat
+          from pathlib import Path
+
+          home = Path('/Users/runner')
+          target = home / 'work' / '_temp' / 'ghc963-stage1'
+
+          def verify_owned_directory(path):
+              info = path.lstat()
+              if (not stat.S_ISDIR(info.st_mode) or info.st_uid != os.getuid()
+                      or path.resolve(strict=True) != path or not os.access(path, os.W_OK | os.X_OK)):
+                  raise SystemExit(f'COMPATIBILITY_PATH_BLOCKED: unsafe or unwritable directory {path}')
+
+          if not os.path.lexists(home):
+              raise SystemExit(f'COMPATIBILITY_PATH_BLOCKED: {home} does not exist; refusing to create a different user home')
+          verify_owned_directory(home)
+          for directory in (home / 'work', home / 'work' / '_temp', target):
+              if not os.path.lexists(directory):
+                  directory.mkdir(mode=0o700)
+              verify_owned_directory(directory)
+          if any(target.iterdir()):
+              raise SystemExit(f'COMPATIBILITY_PATH_BLOCKED: {target} already contains files')
+          print(f'COMPATIBILITY_PATH_VERIFIED: {target} is an owned, empty, writable physical directory')
+          PY
+          then
+              :
+          else
+              failed=1
+          fi
+
+          echo '=== Real iPhoneOS ARM64 C object ==='
+          printf 'int tekili_preflight(void) { return 42; }\n' > "$out/Probe.c"
+          if [[ "$sdk_version" == 18.5 && -d "$sdk_path" ]] && \
+              xcrun --sdk iphoneos clang -target arm64-apple-ios15.0 -isysroot "$sdk_path" \
+                  -c "$out/Probe.c" -o "$out/Probe.o"; then
+              file "$out/Probe.o" | tee "$out/file.txt"
+              lipo -info "$out/Probe.o" | tee "$out/lipo.txt"
+              vtool -show-build "$out/Probe.o" | tee "$out/vtool.txt"
+              if [[ "$(lipo -archs "$out/Probe.o")" == arm64 ]] && \
+                  grep -Eq '^[[:space:]]*platform[[:space:]]+(IOS|2)[[:space:]]*$' "$out/vtool.txt" && \
+                  grep -Eq '^[[:space:]]*minos[[:space:]]+15\.0(\.0)?[[:space:]]*$' "$out/vtool.txt"; then
+                  (cd "$out" && shasum -a 256 Probe.o file.txt lipo.txt vtool.txt > SHA256SUMS)
+                  echo 'IPHONEOS_ARM64_C_OBJECT_VERIFIED'
+              else
+                  echo 'IPHONEOS_ARM64_C_OBJECT_INVALID'
+                  failed=1
+              fi
+          else
+              echo 'IPHONEOS_ARM64_C_COMPILATION_FAILED'
+              failed=1
+          fi
+
+          if (( failed )); then
+              echo 'CODEMAGIC_PREFLIGHT_BLOCKED: one or more environment requirements failed'
+              exit 1
+          fi
+          echo 'CODEMAGIC_ENVIRONMENT_PREFLIGHT_PASS: archived GHC execution is not tested'
+    artifacts:
+      - .tekili-ios-preflight/**
