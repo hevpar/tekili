@@ -4,6 +4,7 @@ import json
 import shlex
 import subprocess
 import sys
+import tarfile
 from pathlib import Path
 
 root, work, proof, repo = map(Path, sys.argv[1:5])
@@ -109,3 +110,32 @@ args = [str(work / "target-ghc-pkg"), "--no-user-package-db", *[f"--package-db={
 with (proof / (prefix + "target-package-dump.txt")).open("w") as out:
     subprocess.run([*args, "dump"], check=True, stdout=out)
 subprocess.run([*args, "check"], check=True)
+
+# Store path-preserving verified target package files and registrations.
+# Restore at the original runner toolchain root, never into a host DB.
+files = set()
+for pkg in verified:
+    for entry in pkg["archives"] + pkg["interfaces"]:
+        files.add(Path(entry["path"]).resolve())
+    db, metadata = units[pkg["unit"]]
+    for field in ("include-dirs", "data-dir"):
+        for directory in paths(db, metadata.get(field, "")):
+            if directory.is_dir():
+                files.update(p.resolve() for p in directory.rglob("*") if p.is_file())
+for db in [target_db, *dbs]:
+    files.update(p.resolve() for p in db.iterdir() if p.is_file())
+if any(not p.is_relative_to(work.resolve()) for p in files):
+    raise SystemExit("Package export contains an unexpected external path")
+size = sum(p.stat().st_size for p in files)
+if size <= 250 * 1024 * 1024:
+    bundle = proof / (prefix + "verified-target-packages.tar.gz")
+    with tarfile.open(bundle, "w:gz", compresslevel=5) as archive:
+        for path in sorted(files):
+            archive.add(path, arcname=path.relative_to(work.resolve()), recursive=False)
+    digest = hashlib.sha256(bundle.read_bytes()).hexdigest()
+    (proof / (prefix + "verified-target-package-bundle-SHA256")).write_text(
+        f"{digest}  {bundle.name}\n"
+    )
+    print(f"TARGET_PACKAGE_BUNDLE {bundle.name} {size} uncompressed bytes")
+else:
+    print(f"Target package artifact budget exceeded: {size} bytes; verified manifest preserved.")

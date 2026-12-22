@@ -1,4 +1,4 @@
-# Controlled retry of the unchanged integration sources (1ec6b99).
+# Run the SDK-backed C++ registration and verified target package integration.
 name: ios-th-integration
 on:
   push:
