@@ -1,0 +1,35 @@
+name: ios-th-host-probe
+
+on:
+  push:
+    branches:
+      - ios-phase2-toolchain
+    paths:
+      - .github/workflows/ios-th-host-probe.yml
+      - scripts/ci/ios-th-host-probe/**
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  native-splice:
+    runs-on: macos-15-intel
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Expand and compile real host-side Template Haskell splice
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash scripts/ci/ios-th-host-probe/test.sh
+      - name: Preserve actual splice and target object evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: tekili-ios-host-splice-evidence
+          path: ${{ runner.temp }}/th-host-proof/
+          retention-days: 7
+          if-no-files-found: warn
+          compression-level: 1
