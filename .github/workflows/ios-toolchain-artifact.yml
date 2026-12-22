@@ -1,0 +1,42 @@
+name: ios-toolchain-artifact
+
+on:
+  push:
+    branches:
+      - ios-phase2-toolchain
+    paths:
+      - .github/workflows/ios-toolchain-artifact.yml
+      - scripts/ci/ios-toolchain-artifact/**
+
+permissions:
+  contents: read
+
+jobs:
+  preserve:
+    runs-on: macos-15-intel
+    timeout-minutes: 18
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_16.4.app/Contents/Developer
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Restore exact verified toolchain cache
+        uses: actions/cache/restore@5a3ec84eff668545956fd18022155c47e93e2684
+        with:
+          path: |
+            ${{ runner.temp }}/ghc963-stage1/downloads
+            ${{ runner.temp }}/ghc963-stage1/ghc-9.6.3/_build
+            ${{ runner.temp }}/ghc963-stage1/ghc-9.6.3/hadrian/bootstrap/_build
+          key: ghc963-ios-intel-xcode164-v1-afcec6bafcd829de6adea34b7f54e913b5f78dd6
+          fail-on-cache-miss: true
+      - name: Archive and independently replay FFI from cached outputs
+        run: bash scripts/ci/ios-toolchain-artifact/pack.sh
+      - name: Upload reusable verified toolchain
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: ghc963-ios15-intel-runner-toolchain
+          path: ${{ runner.temp }}/reusable-ios-toolchain/
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
