@@ -1,0 +1,30 @@
+name: ios-th-architecture-environment
+on:
+  push:
+    branches:
+      - ios-phase2-toolchain
+    paths:
+      - .github/workflows/ios-th-architecture-environment.yml
+permissions:
+  contents: read
+jobs:
+  environment:
+    runs-on: macos-15-intel
+    timeout-minutes: 5
+    steps:
+      - name: Check existing Intel and iPhoneOS SDK environment
+        shell: bash
+        run: |
+          set -euo pipefail
+          sw_vers
+          uname -m
+          test "$(uname -m)" = x86_64
+          export DEVELOPER_DIR=/Applications/Xcode_16.4.app/Contents/Developer
+          xcodebuild -version
+          sdk=$(xcrun --sdk iphoneos --show-sdk-version)
+          echo "iPhoneOS SDK: $sdk"
+          test "$sdk" = 18.5
+          xcrun --sdk iphoneos --show-sdk-path
+          xcrun --sdk iphoneos --find clang
+          df -h "$RUNNER_TEMP"
+          sysctl -n hw.memsize
