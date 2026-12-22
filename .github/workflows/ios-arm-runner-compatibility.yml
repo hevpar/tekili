@@ -1,0 +1,92 @@
+name: ios-arm-runner-compatibility
+on:
+  push:
+    branches:
+      - ios-phase2-toolchain
+    paths:
+      - .github/workflows/ios-arm-runner-compatibility.yml
+permissions:
+  contents: read
+  actions: read
+jobs:
+  compatibility:
+    runs-on: macos-15
+    timeout-minutes: 10
+    steps:
+      - name: Check host architecture, Intel execution and exact SDK
+        run: |
+          set -euxo pipefail
+          sw_vers
+          uname -m
+          test "$(/usr/bin/arch -x86_64 /bin/bash -c 'uname -m')" = x86_64
+          /usr/bin/arch -x86_64 /bin/bash -c 'sysctl -in sysctl.proc_translated || true'
+          export DEVELOPER_DIR=/Applications/Xcode_16.4.app/Contents/Developer
+          test "$(xcodebuild -version | head -n 1)" = 'Xcode 16.4'
+          xcodebuild -version
+          test "$(xcrun --sdk iphoneos --show-sdk-version)" = 18.5
+          xcrun --sdk iphoneos --show-sdk-path
+          df -h "$RUNNER_TEMP"
+          sysctl -n hw.memsize
+          test "$RUNNER_TEMP" = /Users/runner/work/_temp
+          mkdir -p "$RUNNER_TEMP/ios-arm-compatibility-evidence"
+          printf 'int tekili_probe(void) { return 42; }\n' > "$RUNNER_TEMP/ios-arm-compatibility-evidence/Probe.c"
+          xcrun --sdk iphoneos clang -target arm64-apple-ios15.0 -isysroot "$(xcrun --sdk iphoneos --show-sdk-path)" -c "$RUNNER_TEMP/ios-arm-compatibility-evidence/Probe.c" -o "$RUNNER_TEMP/ios-arm-compatibility-evidence/Probe.o"
+          test "$(xcrun lipo -archs "$RUNNER_TEMP/ios-arm-compatibility-evidence/Probe.o")" = arm64
+          xcrun vtool -show-build "$RUNNER_TEMP/ios-arm-compatibility-evidence/Probe.o" | tee "$RUNNER_TEMP/ios-arm-compatibility-evidence/platform.txt"
+          grep -Eq '^[[:space:]]*platform[[:space:]]+(IOS|2)[[:space:]]*$' "$RUNNER_TEMP/ios-arm-compatibility-evidence/platform.txt"
+          grep -Eq '^[[:space:]]*minos[[:space:]]+15\.0(\.0)?[[:space:]]*$' "$RUNNER_TEMP/ios-arm-compatibility-evidence/platform.txt"
+      - name: Execute the verified Intel cross-GHC and package tools without rebuilding
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          export DEVELOPER_DIR=/Applications/Xcode_16.4.app/Contents/Developer
+          work="$RUNNER_TEMP/ghc963-stage1"
+          proof="$RUNNER_TEMP/ios-arm-compatibility-evidence"
+          mkdir -p "$work" "$RUNNER_TEMP/verified-toolchain"
+          curl --fail --location --silent --show-error --max-time 180 \
+            -H "Authorization: Bearer $GH_TOKEN" -H 'Accept: application/vnd.github+json' \
+            https://api.github.com/repos/hevpar/tekili/actions/artifacts/17526451969/zip -o "$RUNNER_TEMP/toolchain.zip"
+          printf '%s  %s\n' 5e2ab06d2eced1679d33f01d171a2f785ba18f1d7f19dc819e5dd677d7c9c92f "$RUNNER_TEMP/toolchain.zip" | shasum -a 256 -c -
+          unzip -q "$RUNNER_TEMP/toolchain.zip" -d "$RUNNER_TEMP/verified-toolchain"
+          (cd "$RUNNER_TEMP/verified-toolchain" && shasum -a 256 -c SHA256SUMS)
+          tar -xzf "$RUNNER_TEMP/verified-toolchain/ghc963-ios15-intel-runner.tar.gz" -C "$work"
+          compiler="$work/ghc-9.6.3/_build/stage0/bin/aarch64-apple-ios-ghc"
+          pkg="$work/ghc-9.6.3/_build/stage0/bin/aarch64-apple-ios-ghc-pkg"
+          lib="$work/ghc-9.6.3/_build/stage1/lib"
+          host_lib="$work/ghc-9.6.3/_build/stage0/lib"
+          for file in llvm-targets llvm-passes; do
+            test -s "$host_lib/$file"
+            if [[ ! -e "$lib/$file" ]]; then cp "$host_lib/$file" "$lib/$file"; fi
+            cmp "$host_lib/$file" "$lib/$file"
+          done
+          test "$(xcrun lipo -archs "$compiler")" = x86_64
+          test "$(/usr/bin/arch -x86_64 "$compiler" -B"$lib" --numeric-version)" = 9.6.3
+          /usr/bin/arch -x86_64 "$compiler" -B"$lib" --info | tee "$proof/cross-info.txt"
+          grep -F '"Target platform","aarch64-apple-ios"' "$proof/cross-info.txt"
+          /usr/bin/arch -x86_64 "$pkg" --global-package-db="$lib/package.conf.d" --global list | tee "$proof/target-packages.txt"
+          grep -F 'base-4.18.1.0' "$proof/target-packages.txt"
+          grep -F 'rts-1.0.2' "$proof/target-packages.txt"
+          printf 'module Compat where\nprobe :: Int -> Int\nprobe x = x + 1\n' > "$proof/Compat.hs"
+          /usr/bin/arch -x86_64 "$compiler" -B"$lib" -package-env=- -fno-code -fforce-recomp "$proof/Compat.hs"
+          curl --fail --location --silent --show-error --max-time 120 \
+            -H "Authorization: Bearer $GH_TOKEN" -H 'Accept: application/vnd.github+json' \
+            https://api.github.com/repos/hevpar/tekili/actions/artifacts/17550458466/zip -o "$RUNNER_TEMP/accepted-driver.zip"
+          unset GH_TOKEN
+          printf '%s  %s\n' 4be968ba19ec106032cc0b0ceb3e5187ec569e9e19d96e8996f657f118fd97eb "$RUNNER_TEMP/accepted-driver.zip" | shasum -a 256 -c -
+          unzip -p "$RUNNER_TEMP/accepted-driver.zip" ios-hook-driver > "$work/ios-hook-driver"
+          printf '%s  %s\n' eec820c8378a5a1863c0207b41fc0b3a08bd33961cbad5834c95a7fba53250c7 "$work/ios-hook-driver" | shasum -a 256 -c -
+          chmod +x "$work/ios-hook-driver"
+          test "$(xcrun lipo -archs "$work/ios-hook-driver")" = x86_64
+          printf 'module Main where\nmain :: IO ()\nmain = pure ()\n' > "$proof/Main.hs"
+          (cd "$proof" && /usr/bin/arch -x86_64 "$work/ios-hook-driver" "$lib" -fno-code -fforce-recomp -hide-all-packages -package base)
+          (cd "$proof" && shasum -a 256 Probe.o cross-info.txt target-packages.txt > SHA256SUMS)
+          echo 'HOST_AND_SDK_COMPATIBILITY_PASS'
+      - name: Preserve compatibility evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: tekili-ios-arm-runner-compatibility
+          path: ${{ runner.temp }}/ios-arm-compatibility-evidence/
+          retention-days: 7
+          if-no-files-found: warn
