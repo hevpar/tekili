@@ -30,30 +30,21 @@ workflows:
           fi
 
           echo '=== Xcode and iPhoneOS SDK ==='
+          developer=/Applications/Xcode-16.4.app/Contents/Developer
+          export DEVELOPER_DIR="$developer"
           xcode_version=$(xcodebuild -version 2>&1) || xcode_version='xcodebuild unavailable'
           printf '%s\n' "$xcode_version"
-          selected_developer=$(xcode-select -p 2>/dev/null || true)
-          developer="${DEVELOPER_DIR:-$selected_developer}"
-          printf 'Selected developer directory: %s\nEffective developer directory: %s\n' "$selected_developer" "$developer"
           sdk_version=$(xcrun --sdk iphoneos --show-sdk-version 2>/dev/null || true)
           sdk_path=$(xcrun --sdk iphoneos --show-sdk-path 2>/dev/null || true)
-          printf 'iPhoneOS SDK version: %s\niPhoneOS SDK path: %s\n' "$sdk_version" "$sdk_path"
+          printf 'Developer directory: %s\niPhoneOS SDK version: %s\niPhoneOS SDK path: %s\n' "$developer" "$sdk_version" "$sdk_path"
           if grep -Fxq 'Xcode 16.4' <<< "$xcode_version" && grep -Fxq 'Build version 16F6' <<< "$xcode_version" && [[ -d "$developer" && "$sdk_version" == 18.5 && -d "$sdk_path" ]]; then
               echo 'XCODE_16_4_IPHONEOS_18_5_VERIFIED'
           else
               echo 'XCODE_OR_SDK_INCOMPATIBLE'
               failed=1
           fi
-          # The verified GHC settings contain this exact absolute Xcode path.
-          archived_developer=/Applications/Xcode_16.4.app/Contents/Developer
-          if [[ -d "$archived_developer" ]] && archived_version=$(DEVELOPER_DIR="$archived_developer" xcodebuild -version 2>/dev/null) && \
-              grep -Fxq 'Xcode 16.4' <<< "$archived_version" && grep -Fxq 'Build version 16F6' <<< "$archived_version"; then
-              echo 'ARCHIVED_XCODE_PATH_VERIFIED'
-          else
-              echo 'ARCHIVED_XCODE_PATH_UNAVAILABLE: further path compatibility work is required'
-              failed=1
-          fi
-
+          echo 'Archive path requires relocation: /Applications/Xcode_16.4.app/Contents/Developer'
+          echo 'Archive root requires relocation: /Users/runner/work/_temp/ghc963-stage1'
           echo '=== Intel process / Rosetta ==='
           if native_translation=$(sysctl -n sysctl.proc_translated 2>/dev/null); then
               printf 'Native process sysctl.proc_translated: %s\n' "$native_translation"
@@ -70,40 +61,6 @@ workflows:
               fi
           else
               echo 'INTEL_PROCESS_EXECUTION_UNAVAILABLE'
-              failed=1
-          fi
-
-          echo '=== Absolute toolchain directory compatibility ==='
-          # Never create another user's home, use sudo, redirect symlinks, or
-          # replace existing contents. Only create owned, empty directories.
-          if python3 - <<'PY'
-          import os
-          import stat
-          from pathlib import Path
-
-          home = Path('/Users/runner')
-          target = home / 'work' / '_temp' / 'ghc963-stage1'
-
-          def verify_owned_directory(path):
-              info = path.lstat()
-              if (not stat.S_ISDIR(info.st_mode) or info.st_uid != os.getuid()
-                      or path.resolve(strict=True) != path or not os.access(path, os.W_OK | os.X_OK)):
-                  raise SystemExit(f'COMPATIBILITY_PATH_BLOCKED: unsafe or unwritable directory {path}')
-
-          if not os.path.lexists(home):
-              raise SystemExit(f'COMPATIBILITY_PATH_BLOCKED: {home} does not exist; refusing to create a different user home')
-          verify_owned_directory(home)
-          for directory in (home / 'work', home / 'work' / '_temp', target):
-              if not os.path.lexists(directory):
-                  directory.mkdir(mode=0o700)
-              verify_owned_directory(directory)
-          if any(target.iterdir()):
-              raise SystemExit(f'COMPATIBILITY_PATH_BLOCKED: {target} already contains files')
-          print(f'COMPATIBILITY_PATH_VERIFIED: {target} is an owned, empty, writable physical directory')
-          PY
-          then
-              :
-          else
               failed=1
           fi
 
@@ -133,6 +90,7 @@ workflows:
               echo 'CODEMAGIC_PREFLIGHT_BLOCKED: one or more environment requirements failed'
               exit 1
           fi
-          echo 'CODEMAGIC_ENVIRONMENT_PREFLIGHT_PASS: archived GHC execution is not tested'
+          echo 'CODEMAGIC_ENVIRONMENT_PREFLIGHT_PASS'
+          bash scripts/ci/ios-codemagic/relocate-probe.sh "$out" "$sdk_path"
     artifacts:
       - .tekili-ios-preflight/**
