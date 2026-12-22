@@ -6,8 +6,32 @@ import subprocess
 import sys
 from pathlib import Path
 
-root, work, proof, repo = map(Path, sys.argv[1:])
-plan = json.loads((proof / "target-plan.json").read_text())
+root, work, proof, repo = map(Path, sys.argv[1:5])
+phase = sys.argv[5]
+if phase not in ("base", "full"):
+    raise SystemExit(f"Unknown verification phase: {phase}")
+plan_name = "base-plan.json" if phase == "base" else "target-plan.json"
+prefix = "base-" if phase == "base" else ""
+requested = ("bytestring", "text") if phase == "base" else ("bytestring", "text", "aeson")
+plan = json.loads((proof / plan_name).read_text())
+items = {item["id"]: item for item in plan["install-plan"]}
+closure = set()
+
+def visit(unit):
+    if unit in closure:
+        return
+    if unit not in items:
+        raise SystemExit(f"Missing dependency in solver plan: {unit}")
+    closure.add(unit)
+    for dependency in items[unit].get("depends", []):
+        visit(dependency)
+
+for name in requested:
+    matches = [item["id"] for item in items.values() if item["pkg-name"] == name
+               and item.get("component-name", "lib") == "lib"]
+    if len(matches) != 1:
+        raise SystemExit(f"Ambiguous root library in target plan: {name}: {matches}")
+    visit(matches[0])
 dbs = sorted({p.parent for p in root.rglob("package.cache") if
               p.parent.name == "package.db" or p.parent.parent.name == "packagedb"})
 if not dbs:
@@ -43,9 +67,10 @@ def paths(db, value):
         yield p
 
 verified = []
-for item in plan["install-plan"]:
+for unit in sorted(closure):
+    item = items[unit]
     if item.get("component-name", "lib") != "lib":
-        continue
+        raise SystemExit(f"Non-library component in target closure: {unit}")
     unit = item["id"]
     if unit not in units:
         raise SystemExit(f"Planned library missing its target registration: {unit}")
@@ -70,17 +95,17 @@ for item in plan["install-plan"]:
     verified.append({"name": data["name"], "unit": unit, "version": data["version"], "abi": data.get("abi"),
                      "archives": [digest(p) for p in archives], "interfaces": [digest(p) for p in interfaces]})
     print(f"TARGET_PACKAGE_VERIFIED {unit}, {len(interfaces)} interfaces")
-    (proof / "verified-target-packages.json").write_text(json.dumps(verified, indent=2))
+    (proof / (prefix + "verified-target-packages.json")).write_text(json.dumps(verified, indent=2))
 
 selected = {}
-for name in ("bytestring", "text", "aeson"):
+for name in requested:
     matches = [x["unit"] for x in verified if x["name"] == name]
     if len(matches) != 1:
         raise SystemExit(f"No unique verified unit for {name}: {matches}")
     selected[name] = matches[0]
-(proof / "target-db-paths.txt").write_text("".join(str(p) + "\n" for p in dbs))
-(proof / "target-selected-units.json").write_text(json.dumps(selected, indent=2))
+(proof / (prefix + "target-db-paths.txt")).write_text("".join(str(p) + "\n" for p in dbs))
+(proof / (prefix + "target-selected-units.json")).write_text(json.dumps(selected, indent=2))
 args = [str(work / "target-ghc-pkg"), "--no-user-package-db", *[f"--package-db={p}" for p in dbs]]
-with (proof / "target-package-dump.txt").open("w") as out:
+with (proof / (prefix + "target-package-dump.txt")).open("w") as out:
     subprocess.run([*args, "dump"], check=True, stdout=out)
 subprocess.run([*args, "check"], check=True)

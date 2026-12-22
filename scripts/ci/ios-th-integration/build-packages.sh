@@ -61,9 +61,11 @@ cp cabal.project.freeze base.project.freeze
 "$cabal" build "${args[@]}" --project-file=base.project --dry-run lib:bytestring lib:text 2>&1 | tee "$proof/base-plan.log"
 cp dist-newstyle/cache/plan.json "$proof/base-plan.json"
 "$cabal" build "${args[@]}" --project-file=base.project lib:bytestring lib:text 2>&1 | tee "$proof/target-bytestring-text.log"
+cp dist-newstyle/cache/plan.json "$proof/base-plan.json"
+python3 "$recipe/audit-target.py" "$root" "$work" "$proof" "$repo" base
 # Save actual target solver plan before compiling the full dependency closure.
 "$cabal" build "${args[@]}" --dry-run lib:aeson 2>&1 | tee "$proof/target-plan.log"
 cp dist-newstyle/cache/plan.json "$proof/target-plan.json"
 "$cabal" build "${args[@]}" lib:aeson 2>&1 | tee "$proof/target-aeson.log"
 cp dist-newstyle/cache/plan.json "$proof/target-plan.json"
-python3 "$recipe/audit-target.py" "$root" "$work" "$proof" "$repo"
+python3 "$recipe/audit-target.py" "$root" "$work" "$proof" "$repo" full
