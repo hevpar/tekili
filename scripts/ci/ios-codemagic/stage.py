@@ -11,6 +11,10 @@ INNER_SHA256 = "2701665f989a70b6818385f7281a3d093490ba10d590386db17d2028bee44a37
 OLD_ROOT = b"/Users/runner/work/_temp/ghc963-stage1"
 OLD_XCODE = b"/Applications/Xcode_16.4.app/Contents/Developer"
 SETTINGS_SHA256 = "8aed7e7f0dff1f469974c62e722bc36d18b78df8b13f527508af376ec15b591c"
+LLVM_TABLES = {
+    "llvm-targets": "b9792d04c5d86e8fed00d151abb72f69d6695ef6e21d21d77fc84dc5a8622313",
+    "llvm-passes": "c41182dc1f5829b315c5fd1673bd2fd5d006859478cdb1b22e427b49d80a8fd2",
+}
 
 
 def digest(path):
@@ -23,6 +27,22 @@ def require_hash(path, expected):
     if actual != expected:
         raise ValueError(f"SHA-256 mismatch: {path.name}: {actual}")
     print(f"SHA256_VERIFIED {path.name} {actual}")
+
+
+def restore_llvm_tables(build):
+    # These are compiler configuration files, as in ios-th-resume/resume-accept.sh.
+    # Stage1 has the target package DB but lacks the tables required by -B.
+    for name, expected in LLVM_TABLES.items():
+        source = build / "stage0/lib" / name
+        target = build / "stage1/lib" / name
+        require_hash(source, expected)
+        if name == "llvm-targets" and b'"arm64-apple-ios15.0"' not in source.read_bytes():
+            raise ValueError("verified LLVM target table lacks iOS 15.0")
+        if not target.exists():
+            with target.open("xb") as output, source.open("rb") as input_file:
+                shutil.copyfileobj(input_file, output)
+        require_hash(target, expected)
+        print(f"LLVM_TABLE_RESTORED {name}")
 
 
 def main():
@@ -48,6 +68,7 @@ def main():
     changed = original.replace(OLD_ROOT, str(root).encode()).replace(OLD_XCODE, str(developer).encode())
     settings.write_bytes(changed)
     print(f"RELOCATED_TEXT {settings}: root={original.count(OLD_ROOT)}, Xcode={original.count(OLD_XCODE)}")
+    restore_llvm_tables(build)
     for package in sorted((build / "stage1/lib/package.conf.d").glob("*.conf")):
         data = package.read_bytes()
         if OLD_ROOT in data or OLD_XCODE in data:
