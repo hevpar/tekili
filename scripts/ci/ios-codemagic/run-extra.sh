@@ -51,8 +51,11 @@ done
 (
     cd "$work/boot-dist"
     CC="$work/toolchain/x86_64-apple-darwin-clang" CXX="$work/toolchain/x86_64-apple-darwin-clang++" SDKROOT="$host_sdk" arch -x86_64 /bin/bash ./configure --prefix="$boot"
-    SDKROOT="$host_sdk" arch -x86_64 /usr/bin/make install
+    # The bindist was configured for Intel. Native make runs only the installer
+    # and avoids thousands of unnecessary translated copy/index subprocesses.
+    SDKROOT="$host_sdk" arch -arm64 /usr/bin/make install
 ) 2>&1 | tee "$proof/bootstrap-install.log"
+test "$(lipo -archs "$boot/lib/ghc-9.4.3/bin/ghc")" = x86_64
 test "$(arch -x86_64 "$boot/bin/ghc" --numeric-version)" = 9.4.3
 arch -x86_64 "$boot/bin/ghc-pkg" --global-package-db="$host_db" --global --no-user-package-db recache
 export PATH="$boot/bin:$PATH"
@@ -62,7 +65,23 @@ export PATH="$boot/bin:$PATH"
 original="$repo/scripts/ci/ios-th-extra/run.sh"
 test "$(sed -n '5p' "$original")" = 'source scripts/ci/ios-th-resume/resume-accept.sh'
 test "$(sed -n '6p' "$original")" = 'extra_recipe="$repo/scripts/ci/ios-th-extra"'
-tail -n +6 "$original" > "$proof/extra-recipe.sh"
+# Cabal accepts Haskell-style comments, not shell-style comments in the
+# generated cabal.project. Adapt exactly the two comments in the staged copy.
+python3 - "$original" "$proof/extra-recipe.sh" <<'PY'
+import sys
+from pathlib import Path
+source, destination = map(Path, sys.argv[1:])
+body = "".join(source.read_text().splitlines(keepends=True)[5:])
+comments = (
+    "  # GHC 9.6.3's compatibility library delegates to the existing ghc-bignum backend.",
+    "# Permit only the pinned compatibility boot library; all others stay installed.",
+)
+for comment in comments:
+    if body.count(comment + "\n") != 1:
+        raise SystemExit(f"Existing recipe comment changed: {comment}")
+    body = body.replace(comment + "\n", comment.replace("#", "--", 1) + "\n")
+destination.write_text(body)
+PY
 shasum -a 256 "$original" "$proof/extra-recipe.sh" > "$proof/extra-recipe-SHA256SUMS"
 export SDKROOT="$sdk"
 source "$proof/extra-recipe.sh"
