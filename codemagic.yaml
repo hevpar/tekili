@@ -9,7 +9,8 @@ workflows:
         - tekili_toolchain_read
     # No triggering events: start this workflow manually in Codemagic.
     scripts:
-      - name: Check macOS, Xcode, Intel execution and ARM64 iPhoneOS SDK
+      - &tekili_preflight
+        name: Check macOS, Xcode, Intel execution and ARM64 iPhoneOS SDK
         script: |
           #!/usr/bin/env bash
           set -euo pipefail
@@ -102,3 +103,22 @@ workflows:
           bash scripts/ci/ios-codemagic/relocate-probe.sh "$out" "$sdk_path"
     artifacts:
       - .tekili-ios-preflight/**
+  tekili-ios-extra:
+    name: tekili-ios-extra
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    environment:
+      xcode: '16.4'
+      groups:
+        - tekili_toolchain_read
+    scripts:
+      - *tekili_preflight
+      - name: Restore target packages and run the existing extra dependency recipe
+        script: |
+          #!/usr/bin/env bash
+          set -euo pipefail
+          cd "${CM_BUILD_DIR:?}"
+          bash scripts/ci/ios-codemagic/run-extra.sh
+    artifacts:
+      - .tekili-ios-preflight/**
+      - .tekili-ios-extra/**

@@ -16,7 +16,7 @@ compiler="$build/stage0/bin/aarch64-apple-ios-ghc"
 pkg="$build/stage0/bin/aarch64-apple-ios-ghc-pkg"
 target_lib="$build/stage1/lib"
 target_db="$target_lib/package.conf.d"
-ghc=(arch -x86_64 "$compiler" "-B$target_lib" -package-env=- -no-user-package-db)
+ghc=(env "SDKROOT=$sdk" arch -x86_64 "$compiler" "-B$target_lib" -package-env=- -no-user-package-db)
 file "$compiler" "$pkg"
 otool -L "$compiler" "$pkg"
 test "$("${ghc[@]}" --numeric-version)" = 9.6.3
@@ -57,4 +57,5 @@ grep -Eq '^[[:space:]]*platform[[:space:]]+(IOS|2)[[:space:]]*$' "$out/ghc-vtool
 grep -Eq '^[[:space:]]*minos[[:space:]]+15\.0(\.0)?[[:space:]]*$' "$out/ghc-vtool.txt"
 grep -Eq '[[:space:]]_tekili_probe_add$' "$out/ghc-symbols.txt"
 shasum -a 256 "$out/Probe-haskell.o" | tee "$out/ghc-SHA256SUMS"
+printf '%s\n' "$root" > "$out/staging-root.txt"
 echo 'TOOLCHAIN_RELOCATION_PASS: GHC generated a verified ARM64 iPhoneOS FFI object'

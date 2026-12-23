@@ -21,6 +21,12 @@ LLVM = (
     728344840,
     "d16b6d536364c5bec6583d12dd7e6cf841b9f508c4430d9ee886726bd9983f1c",
 )
+PACKAGES = (
+    "tekili-ios-th-cxx-packages-evidence.zip",
+    GHC[1],
+    77735828,
+    "3a2e322af57bf5697d8eb7aa96c406c2ae3306875f91ed9bd163e3788f2c756d",
+)
 
 
 class IntegrityError(ValueError):
@@ -35,23 +41,23 @@ class HTTPSRedirect(HTTPRedirectHandler):
         return super().redirect_request(req, fp, code, msg, headers, newurl)
 
 
-def private_ghc_asset(opener, token):
-    name, release_url, size, digest = GHC
+def private_release_asset(opener, token, source):
+    name, release_url, size, digest = source
     request = Request(release_url, headers={"User-Agent": "tekili-ios-preflight", "Accept": "application/vnd.github+json"})
     request.add_unredirected_header("Authorization", "Bearer " + token)
     with opener.open(request, timeout=60) as response:
         release = json.load(response)
     matches = [asset for asset in release.get("assets", []) if asset.get("name") == name]
     if len(matches) != 1:
-        raise IntegrityError("private GHC release must contain one matching asset")
+        raise IntegrityError("private release must contain one matching asset")
     asset = matches[0]
     if asset.get("size") != size or asset.get("state") != "uploaded":
-        raise IntegrityError("private GHC release asset has incorrect size or state")
+        raise IntegrityError("private release asset has incorrect size or state")
     if asset.get("digest") not in (None, "sha256:" + digest):
-        raise IntegrityError("private GHC release asset digest does not match")
+        raise IntegrityError("private release asset digest does not match")
     asset_id = asset.get("id")
     if type(asset_id) is not int or asset_id <= 0:
-        raise IntegrityError("private GHC release asset ID is invalid")
+        raise IntegrityError("private release asset ID is invalid")
     # Construct the endpoint within the approved repository instead of trusting a response URL.
     url = f"https://api.github.com/repos/benaverdal-alt/tekili-ios-private-artifacts/releases/assets/{asset_id}"
     return name, url, size, digest
@@ -94,10 +100,13 @@ def main():
     if not token:
         raise SystemExit("TRANSFER_BLOCKED: Codemagic read-only artifact secret is missing")
     opener = build_opener(HTTPSRedirect())
-    for source, credential in ((GHC, token), (LLVM, None)):
+    sources = ((PACKAGES, token),) if sys.argv[2:] == ["--packages-only"] else ((GHC, token), (LLVM, None))
+    if sys.argv[2:] not in ([], ["--packages-only"]):
+        raise SystemExit("TRANSFER_BLOCKED: unexpected input selection")
+    for source, credential in sources:
         try:
-            if source == GHC:
-                source = private_ghc_asset(opener, credential)
+            if source in (GHC, PACKAGES):
+                source = private_release_asset(opener, credential, source)
             download(opener, directory, source, credential)
         except HTTPError as error:
             raise SystemExit(f"TRANSFER_BLOCKED: {source[0]} HTTP {error.code}") from None
