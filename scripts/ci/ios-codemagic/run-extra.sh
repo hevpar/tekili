@@ -60,28 +60,31 @@ test "$(arch -x86_64 "$boot/bin/ghc" --numeric-version)" = 9.4.3
 arch -x86_64 "$boot/bin/ghc-pkg" --global-package-db="$host_db" --global --no-user-package-db recache
 export PATH="$boot/bin:$PATH"
 
+# Use native Apple clang only for the thousands of hsc2hs compile-time probes.
+# Compare real SDK layout output with the original pinned LLVM clang first.
+printf '#!/bin/sh\nexec arch -arm64 "%s" "$@" -target arm64-apple-ios15.0 -isysroot "%s"\n' "$(xcrun --sdk iphoneos --find clang)" "$sdk" > "$work/toolchain/aarch64-apple-ios-native-clang"
+chmod +x "$work/toolchain/aarch64-apple-ios-native-clang"
+cat > "$proof/AbiProbe.hsc" <<'EOF'
+module AbiProbe where
+#include <sys/stat.h>
+#include <sys/types.h>
+#include <time.h>
+statSize, statAlign, statModeOffset, timespecSize, modeValue :: Int
+statSize = #{size struct stat}
+statAlign = #{alignment struct stat}
+statModeOffset = #{offset struct stat, st_mode}
+timespecSize = #{size struct timespec}
+modeValue = #{const S_IRUSR}
+EOF
+"$boot/bin/hsc2hs" --cross-compile --cc="$work/toolchain/aarch64-apple-ios-clang" "$proof/AbiProbe.hsc" -o "$proof/abi-llvm.hs"
+"$boot/bin/hsc2hs" --cross-compile --cc="$work/toolchain/aarch64-apple-ios-native-clang" "$proof/AbiProbe.hsc" -o "$proof/abi-native.hs"
+cmp "$proof/abi-llvm.hs" "$proof/abi-native.hs"
+echo 'NATIVE_HSC2HS_TARGET_LAYOUT_VERIFIED'
+
 # Reuse the audited extra build recipe after its GitHub-only restore prologue.
 # Fail if the exact prologue changes, keeping the original GitHub workflow intact.
 original="$repo/scripts/ci/ios-th-extra/run.sh"
-test "$(sed -n '5p' "$original")" = 'source scripts/ci/ios-th-resume/resume-accept.sh'
-test "$(sed -n '6p' "$original")" = 'extra_recipe="$repo/scripts/ci/ios-th-extra"'
-# Cabal accepts Haskell-style comments, not shell-style comments in the
-# generated cabal.project. Adapt exactly the two comments in the staged copy.
-python3 - "$original" "$proof/extra-recipe.sh" <<'PY'
-import sys
-from pathlib import Path
-source, destination = map(Path, sys.argv[1:])
-body = "".join(source.read_text().splitlines(keepends=True)[5:])
-comments = (
-    "  # GHC 9.6.3's compatibility library delegates to the existing ghc-bignum backend.",
-    "# Permit only the pinned compatibility boot library; all others stay installed.",
-)
-for comment in comments:
-    if body.count(comment + "\n") != 1:
-        raise SystemExit(f"Existing recipe comment changed: {comment}")
-    body = body.replace(comment + "\n", comment.replace("#", "--", 1) + "\n")
-destination.write_text(body)
-PY
-shasum -a 256 "$original" "$proof/extra-recipe.sh" > "$proof/extra-recipe-SHA256SUMS"
+python3 scripts/ci/ios-codemagic/adapt-extra-recipe.py "$repo" "$proof"
+shasum -a 256 "$original" "$proof/extra-recipe.sh" "$proof/audit-target.py" > "$proof/extra-recipe-SHA256SUMS"
 export SDKROOT="$sdk"
 source "$proof/extra-recipe.sh"
