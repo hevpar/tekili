@@ -1,5 +1,6 @@
 """Retrieve the two pinned inputs without logging credentials or signed URLs."""
 import hashlib
+import json
 import os
 import shutil
 import sys
@@ -10,7 +11,7 @@ from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 GHC = (
     "ghc963-ios15-intel-runner-toolchain.zip",
-    "https://api.github.com/repos/hevpar/tekili/actions/artifacts/17526451969/zip",
+    "https://api.github.com/repos/benaverdal-alt/tekili-ios-private-artifacts/releases/tags/toolchain-9.6.3-ios15",
     100154770,
     "5e2ab06d2eced1679d33f01d171a2f785ba18f1d7f19dc819e5dd677d7c9c92f",
 )
@@ -34,6 +35,28 @@ class HTTPSRedirect(HTTPRedirectHandler):
         return super().redirect_request(req, fp, code, msg, headers, newurl)
 
 
+def private_ghc_asset(opener, token):
+    name, release_url, size, digest = GHC
+    request = Request(release_url, headers={"User-Agent": "tekili-ios-preflight", "Accept": "application/vnd.github+json"})
+    request.add_unredirected_header("Authorization", "Bearer " + token)
+    with opener.open(request, timeout=60) as response:
+        release = json.load(response)
+    matches = [asset for asset in release.get("assets", []) if asset.get("name") == name]
+    if len(matches) != 1:
+        raise IntegrityError("private GHC release must contain one matching asset")
+    asset = matches[0]
+    if asset.get("size") != size or asset.get("state") != "uploaded":
+        raise IntegrityError("private GHC release asset has incorrect size or state")
+    if asset.get("digest") not in (None, "sha256:" + digest):
+        raise IntegrityError("private GHC release asset digest does not match")
+    asset_id = asset.get("id")
+    if type(asset_id) is not int or asset_id <= 0:
+        raise IntegrityError("private GHC release asset ID is invalid")
+    # Construct the endpoint within the approved repository instead of trusting a response URL.
+    url = f"https://api.github.com/repos/benaverdal-alt/tekili-ios-private-artifacts/releases/assets/{asset_id}"
+    return name, url, size, digest
+
+
 def download(opener, directory, source, token=None):
     name, url, expected_size, expected_hash = source
     partial = directory / (name + ".part")
@@ -41,7 +64,7 @@ def download(opener, directory, source, token=None):
     request = Request(url, headers={"User-Agent": "tekili-ios-preflight"})
     if token:
         request.add_unredirected_header("Authorization", "Bearer " + token)
-        request.add_header("Accept", "application/vnd.github+json")
+        request.add_header("Accept", "application/octet-stream")
     sha256 = hashlib.sha256()
     size = 0
     try:
@@ -73,6 +96,8 @@ def main():
     opener = build_opener(HTTPSRedirect())
     for source, credential in ((GHC, token), (LLVM, None)):
         try:
+            if source == GHC:
+                source = private_ghc_asset(opener, credential)
             download(opener, directory, source, credential)
         except HTTPError as error:
             raise SystemExit(f"TRANSFER_BLOCKED: {source[0]} HTTP {error.code}") from None
