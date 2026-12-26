@@ -141,8 +141,16 @@ workflows:
           test "$(uname -m)" = arm64
           git rev-parse HEAD
           xcodebuild -version
+          if ! command -v nix && [[ ! -x /nix/var/nix/profiles/default/bin/nix ]]; then
+            installer=$(mktemp)
+            curl --fail --silent --show-error --location --max-time 120 \
+              https://channels.nixos.org/nix-latest/nix-installer -o "$installer"
+            sh "$installer" install --no-confirm
+          fi
           if [[ -f /nix/var/nix/profiles/default/etc/profile.d/nix-daemon.sh ]]; then
+            set +u
             source /nix/var/nix/profiles/default/etc/profile.d/nix-daemon.sh
+            set -u
           fi
           command -v nix || { echo "Nix is unavailable on this runner"; exit 1; }
           nix --version
@@ -164,7 +172,13 @@ workflows:
           cp "$archive" "$out/core.zip"
           cd "$out"
           shasum -a 256 core.zip > SHA256SUMS
+          cp -R result/native-core-licenses .
+          cd "$CM_BUILD_DIR"
+          digest=$(awk '{print $1}' "$out/SHA256SUMS")
+          bash scripts/ios/archive-verified-ipa.sh "$out/core.zip" "$digest" "$out/ipa"
     artifacts:
       - .tekili-official-core/build.log
       - .tekili-official-core/core.zip
       - .tekili-official-core/SHA256SUMS
+      - .tekili-official-core/ipa/*.ipa
+      - .tekili-official-core/ipa/SHA256SUMS

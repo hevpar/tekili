@@ -580,6 +580,16 @@
                   postInstall = ''
                     mkdir -p "$out/_pkg"
                     cp ${staticOpenSSL.out}/lib/libcrypto.a "$out/_pkg/"
+                    mkdir -p "$out/native-core-licenses"
+                    mkdir -p notices/openssl notices/gmp
+                    tar -xf ${staticOpenSSL.src} -C notices/openssl --strip-components=1
+                    tar -xf ${pkgs.gmp6.src} -C notices/gmp --strip-components=1
+                    cp notices/openssl/LICENSE.txt "$out/native-core-licenses/OpenSSL-LICENSE.txt"
+                    cp notices/gmp/COPYING* "$out/native-core-licenses/"
+                    printf '%s\n' \
+                      'OpenSSL ${staticOpenSSL.version} https://www.openssl.org/source/' \
+                      'GMP ${pkgs.gmp6.version} https://ftp.gnu.org/gnu/gmp/' \
+                      'GHC 9.6.3 https://downloads.haskell.org/ghc/9.6.3/' > "$out/native-core-licenses/SOURCES.txt"
                   '' + iosPostInstall "pkg-ios-aarch64-swift-json";
                 })
               );
