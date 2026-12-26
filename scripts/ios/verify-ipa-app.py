@@ -66,8 +66,10 @@ for binary in binaries:
 for binary, expected in ((core, ["_chat_tekili_tor_policy_ready", "_chat_migrate_init_key",
                                 "_chat_send_cmd_retry", "_haskell_init", "_hs_init_with_rtsopts"]),
                          (tor, ["_tekili_tor_start", "_tekili_tor_port"])):
-    symbols = run_tool("xcrun", "nm", "-gU", str(binary))
-    present = {line.split()[-1] for line in symbols.splitlines() if line.split()}
+    # Inspect the dynamic exports used by iOS without scanning the entire
+    # Haskell symbol table, which times out on the combined framework.
+    symbols = run_tool("xcrun", "dyld_info", "-exports", str(binary))
+    present = set(re.findall(r"(?<![\w$])_[A-Za-z0-9_]+(?![\w$])", symbols))
     for symbol in expected:
         assert symbol in present, (binary, symbol)
     print(f"{binary.name}: required symbols present: {', '.join(expected)}")
