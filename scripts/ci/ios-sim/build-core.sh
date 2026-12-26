@@ -24,7 +24,7 @@ cat > cabal.project.local <<EOF
 ignore-project: False
 
 package simplex-chat
-    flags: +swift +client_library
+    flags: +swift +client_library ${TEKILI_CORE_FLAGS:-}
     static: True
     shared: False
     ghc-options: -threaded -DIOS

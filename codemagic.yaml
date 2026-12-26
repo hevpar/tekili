@@ -189,3 +189,18 @@ workflows:
       - .tekili-official-core/SHA256SUMS
       - .tekili-official-core/ipa/*.ipa
       - .tekili-official-core/ipa/SHA256SUMS
+
+  tekili-ios-native-core:
+    name: Têkilî ARM64 Cabal and IPA
+    instance_type: mac_mini_m2
+    max_build_duration: 120
+    environment:
+      xcode: '16.4'
+    scripts:
+      - name: Build and verify the Cabal device core and IPA
+        script: bash scripts/ci/ios-codemagic/native-core.sh
+    artifacts:
+      - .tekili-native-core/build.log
+      - .tekili-native-core/core.zip
+      - .tekili-native-core/ipa/*.ipa
+      - .tekili-native-core/ipa/SHA256SUMS
