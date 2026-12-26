@@ -553,9 +553,17 @@
             # builds for iOS and iOS simulator
             "aarch64-darwin" = {
               # aarch64-darwin iOS build (to be patched with mac2ios)
-              "aarch64-darwin-ios:lib:simplex-chat" = (drv' {
+              "aarch64-darwin-ios:lib:simplex-chat" = let
+                staticOpenSSL = (pkgs.openssl.override { static = true; }).overrideDerivation (old: {
+                  CFLAGS = "-mcpu=apple-a7 -march=armv8-a+norcpc";
+                });
+              in (drv' {
                 pkgs' = pkgs;
                 extra-modules = [{
+                  packages.simplex-chat.flags.tekili_ios = true;
+                  packages.simplex-chat.flags.client_postgres = false;
+                  packages.simplexmq.flags.client_postgres = false;
+                  packages.simplexmq.flags.server_postgres = false;
                   packages.simplex-chat.flags.swift = true;
                   packages.simplexmq.flags.swift = true;
                   packages.direct-sqlcipher.flags.commoncrypto = true;
@@ -564,12 +572,16 @@
                   packages.simplex-chat.flags.client_library = true;
                   packages.simplexmq.flags.client_library = true;
                   packages.simplexmq.components.library.libs = pkgs.lib.mkForce [
-                    # TODO: have a cross override for iOS, that sets this.
-                    ((pkgs.openssl.override { static = true; }).overrideDerivation (old: { CFLAGS = "-mcpu=apple-a7 -march=armv8-a+norcpc" ;}))
+                    staticOpenSSL
                   ];
                 }];
               }).simplex-chat.components.library.override (
-                iosOverrides "pkg-ios-aarch64-swift-json"
+                (iosOverrides "pkg-ios-aarch64-swift-json" // {
+                  postInstall = ''
+                    mkdir -p "$out/_pkg"
+                    cp ${staticOpenSSL.out}/lib/libcrypto.a "$out/_pkg/"
+                  '' + iosPostInstall "pkg-ios-aarch64-swift-json";
+                })
               );
 	            # aarch64-darwin build with tagged JSON format (for Mac & Flutter)
               "aarch64-darwin:lib:simplex-chat" = (drv' {
