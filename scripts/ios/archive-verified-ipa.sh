@@ -58,6 +58,10 @@ cp "$work/libs/"*.a "$lib_dir/"
 bash "$recipe/update-pbxproj.sh"
 bash "$recipe/prepare-embedded-tor.sh" "$work/frameworks"
 
+settings=()
+if [[ -n ${TEKILI_SWIFT_OPTIMIZATION:-} ]]; then
+    settings+=("SWIFT_OPTIMIZATION_LEVEL=$TEKILI_SWIFT_OPTIMIZATION")
+fi
 xcodebuild archive \
     -project apps/ios/SimpleX.xcodeproj \
     -scheme 'SimpleX (iOS)' -configuration Release \
@@ -65,9 +69,10 @@ xcodebuild archive \
     -archivePath "$work/Tekili.xcarchive" \
     -derivedDataPath "$work/DerivedData" \
     -onlyUsePackageVersionsFromResolvedFile \
-    ARCHS=arm64 CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY=
+    "${settings[@]}" ARCHS=arm64 CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY=
 
 app="$work/Tekili.xcarchive/Products/Applications/Tekili.app"
+echo "Preparing application frameworks and license notices"
 test -d "$app"
 mkdir -p "$app/Frameworks"
 cp -R "$work/frameworks/TorRuntime.framework" "$app/Frameworks/"
@@ -75,13 +80,16 @@ mkdir -p "$app/LicenseNotices"
 cp LICENSE "$app/LicenseNotices/SimpleX-AGPL.txt"
 cp "$(dirname "$core")/native-core-licenses/"* "$app/LicenseNotices/"
 printf 'Corresponding source: https://github.com/hevpar/tekili/tree/%s\n' "$(git rev-parse HEAD)" > "$app/LicenseNotices/SOURCE.txt"
-python3 "$recipe/verify-ipa-app.py" "$app"
+echo "Verifying archived application"
+python3 -u "$recipe/verify-ipa-app.py" "$app"
+echo "Packaging IPA"
 bash "$recipe/tekili-package-ipa.sh" "$app" "$output/Tekili-iOS-7.1.3-unsigned.ipa" \
     "$recipe/tekili-sideload.entitlements"
 unzip -t "$output/Tekili-iOS-7.1.3-unsigned.ipa"
 mkdir "$work/check"
 unzip -q "$output/Tekili-iOS-7.1.3-unsigned.ipa" -d "$work/check"
-python3 "$recipe/verify-ipa-app.py" "$work/check/Payload/Tekili.app"
+echo "Verifying extracted application"
+python3 -u "$recipe/verify-ipa-app.py" "$work/check/Payload/Tekili.app"
 test ! -d "$work/check/Payload/Tekili.app/PlugIns"
 test ! -f "$work/check/Payload/Tekili.app/embedded.mobileprovision"
 codesign --verify --deep --strict "$work/check/Payload/Tekili.app"

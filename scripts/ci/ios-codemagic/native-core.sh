@@ -31,7 +31,8 @@ test "$(ghc --numeric-version)" = 9.6.3
 test "$(cabal --numeric-version)" = 3.10.2.0
 brew install openssl@3 libffi gmp
 cabal update
-TEKILI_CORE_FLAGS=+tekili_ios bash scripts/ci/ios-sim/build-core.sh "$work/host.zip"
+TEKILI_CORE_FLAGS=+tekili_ios TEKILI_CABAL_OPTIMIZATION=--disable-optimization \
+    bash scripts/ci/ios-sim/build-core.sh "$work/host.zip"
 mkdir "$work/libs" "$out/native-core-licenses"
 unzip -q "$work/host.zip" -d "$work/libs"
 cp "$(brew --prefix openssl@3)/lib/libcrypto.a" "$work/libs/"
@@ -47,4 +48,4 @@ cp "$(brew --prefix gmp)"/COPYING* "$out/native-core-licenses/"
 brew list --versions openssl@3 libffi gmp > "$out/native-core-licenses/SOURCES.txt"
 printf '%s\n' 'https://downloads.haskell.org/ghc/9.6.3/' 'https://formulae.brew.sh/' >> "$out/native-core-licenses/SOURCES.txt"
 digest=$(shasum -a 256 "$out/core.zip" | awk '{print $1}')
-bash scripts/ios/archive-verified-ipa.sh "$out/core.zip" "$digest" "$out/ipa"
+TEKILI_SWIFT_OPTIMIZATION=-Onone bash scripts/ios/archive-verified-ipa.sh "$out/core.zip" "$digest" "$out/ipa"

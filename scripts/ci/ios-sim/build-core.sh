@@ -41,9 +41,12 @@ package entropy
     flags: +DoNotGetEntropy
 EOF
 
-cabal build -j lib:simplex-chat
+cabal build -j ${TEKILI_CABAL_OPTIMIZATION:-} lib:simplex-chat
 
 build_dir=dist-newstyle/build/aarch64-osx/ghc-$ghc_ver/simplex-chat-$version/build
+if [ ! -d "$build_dir" ]; then
+  build_dir=dist-newstyle/build/aarch64-osx/ghc-$ghc_ver/simplex-chat-$version/noopt/build
+fi
 ls -la "$build_dir"/libHSsimplex-chat-*
 
 ghc_lib=$(ls "$build_dir"/libHSsimplex-chat-*-ghc"$ghc_ver".a)

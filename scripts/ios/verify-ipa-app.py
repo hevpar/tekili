@@ -8,9 +8,14 @@ import subprocess
 import sys
 
 
+def run_tool(*args):
+    print("Inspecting", *args, flush=True)
+    return subprocess.check_output(args, text=True, timeout=90)
+
+
 app = Path(sys.argv[1])
-sdk = Path(subprocess.check_output(["xcrun", "--sdk", "iphoneos", "--show-sdk-path"], text=True).strip())
-swiftc = Path(subprocess.check_output(["xcrun", "--sdk", "iphoneos", "--find", "swiftc"], text=True).strip())
+sdk = Path(run_tool("xcrun", "--sdk", "iphoneos", "--show-sdk-path").strip())
+swiftc = Path(run_tool("xcrun", "--sdk", "iphoneos", "--find", "swiftc").strip())
 swift_stubs = (sdk / "usr/lib/swift", swiftc.parent.parent / "lib/swift/iphoneos")
 with (app / "Info.plist").open("rb") as stream:
     info = plistlib.load(stream)
@@ -33,15 +38,15 @@ tor = frameworks / "TorRuntime.framework/TorRuntime"
 assert core in binaries and tor in binaries
 
 for binary in binaries:
-    print(subprocess.check_output(["file", str(binary)], text=True).strip())
-    arch = subprocess.check_output(["xcrun", "lipo", "-archs", str(binary)], text=True).strip()
+    print(run_tool("file", str(binary)).strip())
+    arch = run_tool("xcrun", "lipo", "-archs", str(binary)).strip()
     assert arch == "arm64", (binary, arch)
-    build = subprocess.check_output(["xcrun", "vtool", "-show-build", str(binary)], text=True)
+    build = run_tool("xcrun", "vtool", "-show-build", str(binary))
     print(build)
     assert re.search(r"^\s*platform\s+(IOS|2)\s*$", build, re.MULTILINE), binary
     minimum = re.search(r"^\s*minos\s+(\d+\.\d+(?:\.\d+)?)", build, re.MULTILINE)
     assert minimum and tuple(map(int, minimum.group(1).split("."))) <= (15, 0, 0), binary
-    dependencies = subprocess.check_output(["xcrun", "otool", "-L", str(binary)], text=True)
+    dependencies = run_tool("xcrun", "otool", "-L", str(binary))
     print(dependencies)
     for line in dependencies.splitlines()[1:]:
         name = line.strip().split(" (", 1)[0]
@@ -61,7 +66,7 @@ for binary in binaries:
 for binary, expected in ((core, ["_chat_tekili_tor_policy_ready", "_chat_migrate_init_key",
                                 "_chat_send_cmd_retry", "_haskell_init", "_hs_init_with_rtsopts"]),
                          (tor, ["_tekili_tor_start", "_tekili_tor_port"])):
-    symbols = subprocess.check_output(["xcrun", "nm", "-gU", str(binary)], text=True)
+    symbols = run_tool("xcrun", "nm", "-gU", str(binary))
     present = {line.split()[-1] for line in symbols.splitlines() if line.split()}
     for symbol in expected:
         assert symbol in present, (binary, symbol)

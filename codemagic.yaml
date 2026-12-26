@@ -193,7 +193,7 @@ workflows:
   tekili-ios-native-core:
     name: Têkilî ARM64 Cabal and IPA
     instance_type: mac_mini_m2
-    max_build_duration: 120
+    max_build_duration: 30
     cache:
       cache_paths:
         - $HOME/.cabal/store
