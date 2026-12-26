@@ -1,0 +1,26 @@
+version: 2.1
+jobs:
+  tekili-ios:
+    macos:
+      xcode: "16.4.0"
+    resource_class: m4pro.medium
+    steps:
+      - checkout
+      - run:
+          name: Build and verify the Têkilî iPhone and iPad IPA
+          no_output_timeout: 15m
+          command: |
+            set -eo pipefail
+            export CM_BUILD_DIR="$PWD"
+            xcodebuild -version
+            bash scripts/ci/ios-codemagic/native-core.sh
+      - store_artifacts:
+          path: .tekili-native-core/ipa
+          destination: tekili-ios
+workflows:
+  device:
+    jobs:
+      - tekili-ios:
+          filters:
+            branches:
+              only: ios-official-core-delivery
