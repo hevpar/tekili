@@ -126,7 +126,7 @@ workflows:
   tekili-ios-official-core:
     name: Têkilî iOS ARM64 core
     instance_type: mac_mini_m2
-    max_build_duration: 60
+    max_build_duration: 120
     environment:
       xcode: '16.4'
     scripts:
@@ -154,6 +154,13 @@ workflows:
           fi
           command -v nix || { echo "Nix is unavailable on this runner"; exit 1; }
           nix --version
+          # Use the signed Haskell.nix cache on this disposable machine.
+          printf '%s\n' \
+            'extra-substituters = https://cache.iog.io' \
+            'extra-trusted-public-keys = hydra.iohk.io:f/Ea+s+dFdN+3Y/G+FDgSq+a5NEWhJGzdjvKNGv0/EQ=' \
+            | sudo tee -a /etc/nix/nix.conf
+          sudo launchctl kickstart -k system/org.nixos.nix-daemon
+          nix --extra-experimental-features nix-command config show | grep -E '^(substituters|trusted-public-keys) ='
           nix --extra-experimental-features 'nix-command flakes' build \
             --no-update-lock-file --print-build-logs --out-link "$out/result" \
             '.#packages.aarch64-darwin."aarch64-darwin-ios:lib:simplex-chat"'
