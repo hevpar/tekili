@@ -9,6 +9,9 @@ import sys
 
 
 app = Path(sys.argv[1])
+sdk = Path(subprocess.check_output(["xcrun", "--sdk", "iphoneos", "--show-sdk-path"], text=True).strip())
+swiftc = Path(subprocess.check_output(["xcrun", "--sdk", "iphoneos", "--find", "swiftc"], text=True).strip())
+swift_stubs = (sdk / "usr/lib/swift", swiftc.parent.parent / "lib/swift/iphoneos")
 with (app / "Info.plist").open("rb") as stream:
     info = plistlib.load(stream)
 assert info["CFBundleIdentifier"] == "chat.tekili.app"
@@ -43,7 +46,15 @@ for binary in binaries:
     for line in dependencies.splitlines()[1:]:
         name = line.strip().split(" (", 1)[0]
         if name.startswith("@rpath/"):
-            assert (frameworks / name.removeprefix("@rpath/")).exists(), (binary, name)
+            relative = name.removeprefix("@rpath/")
+            if (frameworks / relative).exists():
+                continue
+            # iOS 15 provides Swift runtime libraries in the system shared cache.
+            # Check the device SDK rather than accepting arbitrary missing libraries.
+            assert re.fullmatch(r"libswift[A-Za-z0-9_]+\.dylib", relative), (binary, name)
+            stub = Path(relative).with_suffix(".tbd")
+            assert any((folder / stub).is_file() for folder in swift_stubs), (binary, name)
+            print(f"{binary.name}: system Swift runtime {relative}")
         else:
             assert name.startswith(("/usr/lib/", "/System/Library/", "@loader_path/", "@executable_path/")), (binary, name)
 
