@@ -26,8 +26,8 @@ xcodebuild -project "$recipe/TorRuntime.xcodeproj" -target TorRuntime \
     TOR_SLICE="$slice" TOR_EXPORTS="$work/exports" build
 plutil -lint "$framework/Info.plist"
 test -f "$framework/TorRuntime"
-mkdir -p "$framework/Resources/Licenses"
-cp "$recipe/licenses/tor/"*.txt "$recipe/licenses/tor/SOURCES.md" "$framework/Resources/Licenses/"
+mkdir -p "$framework/Licenses"
+cp "$recipe/licenses/tor/"*.txt "$recipe/licenses/tor/SOURCES.md" "$framework/Licenses/"
 test "$(xcrun lipo -archs "$framework/TorRuntime")" = arm64
 xcrun vtool -show-build "$framework/TorRuntime" | tee "$work/build-version"
 grep -Eq '^[[:space:]]*platform[[:space:]]+(IOS|2)[[:space:]]*$' "$work/build-version"
