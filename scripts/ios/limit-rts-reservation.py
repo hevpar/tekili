@@ -18,7 +18,13 @@ def patch(binary):
     if offset % 4:
         raise ValueError('Unaligned instruction')
     # movz x8, #0x4000, lsl #16 = 1 GiB of virtual address space.
-    return binary[:offset] + struct.pack('<I', 0xd2a80008) + binary[offset+4:]
+    binary = binary[:offset] + struct.pack('<I', 0xd2a80008) + binary[offset+4:]
+    # osReserveHeapMemory defaults to 0x4200000000 on macOS. An unavailable
+    # hint can cause a retry loop on iOS. Use 12 GiB, above the RTS 8 GiB floor.
+    hint = bytes.fromhex('080140f9e83700f91f0000f14808c0d21401809a88fe61d3c80000b54800c0d2')
+    if binary.count(hint) != 1 or binary.index(hint) % 4:
+        raise ValueError('Expected one matching GHC 9.6.3 heap hint')
+    return binary.replace(hint, hint[:12] + struct.pack('<I', 0xd2c00068) + hint[16:])
 
 if __name__ == '__main__':
     path = pathlib.Path(sys.argv[1])
