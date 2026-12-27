@@ -1,0 +1,105 @@
+// !$*UTF8*$!
+{
+    archiveVersion = 1;
+    classes = {};
+    objectVersion = 56;
+    objects = {
+        A00000000000000000000001 = {
+            isa = PBXProject;
+            buildConfigurationList = A00000000000000000000002;
+            compatibilityVersion = "Xcode 14.0";
+            developmentRegion = en;
+            mainGroup = A00000000000000000000003;
+            productRefGroup = A00000000000000000000004;
+            targets = (A00000000000000000000005,);
+        };
+        A00000000000000000000002 = {
+            isa = XCConfigurationList;
+            buildConfigurations = (A00000000000000000000006,);
+            defaultConfigurationName = Release;
+        };
+        A00000000000000000000003 = {
+            isa = PBXGroup;
+            children = (A00000000000000000000004,A00000000000000000000007,);
+            sourceTree = "<group>";
+        };
+        A00000000000000000000004 = {
+            isa = PBXGroup;
+            children = (A00000000000000000000008,);
+            name = Products;
+            sourceTree = "<group>";
+        };
+        A00000000000000000000005 = {
+            isa = PBXNativeTarget;
+            buildConfigurationList = A00000000000000000000009;
+            buildPhases = (A0000000000000000000000A,);
+            buildRules = ();
+            dependencies = ();
+            name = TorRuntime;
+            productName = TorRuntime;
+            productReference = A00000000000000000000008;
+            productType = "com.apple.product-type.framework";
+        };
+        A00000000000000000000006 = {
+            isa = XCBuildConfiguration;
+            buildSettings = {
+                SDKROOT = iphoneos;
+                IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+                ARCHS = arm64;
+                CODE_SIGNING_ALLOWED = NO;
+            };
+            name = Release;
+        };
+        A00000000000000000000007 = {
+            isa = PBXFileReference;
+            lastKnownFileType = sourcecode.c.c;
+            path = "embedded-tor.c";
+            sourceTree = "<group>";
+        };
+        A00000000000000000000008 = {
+            isa = PBXFileReference;
+            explicitFileType = wrapper.framework;
+            path = TorRuntime.framework;
+            sourceTree = BUILT_PRODUCTS_DIR;
+        };
+        A00000000000000000000009 = {
+            isa = XCConfigurationList;
+            buildConfigurations = (A0000000000000000000000B,);
+            defaultConfigurationName = Release;
+        };
+        A0000000000000000000000A = {
+            isa = PBXSourcesBuildPhase;
+            buildActionMask = 2147483647;
+            files = (A0000000000000000000000C,);
+            runOnlyForDeploymentPostprocessing = 0;
+        };
+        A0000000000000000000000B = {
+            isa = XCBuildConfiguration;
+            buildSettings = {
+                PRODUCT_NAME = TorRuntime;
+                PRODUCT_BUNDLE_IDENTIFIER = chat.tekili.app.TorRuntime;
+                GENERATE_INFOPLIST_FILE = YES;
+                MARKETING_VERSION = 0.4.9.18;
+                CURRENT_PROJECT_VERSION = 1;
+                MACH_O_TYPE = mh_dylib;
+                DYLIB_INSTALL_NAME_BASE = "@rpath";
+                GCC_C_LANGUAGE_STANDARD = c11;
+                GCC_OPTIMIZATION_LEVEL = 2;
+                HEADER_SEARCH_PATHS = "$(TOR_SLICE)/Headers";
+                EXPORTED_SYMBOLS_FILE = "$(TOR_EXPORTS)";
+                OTHER_LDFLAGS = (
+                    "$(TOR_SLICE)/tor-nolzma.a", "-lz", "-lresolv", "-lc++",
+                    "-framework", Security, "-framework", CoreFoundation,
+                    "-framework", SystemConfiguration, "-framework", Foundation,
+                    "-framework", Network,
+                );
+            };
+            name = Release;
+        };
+        A0000000000000000000000C = {
+            isa = PBXBuildFile;
+            fileRef = A00000000000000000000007;
+        };
+    };
+    rootObject = A00000000000000000000001;
+}
