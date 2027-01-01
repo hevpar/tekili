@@ -115,24 +115,20 @@ struct NewChatSheet: View {
                     .listRowSeparator(.hidden)
                 }
                 Section {
-                    NavigationLink(isActive: $isAddContactActive) {
-                        NewChatView(selection: .invite)
-                            .modifier(ThemedBackground(grouped: true))
-                            .navigationBarTitleDisplayMode(.inline)
-                    } label: {
-                        navigateOnTap(Label { Text("Create 1-time link") } icon: { KilimDiamond(icon: "link.badge.plus") }) {
-                            isAddContactActive = true
-                        }
-                    }
-                    NavigationLink(isActive: $isScanPasteLinkActive) {
-                        NewChatView(selection: .connect, showQRCodeScanner: true)
-                            .modifier(ThemedBackground(grouped: true))
-                            .navigationBarTitleDisplayMode(.inline)
-                    } label: {
-                        navigateOnTap(Label { Text("Scan / Paste link") } icon: { KilimDiamond(icon: "qrcode") }) {
-                            isScanPasteLinkActive = true
-                        }
-                    }
+                    KilimInviteButtons(
+                        invite: { isLargeSheet = true; allowSmallSheet = false; isAddContactActive = true },
+                        accept: { isLargeSheet = true; allowSmallSheet = false; isScanPasteLinkActive = true }
+                    )
+                    .background(
+                        Group {
+                            NavigationLink(isActive: $isAddContactActive) {
+                                NewChatView(selection: .invite, onboarding: true, shareWhenReady: true).modifier(ThemedBackground(grouped: true))
+                            } label: { EmptyView() }
+                            NavigationLink(isActive: $isScanPasteLinkActive) {
+                                NewChatView(selection: .connect, showQRCodeScanner: true, onboarding: true).modifier(ThemedBackground(grouped: true))
+                            } label: { EmptyView() }
+                        }.hidden()
+                    )
                     NavigationLink {
                         AddGroupView()
                             .navigationTitle("Create group")

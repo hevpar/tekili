@@ -44,7 +44,7 @@
 "**More private**: check new messages every 20 minutes. Only device token is shared with our push server. It doesn't see how many contacts you have, or any message metadata." = "**Meer privé**: bekijk elke 20 minuten nieuwe berichten. Apparaattoken wordt gedeeld met de SimpleX Chat-server, maar niet hoeveel contacten of berichten u heeft.";
 
 /* No comment provided by engineer. */
-"**Most private**: do not use SimpleX Chat push server. The app will check messages in background, when the system allows it, depending on how often you use the app." = "**Meest privé**: gebruik geen SimpleX Chat-notificatie server, controleer berichten regelmatig op de achtergrond (afhankelijk van hoe vaak u de app gebruikt).";
+"**Most private**: do not use SimpleX Chat push server. The app will check messages in background, when the system allows it, depending on how often you use the app." = "**Meest privé**: gebruik geen Têkilî-notificatie server, controleer berichten regelmatig op de achtergrond (afhankelijk van hoe vaak u de app gebruikt).";
 
 /* No comment provided by engineer. */
 "**Please note**: using the same database on two devices will break the decryption of messages from your connections, as a security protection." = "**Let op**: als u dezelfde database op twee apparaten gebruikt, wordt de decodering van berichten van uw verbindingen verbroken, als veiligheidsmaatregel.";
@@ -1317,7 +1317,7 @@ server test step */
 "Connect to yourself?\nThis is your own one-time link!" = "Verbinding maken met jezelf?\nDit is uw eigen eenmalige link!";
 
 /* new chat sheet title */
-"Connect to yourself?\nThis is your own SimpleX address!" = "Verbinding maken met jezelf?\nDit is uw eigen SimpleX adres!";
+"Connect to yourself?\nThis is your own SimpleX address!" = "Verbinding maken met jezelf?\nDit is uw eigen Têkilî adres!";
 
 /* new chat sheet title */
 "Connect via contact address" = "Verbinding maken via contactadres";
@@ -1554,7 +1554,7 @@ server test step */
 "Create queue" = "Maak een wachtrij";
 
 /* No comment provided by engineer. */
-"Create SimpleX address" = "Maak een SimpleX adres aan";
+"Create SimpleX address" = "Maak een Têkilî adres aan";
 
 /* No comment provided by engineer. */
 "Create your profile" = "Maak je profiel aan";
@@ -1902,10 +1902,10 @@ alert button */
 "Device" = "Apparaat";
 
 /* No comment provided by engineer. */
-"Device authentication is disabled. Turning off SimpleX Lock." = "Apparaatverificatie is uitgeschakeld. SimpleX Vergrendelen uitschakelen.";
+"Device authentication is disabled. Turning off SimpleX Lock." = "Apparaatverificatie is uitgeschakeld. Têkilî Vergrendelen uitschakelen.";
 
 /* No comment provided by engineer. */
-"Device authentication is not enabled. You can turn on SimpleX Lock via Settings, once you enable device authentication." = "Apparaatverificatie is niet ingeschakeld. Je kunt SimpleX Vergrendelen inschakelen via Instellingen zodra je apparaatverificatie hebt ingeschakeld.";
+"Device authentication is not enabled. You can turn on SimpleX Lock via Settings, once you enable device authentication." = "Apparaatverificatie is niet ingeschakeld. Je kunt Têkilî Vergrendelen inschakelen via Instellingen zodra je apparaatverificatie hebt ingeschakeld.";
 
 /* No comment provided by engineer. */
 "different migration in the app/database: %@ / %@" = "verschillende migratie in de app/database: %@ / %@";
@@ -1938,7 +1938,7 @@ alert button */
 "Disable for all" = "Uitschakelen voor iedereen";
 
 /* authentication reason */
-"Disable SimpleX Lock" = "SimpleX Vergrendelen uitschakelen";
+"Disable SimpleX Lock" = "Têkilî Vergrendelen uitschakelen";
 
 /* No comment provided by engineer. */
 "disabled" = "uitgeschakeld";
@@ -2110,7 +2110,7 @@ chat item action */
 "Enable self-destruct passcode" = "Zelfvernietigings wachtwoord inschakelen";
 
 /* authentication reason */
-"Enable SimpleX Lock" = "SimpleX Vergrendelen inschakelen";
+"Enable SimpleX Lock" = "Têkilî Vergrendelen inschakelen";
 
 /* No comment provided by engineer. */
 "Enable TCP keep-alive" = "Schakel TCP keep-alive in";
@@ -3291,7 +3291,7 @@ servers warning */
 "Legend: 5 GB files available for 21 days." = "Legende: bestanden tot 5 GB, 21 dagen beschikbaar.";
 
 /* No comment provided by engineer. */
-"Let people connect to you via name registered with your SimpleX address." = "Laat mensen verbinding met u maken via een naam die is geregistreerd met uw SimpleX adres.";
+"Let people connect to you via name registered with your SimpleX address." = "Laat mensen verbinding met u maken via een naam die is geregistreerd met uw Têkilî adres.";
 
 /* No comment provided by engineer. */
 "Let people join via name registered with this channel link." = "Laat mensen deelnemen via een naam die is geregistreerd met deze kanaallink.";
@@ -5159,7 +5159,7 @@ chat item action */
 "Share profile" = "Profiel delen";
 
 /* No comment provided by engineer. */
-"Share SimpleX address on social media." = "Deel het SimpleX-adres op sociale media.";
+"Share SimpleX address on social media." = "Deel het Têkilî-adres op sociale media.";
 
 /* No comment provided by engineer. */
 "Share this 1-time invite link" = "Deel deze eenmalige uitnodigingslink";
@@ -5204,16 +5204,16 @@ chat item action */
 "SimpleX" = "SimpleX";
 
 /* No comment provided by engineer. */
-"SimpleX address" = "SimpleX adres";
+"SimpleX address" = "Têkilî adres";
 
 /* No comment provided by engineer. */
-"SimpleX Address" = "SimpleX adres";
+"SimpleX Address" = "Têkilî adres";
 
 /* No comment provided by engineer. */
-"SimpleX address and 1-time links are safe to share via any messenger." = "SimpleX-adressen en eenmalige links kunnen veilig worden gedeeld via elke messenger.";
+"SimpleX address and 1-time links are safe to share via any messenger." = "Têkilî-adressen en eenmalige links kunnen veilig worden gedeeld via elke messenger.";
 
 /* No comment provided by engineer. */
-"SimpleX address or 1-time link?" = "SimpleX adres of eenmalige link?";
+"SimpleX address or 1-time link?" = "Têkilî adres of eenmalige link?";
 
 /* alert title */
 "SimpleX address settings" = "Instellingen automatisch accepteren";
@@ -5246,16 +5246,16 @@ chat item action */
 "SimpleX links not allowed" = "SimpleX-links zijn niet toegestaan";
 
 /* No comment provided by engineer. */
-"SimpleX Lock" = "SimpleX Vergrendelen";
+"SimpleX Lock" = "Têkilî Vergrendelen";
 
 /* No comment provided by engineer. */
-"SimpleX Lock mode" = "SimpleX Vergrendel modus";
+"SimpleX Lock mode" = "Têkilî Vergrendel modus";
 
 /* No comment provided by engineer. */
-"SimpleX Lock not enabled!" = "SimpleX vergrendeling niet ingeschakeld!";
+"SimpleX Lock not enabled!" = "Têkilî vergrendeling niet ingeschakeld!";
 
 /* No comment provided by engineer. */
-"SimpleX Lock turned on" = "SimpleX Vergrendelen ingeschakeld";
+"SimpleX Lock turned on" = "Têkilî Vergrendelen ingeschakeld";
 
 /* No comment provided by engineer. */
 "SimpleX name" = "SimpleX naam";
@@ -5654,7 +5654,7 @@ server test failure */
 "The servers for new files of your current chat profile **%@**." = "De servers voor nieuwe bestanden van uw huidige chatprofiel **%@**.";
 
 /* alert message */
-"The SimpleX name @%@ is registered without SimpleX address. Add your SimpleX address to the name via the registration page." = "De SimpleX naam @%@ is geregistreerd zonder SimpleX adres. Voeg uw SimpleX adres toe aan de naam via de registratiepagina.";
+"The SimpleX name @%@ is registered without SimpleX address. Add your SimpleX address to the name via the registration page." = "De Têkilî naam @%@ is geregistreerd zonder Têkilî adres. Voeg uw Têkilî adres toe aan de naam via de registratiepagina.";
 
 /* alert message */
 "The SimpleX name #%@ is registered without channel link. Add channel link to the name via the registration page." = "De SimpleX naam #%@ is geregistreerd zonder kanaallink. Voeg de kanaallink toe aan de naam via de registratiepagina.";
@@ -5798,7 +5798,7 @@ server test failure */
 "To protect timezone, image/voice files use UTC." = "Om de tijdzone te beschermen, gebruiken afbeeldings-/spraakbestanden UTC.";
 
 /* No comment provided by engineer. */
-"To protect your information, turn on SimpleX Lock.\nYou will be prompted to complete authentication before this feature is enabled." = "Schakel SimpleX Vergrendelen om uw informatie te beschermen.\nU wordt gevraagd de authenticatie te voltooien voordat deze functie wordt ingeschakeld.";
+"To protect your information, turn on SimpleX Lock.\nYou will be prompted to complete authentication before this feature is enabled." = "Schakel Têkilî Vergrendelen om uw informatie te beschermen.\nU wordt gevraagd de authenticatie te voltooien voordat deze functie wordt ingeschakeld.";
 
 /* No comment provided by engineer. */
 "To protect your IP address, private routing uses your SMP servers to deliver messages." = "Om uw IP-adres te beschermen, gebruikt privéroutering uw SMP-servers om berichten te bezorgen.";
@@ -6071,7 +6071,7 @@ server test failure */
 "Use servers" = "Gebruik servers";
 
 /* No comment provided by engineer. */
-"Use SimpleX Chat servers?" = "SimpleX Chat servers gebruiken?";
+"Use SimpleX Chat servers?" = "Têkilî servers gebruiken?";
 
 /* No comment provided by engineer. */
 "Use SOCKS proxy" = "Gebruik SOCKS proxy";
@@ -6437,7 +6437,7 @@ server test failure */
 "You can support SimpleX later in Settings." = "U kunt SimpleX later steunen via Instellingen.";
 
 /* No comment provided by engineer. */
-"You can turn on SimpleX Lock via Settings." = "Je kunt SimpleX Vergrendeling aanzetten via Instellingen.";
+"You can turn on SimpleX Lock via Settings." = "Je kunt Têkilî Vergrendeling aanzetten via Instellingen.";
 
 /* No comment provided by engineer. */
 "You can use markdown to format messages:" = "U kunt markdown gebruiken voor opmaak in berichten:";
@@ -6659,7 +6659,7 @@ server test failure */
 "Your settings" = "Uw instellingen";
 
 /* No comment provided by engineer. */
-"Your SimpleX address" = "Uw SimpleX adres";
+"Your SimpleX address" = "Uw Têkilî adres";
 
 /* No comment provided by engineer. */
 "Your SimpleX name" = "Uw SimpleX naam";
@@ -6670,3 +6670,20 @@ server test failure */
 /* No comment provided by engineer. */
 "Your subscription is cancelled. The badge stays until %@." = "Uw abonnement is opgezegd. De badge blijft tot %@.";
 
+"tekili_empty_title" = "Nog niemand hier";
+"tekili_empty_text" = "Nodig een vriend uit.";
+"tekili_no_number" = "Têkilî heeft geen telefoonnummers: u nodigt iemand uit met een link.";
+"tekili_start_invite" = "Iemand uitnodigen";
+"tekili_start_have_invitation" = "Ik heb een uitnodiging";
+"tekili_support" = "Steunen";
+"tekili_support_intro" = "Têkilî is gratis en zonder advertenties. Het leeft van donaties. Met een donatie helpt u Têkilî in leven te blijven. Donaties lopen via cryptogeld, zonder bank en zonder aanmelding.";
+"tekili_support_copy" = "Kopiëren";
+"tekili_tour_chats" = "Hier verschijnen uw chats.";
+"tekili_tour_plus" = "Tik op + om iemand uit te nodigen of een uitnodiging te openen.";
+"tekili_tour_tor" = "Hier ziet u of Tor verbonden is. Groen betekent verbonden.";
+"tekili_tour_heart" = "Hier kunt u Têkilî steunen.";
+"tekili_tour_next" = "Volgende";
+"tekili_tour_skip" = "Overslaan";
+"tekili_tour_done" = "Begrepen";
+"tekili_tour_again" = "De korte rondleiding opnieuw tonen";
+"tekili_invite_share_text2" = "Ik zit nu op Têkilî.\n1. Download de app: %1$@\n2. Tik daarna op deze link: %2$@";

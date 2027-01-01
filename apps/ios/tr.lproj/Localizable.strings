@@ -44,7 +44,7 @@
 "**More private**: check new messages every 20 minutes. Only device token is shared with our push server. It doesn't see how many contacts you have, or any message metadata." = "**Daha gizli**: her 20 dakikada yeni mesajlar için kontrol et. Cihaz jetonu SimpleX Chat sunucusuyla paylaşılacak, ama ne kadar kişi veya mesaja sahip olduğun paylaşılmayacak.";
 
 /* No comment provided by engineer. */
-"**Most private**: do not use SimpleX Chat push server. The app will check messages in background, when the system allows it, depending on how often you use the app." = "**En gizli**: SimpleX Chat bildirim sunucusunu kullanma, arkaplanda mesajları periyodik olarak kontrol edin (uygulamayı ne sıklıkta kullandığınıza bağlıdır).";
+"**Most private**: do not use SimpleX Chat push server. The app will check messages in background, when the system allows it, depending on how often you use the app." = "**En gizli**: Têkilî bildirim sunucusunu kullanma, arkaplanda mesajları periyodik olarak kontrol edin (uygulamayı ne sıklıkta kullandığınıza bağlıdır).";
 
 /* No comment provided by engineer. */
 "**Please note**: using the same database on two devices will break the decryption of messages from your connections, as a security protection." = "**Lütfen dikkat**: Aynı veritabanını iki cihazda kullanmak, güvenlik koruması olarak bağlantılarınızdaki mesajların şifresinin çözülmesini engelleyecektir.";
@@ -1397,7 +1397,7 @@ server test step */
 "Connect to yourself?\nThis is your own one-time link!" = "Kendine mi bağlanacaksın?\nBu senin kendi tek kullanımlık bağlantın!";
 
 /* new chat sheet title */
-"Connect to yourself?\nThis is your own SimpleX address!" = "Kendine mi bağlanacaksın?\nBu senin kendi SimpleX adresin!";
+"Connect to yourself?\nThis is your own SimpleX address!" = "Kendine mi bağlanacaksın?\nBu senin kendi Têkilî adresin!";
 
 /* new chat sheet title */
 "Connect via contact address" = "Kişi adresi aracılığıyla bağlan";
@@ -1640,7 +1640,7 @@ server test step */
 "Create queue" = "Sıra oluştur";
 
 /* No comment provided by engineer. */
-"Create SimpleX address" = "SimpleX adresi oluştur";
+"Create SimpleX address" = "Têkilî adresi oluştur";
 
 /* No comment provided by engineer. */
 "Create your address" = "Adresinizi oluşturun";
@@ -1997,10 +1997,10 @@ alert button */
 "Device" = "Cihaz";
 
 /* No comment provided by engineer. */
-"Device authentication is disabled. Turning off SimpleX Lock." = "Cihaz kimlik doğrulaması devre dışı. SimpleX Kilidi kapatılıyor.";
+"Device authentication is disabled. Turning off SimpleX Lock." = "Cihaz kimlik doğrulaması devre dışı. Têkilî Kilidi kapatılıyor.";
 
 /* No comment provided by engineer. */
-"Device authentication is not enabled. You can turn on SimpleX Lock via Settings, once you enable device authentication." = "Cihaz kimlik doğrulaması etkin değil. Cihaz kimlik doğrulamasını etkinleştirdikten sonra SimpleX Kilidini Ayarlar üzerinden açabilirsiniz.";
+"Device authentication is not enabled. You can turn on SimpleX Lock via Settings, once you enable device authentication." = "Cihaz kimlik doğrulaması etkin değil. Cihaz kimlik doğrulamasını etkinleştirdikten sonra Têkilî Kilidini Ayarlar üzerinden açabilirsiniz.";
 
 /* No comment provided by engineer. */
 "different migration in the app/database: %@ / %@" = "uygulamada/veritabanında farklı geçiş: %@ / %@";
@@ -2033,7 +2033,7 @@ alert button */
 "Disable for all" = "Herkes için devre dışı bırak";
 
 /* authentication reason */
-"Disable SimpleX Lock" = "SimpleX Kilidini devre dışı bırak";
+"Disable SimpleX Lock" = "Têkilî Kilidini devre dışı bırak";
 
 /* No comment provided by engineer. */
 "disabled" = "devre dışı";
@@ -2211,7 +2211,7 @@ chat item action */
 "Enable self-destruct passcode" = "Kendini imha şifresini etkinleştir";
 
 /* authentication reason */
-"Enable SimpleX Lock" = "SimpleX Kilidini etkinleştir";
+"Enable SimpleX Lock" = "Têkilî Kilidini etkinleştir";
 
 /* No comment provided by engineer. */
 "Enable TCP keep-alive" = "TCP canlı tutmayı etkinleştir";
@@ -3419,7 +3419,7 @@ servers warning */
 "Less traffic on mobile networks." = "Mobil ağlarda daha az trafik.";
 
 /* No comment provided by engineer. */
-"Let people connect to you via name registered with your SimpleX address." = "İnsanların SimpleX adresinize kayıtlı ad üzerinden size bağlanmasına izin verin.";
+"Let people connect to you via name registered with your SimpleX address." = "İnsanların Têkilî adresinize kayıtlı ad üzerinden size bağlanmasına izin verin.";
 
 /* No comment provided by engineer. */
 "Let people join via name registered with this channel link." = "İnsanların bu kanal bağlantısıyla kayıtlı ad üzerinden katılmasına izin verin.";
@@ -5386,7 +5386,7 @@ chat item action */
 "Share profile" = "Profil paylaş";
 
 /* No comment provided by engineer. */
-"Share SimpleX address on social media." = "SimpleX adresini sosyal medyada paylaşın.";
+"Share SimpleX address on social media." = "Têkilî adresini sosyal medyada paylaşın.";
 
 /* No comment provided by engineer. */
 "Share this 1-time invite link" = "Bu tek kullanımlık bağlantı davetini paylaş";
@@ -5404,7 +5404,7 @@ chat item action */
 "Short link" = "Kısa bağlantı";
 
 /* No comment provided by engineer. */
-"Short SimpleX address" = "Kısa SimpleX adresi";
+"Short SimpleX address" = "Kısa Têkilî adresi";
 
 /* No comment provided by engineer. */
 "Show → on messages sent via private routing." = "Gizli yönlendirme yoluyla gönderilen mesajlarda → işaretini göster.";
@@ -5440,16 +5440,16 @@ chat item action */
 "SimpleX" = "SimpleX";
 
 /* No comment provided by engineer. */
-"SimpleX address" = "SimpleX adresi";
+"SimpleX address" = "Têkilî adresi";
 
 /* No comment provided by engineer. */
-"SimpleX Address" = "SimpleX Adresi";
+"SimpleX Address" = "Têkilî Adresi";
 
 /* No comment provided by engineer. */
-"SimpleX address and 1-time links are safe to share via any messenger." = "SimpleX adresi ve 1 defaya mahsus bağlantılar, herhangi bir mesajlaşma uygulaması aracılığıyla paylaşmak için güvenlidir.";
+"SimpleX address and 1-time links are safe to share via any messenger." = "Têkilî adresi ve 1 defaya mahsus bağlantılar, herhangi bir mesajlaşma uygulaması aracılığıyla paylaşmak için güvenlidir.";
 
 /* No comment provided by engineer. */
-"SimpleX address or 1-time link?" = "SimpleX adresi mi yoksa 1 defaya mahsus bağlantı mı?";
+"SimpleX address or 1-time link?" = "Têkilî adresi mi yoksa 1 defaya mahsus bağlantı mı?";
 
 /* alert title */
 "SimpleX address settings" = "Ayarları otomatik olarak kabul et";
@@ -5482,16 +5482,16 @@ chat item action */
 "SimpleX links not allowed" = "SimpleX bağlantılarına izin verilmiyor";
 
 /* No comment provided by engineer. */
-"SimpleX Lock" = "SimpleX Kilidi";
+"SimpleX Lock" = "Têkilî Kilidi";
 
 /* No comment provided by engineer. */
-"SimpleX Lock mode" = "SimpleX Kilidi modu";
+"SimpleX Lock mode" = "Têkilî Kilidi modu";
 
 /* No comment provided by engineer. */
-"SimpleX Lock not enabled!" = "SimpleX Kilidi etkinleştirilmedi!";
+"SimpleX Lock not enabled!" = "Têkilî Kilidi etkinleştirilmedi!";
 
 /* No comment provided by engineer. */
-"SimpleX Lock turned on" = "SimpleX Kilidi açıldı";
+"SimpleX Lock turned on" = "Têkilî Kilidi açıldı";
 
 /* No comment provided by engineer. */
 "SimpleX name" = "SimpleX adı";
@@ -5911,7 +5911,7 @@ server test failure */
 "The servers for new files of your current chat profile **%@**." = "Mevcut sohbet profiliniz için yeni dosyaların sunucuları **%@**.";
 
 /* alert message */
-"The SimpleX name @%@ is registered without SimpleX address. Add your SimpleX address to the name via the registration page." = "SimpleX adı @%@ SimpleX adresi olmadan kaydedildi. SimpleX adresinizi kayıt sayfası üzerinden ada ekleyin.";
+"The SimpleX name @%@ is registered without SimpleX address. Add your SimpleX address to the name via the registration page." = "Têkilî adı @%@ Têkilî adresi olmadan kaydedildi. Têkilî adresinizi kayıt sayfası üzerinden ada ekleyin.";
 
 /* alert message */
 "The SimpleX name #%@ is registered without channel link. Add channel link to the name via the registration page." = "SimpleX adı #%@ kanal bağlantısı olmadan kaydedildi. Kayıt sayfası üzerinden ada kanal bağlantısı ekleyin.";
@@ -6058,7 +6058,7 @@ server test failure */
 "To protect timezone, image/voice files use UTC." = "Zaman bölgesini korumak için,fotoğraf/ses dosyaları UTC kullanır.";
 
 /* No comment provided by engineer. */
-"To protect your information, turn on SimpleX Lock.\nYou will be prompted to complete authentication before this feature is enabled." = "Bilgilerinizi korumak için SimpleX Lock özelliğini açın.\nBu özellik etkinleştirilmeden önce kimlik doğrulamayı tamamlamanız istenecektir.";
+"To protect your information, turn on SimpleX Lock.\nYou will be prompted to complete authentication before this feature is enabled." = "Bilgilerinizi korumak için Têkilî Lock özelliğini açın.\nBu özellik etkinleştirilmeden önce kimlik doğrulamayı tamamlamanız istenecektir.";
 
 /* No comment provided by engineer. */
 "To protect your IP address, private routing uses your SMP servers to deliver messages." = "IP adresinizi korumak için,gizli yönlendirme mesajları iletmek için SMP sunucularınızı kullanır.";
@@ -6359,7 +6359,7 @@ alert title */
 "Use servers" = "Sunucuları kullan";
 
 /* No comment provided by engineer. */
-"Use SimpleX Chat servers?" = "SimpleX Chat sunucuları kullanılsın mı?";
+"Use SimpleX Chat servers?" = "Têkilî sunucuları kullanılsın mı?";
 
 /* No comment provided by engineer. */
 "Use SOCKS proxy" = "SOCKS vekili kullan";
@@ -6728,7 +6728,7 @@ alert title */
 "You can support SimpleX later in Settings." = "SimpleX'i daha sonra Ayarlar'dan destekleyebilirsiniz.";
 
 /* No comment provided by engineer. */
-"You can turn on SimpleX Lock via Settings." = "SimpleX Kilidini Ayarlar üzerinden açabilirsiniz.";
+"You can turn on SimpleX Lock via Settings." = "Têkilî Kilidini Ayarlar üzerinden açabilirsiniz.";
 
 /* No comment provided by engineer. */
 "You can use markdown to format messages:" = "Mesajları biçimlendirmek için markdown kullanabilirsiniz:";
@@ -6965,7 +6965,7 @@ alert title */
 "Your settings" = "Ayarlarınız";
 
 /* No comment provided by engineer. */
-"Your SimpleX address" = "SimpleX adresin";
+"Your SimpleX address" = "Têkilî adresin";
 
 /* No comment provided by engineer. */
 "Your SimpleX name" = "SimpleX adınız";
@@ -6987,3 +6987,21 @@ alert title */
 "kilim.radio" = "Bêtêl";
 "kilim.invite" = "Birini davet et";
 "kilim.accept" = "Davetim var";
+"tekili_empty_title" = "Henüz kimse yok";
+"tekili_empty_text" = "Bir arkadaşını davet et.";
+"tekili_no_number" = "Têkilî telefon numarası kullanmaz. Birini bağlantıyla davet edersin.";
+"tekili_start_invite" = "Birini davet et";
+"tekili_start_have_invitation" = "Davetim var";
+"kilim.about" = "Têkilî hakkında";
+"tekili_support" = "Destek";
+"tekili_support_intro" = "Têkilî ücretsiz ve reklamsızdır. Bağışlarla yaşar.";
+"tekili_support_copy" = "Kopyala";
+"tekili_tour_chats" = "Sohbetlerin burada görünür.";
+"tekili_tour_plus" = "Birini davet etmek veya davet açmak için + düğmesine dokun.";
+"tekili_tour_tor" = "Kalkan Tor durumunu gösterir. Yeşil, bağlantı kurulduğu anlamına gelir.";
+"tekili_tour_heart" = "Têkilî’ye buradan destek olabilirsin.";
+"tekili_tour_next" = "İleri";
+"tekili_tour_skip" = "Atla";
+"tekili_tour_done" = "Anladım";
+"tekili_tour_again" = "Kısa turu yeniden göster";
+"tekili_invite_share_text2" = "Têkilî’yi buradan edin: %@\nDavet bağlantım: %@";

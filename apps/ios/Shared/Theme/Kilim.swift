@@ -263,3 +263,112 @@ struct KilimIllustration: View {
         .accessibilityHidden(true)
     }
 }
+
+struct KilimSupportView: View {
+    private let addresses = [
+        ("Bitcoin", "bitcoin", "bc1qrmm7uhycee0gh5q67va3my0p33yajq5hdfxdvd"),
+        ("Solana", "solana", "5QsEitbVnGkufj824CbBgL7t6K9iBLLELbr1NfkRNCFx")
+    ]
+
+    var body: some View {
+        List {
+            Text("tekili_support_intro")
+            ForEach(addresses, id: \.1) { entry in
+                Section(header: Text(verbatim: entry.0)) {
+                    QRCode(uri: entry.1 + ":" + entry.2, withLogo: false, tintColor: .black)
+                        .aspectRatio(1, contentMode: .fit).frame(maxWidth: 240)
+                        .accessibilityHidden(true)
+                    Text(verbatim: entry.2).font(.footnote.monospaced()).textSelection(.enabled)
+                    Button("tekili_support_copy") { UIPasteboard.general.string = entry.2 }
+                }
+            }
+        }
+        .navigationTitle("tekili_support")
+    }
+}
+
+enum KilimTourPoint: String, CaseIterable {
+    case chats, plus, tor, heart
+    var explanation: LocalizedStringKey { LocalizedStringKey("tekili_tour_" + rawValue) }
+}
+
+struct KilimTourMarker: ViewModifier {
+    let point: KilimTourPoint
+    @Binding var frames: [KilimTourPoint: CGRect]
+
+    func body(content: Content) -> some View {
+        content.background(GeometryReader { proxy in
+            let rect = proxy.frame(in: .global)
+            Color.clear
+                .onAppear { frames[point] = rect }
+                .onChange(of: rect) { frames[point] = $0 }
+                .onDisappear { if frames[point] == rect { frames[point] = nil } }
+        })
+    }
+}
+
+struct KilimTourOverlay: View {
+    let frames: [KilimTourPoint: CGRect]
+    let finish: () -> Void
+    @State private var page = 0
+
+    var body: some View {
+        GeometryReader { geo in
+            let bounds = geo.frame(in: .global)
+            let points = KilimTourPoint.allCases.filter { frames[$0]?.intersects(bounds) == true }
+            if !points.isEmpty {
+                let index = min(page, points.count - 1)
+                let point = points[index]
+                if let rect = frames[point] {
+                    let local = rect.offsetBy(dx: -bounds.minX, dy: -bounds.minY)
+                    ZStack {
+                        Canvas { context, size in
+                            let box = CGRect(origin: .zero, size: size)
+                            let focus = local.insetBy(dx: -4, dy: -4).intersection(box.insetBy(dx: 2, dy: 2))
+                            let ring = Path(roundedRect: focus, cornerRadius: point == .chats ? 24 : 14)
+                            var shade = Path(box)
+                            shade.addPath(ring)
+                            context.fill(shade, with: .color(.black.opacity(0.62)), style: FillStyle(eoFill: true))
+                            context.stroke(ring, with: .color(Kilim.gold), lineWidth: 2)
+                        }
+                        .contentShape(Rectangle()).onTapGesture {}
+                        VStack(spacing: 12) {
+                            Text(point.explanation).font(.headline)
+                                .accessibilityAddTraits(.isHeader)
+                            HStack {
+                                Button("tekili_tour_skip", action: finish)
+                                Spacer()
+                                Text(verbatim: "\(index + 1) / \(points.count)").monospacedDigit()
+                                Spacer()
+                                Button(index == points.count - 1 ? "tekili_tour_done" : "tekili_tour_next") {
+                                    if index == points.count - 1 { finish() } else { page = index + 1 }
+                                }
+                            }
+                            .frame(minHeight: 44)
+                        }
+                        .padding(16).foregroundColor(Kilim.paper)
+                        .background(Kilim.softNight, in: RoundedRectangle(cornerRadius: 18))
+                        .padding(.horizontal, 12).padding(.vertical, 12)
+                        .frame(maxHeight: .infinity, alignment: local.midY < bounds.height / 2 ? .bottom : .top)
+                    }
+                    .accessibilityAddTraits(.isModal)
+                }
+            }
+        }
+    }
+}
+
+struct KilimTorToolbarButton: View {
+    @ObservedObject private var tor = TekiliTor.shared
+    let open: () -> Void
+
+    var body: some View {
+        Button(action: open) {
+            Image(systemName: "shield.fill")
+                .foregroundColor(tor.port > 0 ? Kilim.green : tor.port == 0 ? Kilim.gold : Kilim.red)
+                .frame(minWidth: 36, minHeight: 44)
+        }
+        .accessibilityLabel("Tor")
+        .accessibilityValue(Text(tor.port > 0 ? "kilim.tor.connected" : tor.port == 0 ? "Connecting to Tor…" : "Tor is unavailable"))
+    }
+}

@@ -44,7 +44,7 @@
 "**More private**: check new messages every 20 minutes. Only device token is shared with our push server. It doesn't see how many contacts you have, or any message metadata." = "**По поверително**: проверявайте новите съобщения на всеки 20 минути. Токенът на устройството се споделя със сървъра за чат SimpleX, но не и колко контакти или съобщения имате.";
 
 /* No comment provided by engineer. */
-"**Most private**: do not use SimpleX Chat push server. The app will check messages in background, when the system allows it, depending on how often you use the app." = "**Най-поверително**: не използвайте сървъра за известия SimpleX Chat, периодично проверявайте съобщенията във фонов режим (зависи от това колко често използвате приложението).";
+"**Most private**: do not use SimpleX Chat push server. The app will check messages in background, when the system allows it, depending on how often you use the app." = "**Най-поверително**: не използвайте сървъра за известия Têkilî, периодично проверявайте съобщенията във фонов режим (зависи от това колко често използвате приложението).";
 
 /* No comment provided by engineer. */
 "**Please note**: using the same database on two devices will break the decryption of messages from your connections, as a security protection." = "**Моля, обърнете внимание**: използването на една и съща база данни на две устройства ще наруши декриптирането на съобщенията от вашите връзки като защита на сигурността.";
@@ -1218,7 +1218,7 @@ server test step */
 "Connect to yourself?\nThis is your own one-time link!" = "Свърване със себе си?\nТова е вашят еднократен линк за връзка!";
 
 /* new chat sheet title */
-"Connect to yourself?\nThis is your own SimpleX address!" = "Свърване със себе си?\nТова е вашият личен SimpleX адрес!";
+"Connect to yourself?\nThis is your own SimpleX address!" = "Свърване със себе си?\nТова е вашият личен Têkilî адрес!";
 
 /* new chat sheet title */
 "Connect via contact address" = "Свързване чрез адрес за контакт";
@@ -1401,7 +1401,7 @@ server test step */
 "Create queue" = "Създай опашка";
 
 /* No comment provided by engineer. */
-"Create SimpleX address" = "Създаване на адрес в SimpleX";
+"Create SimpleX address" = "Създаване на адрес в Têkilî";
 
 /* No comment provided by engineer. */
 "Create your profile" = "Създай своя профил";
@@ -1656,10 +1656,10 @@ alert button */
 "Device" = "Устройство";
 
 /* No comment provided by engineer. */
-"Device authentication is disabled. Turning off SimpleX Lock." = "Идентификацията на устройството е деактивирано. Изключване на SimpleX заключване.";
+"Device authentication is disabled. Turning off SimpleX Lock." = "Идентификацията на устройството е деактивирано. Изключване на Têkilî заключване.";
 
 /* No comment provided by engineer. */
-"Device authentication is not enabled. You can turn on SimpleX Lock via Settings, once you enable device authentication." = "Идентификацията на устройството не е активирана. Можете да включите SimpleX заключване през Настройки, след като активирате идентификацията на устройството.";
+"Device authentication is not enabled. You can turn on SimpleX Lock via Settings, once you enable device authentication." = "Идентификацията на устройството не е активирана. Можете да включите Têkilî заключване през Настройки, след като активирате идентификацията на устройството.";
 
 /* No comment provided by engineer. */
 "different migration in the app/database: %@ / %@" = "различна миграция в приложението/базата данни: %@ / %@";
@@ -1683,7 +1683,7 @@ alert button */
 "Disable for all" = "Деактивиране за всички";
 
 /* authentication reason */
-"Disable SimpleX Lock" = "Деактивирай SimpleX заключване";
+"Disable SimpleX Lock" = "Деактивирай Têkilî заключване";
 
 /* No comment provided by engineer. */
 "disabled" = "деактивирано";
@@ -1807,7 +1807,7 @@ chat item action */
 "Enable self-destruct passcode" = "Активирай kод за достъп за самоунищожение";
 
 /* authentication reason */
-"Enable SimpleX Lock" = "Активирай SimpleX заключване";
+"Enable SimpleX Lock" = "Активирай Têkilî заключване";
 
 /* No comment provided by engineer. */
 "Enable TCP keep-alive" = "Активирай TCP keep-alive";
@@ -3751,10 +3751,10 @@ chat item action */
 "Show:" = "Покажи:";
 
 /* No comment provided by engineer. */
-"SimpleX address" = "SimpleX адрес";
+"SimpleX address" = "Têkilî адрес";
 
 /* No comment provided by engineer. */
-"SimpleX Address" = "SimpleX Адрес";
+"SimpleX Address" = "Têkilî Адрес";
 
 /* alert title */
 "SimpleX address settings" = "Автоматично приемане на настройки";
@@ -3781,16 +3781,16 @@ chat item action */
 "SimpleX links not allowed" = "SimpleX линковете не са разрешени";
 
 /* No comment provided by engineer. */
-"SimpleX Lock" = "SimpleX заключване";
+"SimpleX Lock" = "Têkilî заключване";
 
 /* No comment provided by engineer. */
-"SimpleX Lock mode" = "Режим на SimpleX заключване";
+"SimpleX Lock mode" = "Режим на Têkilî заключване";
 
 /* No comment provided by engineer. */
-"SimpleX Lock not enabled!" = "SimpleX заключване не е активирано!";
+"SimpleX Lock not enabled!" = "Têkilî заключване не е активирано!";
 
 /* No comment provided by engineer. */
-"SimpleX Lock turned on" = "SimpleX заключване е включено";
+"SimpleX Lock turned on" = "Têkilî заключване е включено";
 
 /* simplex link type */
 "SimpleX one-time invitation" = "Еднократна покана за SimpleX";
@@ -4043,7 +4043,7 @@ server test failure */
 "To protect timezone, image/voice files use UTC." = "За да не се разкрива часовата зона, файловете с изображения/глас използват UTC.";
 
 /* No comment provided by engineer. */
-"To protect your information, turn on SimpleX Lock.\nYou will be prompted to complete authentication before this feature is enabled." = "За да защитите информацията си, включете SimpleX заключване.\nЩе бъдете подканени да извършите идентификация, преди тази функция да бъде активирана.";
+"To protect your information, turn on SimpleX Lock.\nYou will be prompted to complete authentication before this feature is enabled." = "За да защитите информацията си, включете Têkilî заключване.\nЩе бъдете подканени да извършите идентификация, преди тази функция да бъде активирана.";
 
 /* No comment provided by engineer. */
 "To protect your privacy, SimpleX uses separate IDs for each of your contacts." = "За да се защити поверителността, вместо потребителски идентификатори, използвани от всички други платформи, SimpleX има идентификатори за опашки от съобщения, отделни за всеки от вашите контакти.";
@@ -4208,7 +4208,7 @@ server test failure */
 "Use server" = "Използвай сървър";
 
 /* No comment provided by engineer. */
-"Use SimpleX Chat servers?" = "Използвай сървърите на SimpleX Chat?";
+"Use SimpleX Chat servers?" = "Използвай сървърите на Têkilî?";
 
 /* No comment provided by engineer. */
 "Use the app while in the call." = "Използвайте приложението по време на разговора.";
@@ -4469,7 +4469,7 @@ server test failure */
 "You can start chat via app Settings / Database or by restarting the app" = "Можете да започнете чат през Настройки на приложението / База данни или като рестартирате приложението";
 
 /* No comment provided by engineer. */
-"You can turn on SimpleX Lock via Settings." = "Можете да включите SimpleX заключване през Настройки.";
+"You can turn on SimpleX Lock via Settings." = "Можете да включите Têkilî заключване през Настройки.";
 
 /* No comment provided by engineer. */
 "You can use markdown to format messages:" = "Можете да използвате markdown за форматиране на съобщенията:";
@@ -4625,5 +4625,5 @@ server test failure */
 "Your settings" = "Вашите настройки";
 
 /* No comment provided by engineer. */
-"Your SimpleX address" = "Вашият адрес в SimpleX";
+"Your SimpleX address" = "Вашият адрес в Têkilî";
 

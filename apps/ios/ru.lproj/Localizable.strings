@@ -50,7 +50,7 @@
 "**More private**: check new messages every 20 minutes. Only device token is shared with our push server. It doesn't see how many contacts you have, or any message metadata." = "**Более конфиденциально**: проверять новые сообщения каждые 20 минут. Только токен устройства будет отправлен на сервер уведомлений SimpleX Chat, но у сервера не будет информации о количестве контактов и какой либо информации о сообщениях.";
 
 /* No comment provided by engineer. */
-"**Most private**: do not use SimpleX Chat push server. The app will check messages in background, when the system allows it, depending on how often you use the app." = "**Самый конфиденциальный**: не использовать сервер уведомлений SimpleX Chat. Сообщения проверяются в фоновом режиме, когда система позволяет, в зависимости от того, как часто Вы используете приложение.";
+"**Most private**: do not use SimpleX Chat push server. The app will check messages in background, when the system allows it, depending on how often you use the app." = "**Самый конфиденциальный**: не использовать сервер уведомлений Têkilî. Сообщения проверяются в фоновом режиме, когда система позволяет, в зависимости от того, как часто Вы используете приложение.";
 
 /* No comment provided by engineer. */
 "**Please note**: using the same database on two devices will break the decryption of messages from your connections, as a security protection." = "**Обратите внимание**: использование одной и той же базы данных на двух устройствах нарушит расшифровку сообщений от ваших контактов, как свойство защиты соединений.";
@@ -1611,7 +1611,7 @@ server test step */
 "Connect to yourself?\nThis is your own one-time link!" = "Соединиться с самим собой?\nЭто ваша собственная одноразовая ссылка!";
 
 /* new chat sheet title */
-"Connect to yourself?\nThis is your own SimpleX address!" = "Соединиться с самим собой?\nЭто ваш собственный адрес SimpleX!";
+"Connect to yourself?\nThis is your own SimpleX address!" = "Соединиться с самим собой?\nЭто ваш собственный адрес Têkilî!";
 
 /* new chat sheet title */
 "Connect via contact address" = "Соединиться через адрес";
@@ -1881,7 +1881,7 @@ server test step */
 "Create queue" = "Создание очереди";
 
 /* No comment provided by engineer. */
-"Create SimpleX address" = "Создать адрес SimpleX";
+"Create SimpleX address" = "Создать адрес Têkilî";
 
 /* No comment provided by engineer. */
 "Create web preview." = "Создать веб-предпросмотр.";
@@ -2274,10 +2274,10 @@ alert button */
 "Device" = "Устройство";
 
 /* No comment provided by engineer. */
-"Device authentication is disabled. Turning off SimpleX Lock." = "Аутентификация устройства выключена. Отключение блокировки SimpleX Chat.";
+"Device authentication is disabled. Turning off SimpleX Lock." = "Аутентификация устройства выключена. Отключение блокировки Têkilî.";
 
 /* No comment provided by engineer. */
-"Device authentication is not enabled. You can turn on SimpleX Lock via Settings, once you enable device authentication." = "Аутентификация устройства не включена. Вы можете включить блокировку SimpleX в Настройках после включения аутентификации.";
+"Device authentication is not enabled. You can turn on SimpleX Lock via Settings, once you enable device authentication." = "Аутентификация устройства не включена. Вы можете включить блокировку Têkilî в Настройках после включения аутентификации.";
 
 /* No comment provided by engineer. */
 "different migration in the app/database: %@ / %@" = "разная миграция в приложении/базе данных: %@ / %@";
@@ -2316,7 +2316,7 @@ alert button */
 "Disable for all" = "Выключить для всех";
 
 /* authentication reason */
-"Disable SimpleX Lock" = "Отключить блокировку SimpleX";
+"Disable SimpleX Lock" = "Отключить блокировку Têkilî";
 
 /* No comment provided by engineer. */
 "disabled" = "выключен";
@@ -2524,7 +2524,7 @@ chat item action */
 "Enable self-destruct passcode" = "Включить код самоуничтожения";
 
 /* authentication reason */
-"Enable SimpleX Lock" = "Включить блокировку SimpleX";
+"Enable SimpleX Lock" = "Включить блокировку Têkilî";
 
 /* No comment provided by engineer. */
 "Enable TCP keep-alive" = "Включить TCP keep-alive";
@@ -3850,7 +3850,7 @@ servers warning */
 "Less traffic on mobile networks." = "Меньше трафик в мобильных сетях.";
 
 /* No comment provided by engineer. */
-"Let people connect to you via name registered with your SimpleX address." = "Позвольте людям соединяться с Вами через имя, зарегистрированное для Вашего SimpleX адреса.";
+"Let people connect to you via name registered with your SimpleX address." = "Позвольте людям соединяться с Вами через имя, зарегистрированное для Вашего Têkilî адреса.";
 
 /* No comment provided by engineer. */
 "Let people join via name registered with this channel link." = "Позвольте людям вступать через имя, зарегистрированное для ссылки этого канала.";
@@ -5859,7 +5859,7 @@ chat item action */
 "Send request without message" = "Отправить запрос без сообщения";
 
 /* No comment provided by engineer. */
-"Send the link via any messenger - it's secure. Ask to paste into SimpleX." = "Отправьте ссылку через любой мессенджер - это безопасно. Попросите вставить её в SimpleX.";
+"Send the link via any messenger - it's secure. Ask to paste into SimpleX." = "Отправьте ссылку через любой мессенджер - это безопасно. Попросите вставить её в Têkilî.";
 
 /* No comment provided by engineer. */
 "Send them from gallery or custom keyboards." = "Отправьте из галереи или из дополнительных клавиатур.";
@@ -6097,7 +6097,7 @@ chat item action */
 "Share relay address" = "Поделиться адресом релея";
 
 /* No comment provided by engineer. */
-"Share SimpleX address on social media." = "Поделитесь SimpleX адресом в социальных сетях.";
+"Share SimpleX address on social media." = "Поделитесь Têkilî адресом в социальных сетях.";
 
 /* No comment provided by engineer. */
 "Share this 1-time invite link" = "Поделиться одноразовой ссылкой-приглашением";
@@ -6121,7 +6121,7 @@ chat item action */
 "Short link" = "Короткая ссылка";
 
 /* No comment provided by engineer. */
-"Short SimpleX address" = "Короткий адрес SimpleX";
+"Short SimpleX address" = "Короткий адрес Têkilî";
 
 /* No comment provided by engineer. */
 "Show → on messages sent via private routing." = "Показать → на сообщениях доставленных конфиденциально.";
@@ -6179,16 +6179,16 @@ copied message info */
 "SimpleX" = "SimpleX";
 
 /* No comment provided by engineer. */
-"SimpleX address" = "Адрес SimpleX";
+"SimpleX address" = "Адрес Têkilî";
 
 /* No comment provided by engineer. */
-"SimpleX Address" = "Адрес SimpleX";
+"SimpleX Address" = "Адрес Têkilî";
 
 /* No comment provided by engineer. */
-"SimpleX address and 1-time links are safe to share via any messenger." = "Адрес SimpleX и одноразовые ссылки безопасно отправлять через любой мессенджер.";
+"SimpleX address and 1-time links are safe to share via any messenger." = "Адрес Têkilî и одноразовые ссылки безопасно отправлять через любой мессенджер.";
 
 /* No comment provided by engineer. */
-"SimpleX address or 1-time link?" = "Адрес SimpleX или одноразовая ссылка?";
+"SimpleX address or 1-time link?" = "Адрес Têkilî или одноразовая ссылка?";
 
 /* alert title */
 "SimpleX address settings" = "Настройки автоприёма";
@@ -6221,16 +6221,16 @@ copied message info */
 "SimpleX links not allowed" = "Ссылки SimpleX не разрешены";
 
 /* No comment provided by engineer. */
-"SimpleX Lock" = "Блокировка SimpleX";
+"SimpleX Lock" = "Блокировка Têkilî";
 
 /* No comment provided by engineer. */
-"SimpleX Lock mode" = "Режим Блокировки SimpleX";
+"SimpleX Lock mode" = "Режим Блокировки Têkilî";
 
 /* No comment provided by engineer. */
-"SimpleX Lock not enabled!" = "Блокировка SimpleX не включена!";
+"SimpleX Lock not enabled!" = "Блокировка Têkilî не включена!";
 
 /* No comment provided by engineer. */
-"SimpleX Lock turned on" = "Блокировка SimpleX включена";
+"SimpleX Lock turned on" = "Блокировка Têkilî включена";
 
 /* No comment provided by engineer. */
 "SimpleX name" = "SimpleX имя";
@@ -6728,7 +6728,7 @@ server test failure */
 "The servers for new files of your current chat profile **%@**." = "Серверы для новых файлов Вашего текущего профиля **%@**.";
 
 /* alert message */
-"The SimpleX name @%@ is registered without SimpleX address. Add your SimpleX address to the name via the registration page." = "SimpleX имя @%@ зарегистрировано без SimpleX адреса. Добавьте Ваш SimpleX адрес к имени на странице регистрации.";
+"The SimpleX name @%@ is registered without SimpleX address. Add your SimpleX address to the name via the registration page." = "Têkilî имя @%@ зарегистрировано без Têkilî адреса. Добавьте Ваш Têkilî адрес к имени на странице регистрации.";
 
 /* alert message */
 "The SimpleX name #%@ is registered without channel link. Add channel link to the name via the registration page." = "SimpleX имя #%@ зарегистрировано без ссылки канала. Добавьте ссылку канала к имени на странице регистрации.";
@@ -6897,7 +6897,7 @@ alert subtitle */
 "To protect timezone, image/voice files use UTC." = "Чтобы защитить Ваш часовой пояс, файлы картинок и голосовых сообщений используют UTC.";
 
 /* No comment provided by engineer. */
-"To protect your information, turn on SimpleX Lock.\nYou will be prompted to complete authentication before this feature is enabled." = "Чтобы защитить Вашу информацию, включите блокировку SimpleX Chat.\nВам будет нужно пройти аутентификацию для включения блокировки.";
+"To protect your information, turn on SimpleX Lock.\nYou will be prompted to complete authentication before this feature is enabled." = "Чтобы защитить Вашу информацию, включите блокировку Têkilî.\nВам будет нужно пройти аутентификацию для включения блокировки.";
 
 /* No comment provided by engineer. */
 "To protect your IP address, private routing uses your SMP servers to deliver messages." = "Чтобы защитить Ваш IP-адрес, приложение использует Ваши SMP-серверы для конфиденциальной доставки сообщений.";
@@ -7222,7 +7222,7 @@ alert title */
 "Use servers" = "Использовать серверы";
 
 /* No comment provided by engineer. */
-"Use SimpleX Chat servers?" = "Использовать серверы предосталенные SimpleX Chat?";
+"Use SimpleX Chat servers?" = "Использовать серверы предосталенные Têkilî?";
 
 /* No comment provided by engineer. */
 "Use SOCKS proxy" = "Использовать SOCKS-прокси";
@@ -7645,7 +7645,7 @@ alert title */
 "You can support SimpleX later in Settings." = "Вы можете поддержать SimpleX позже в Настройках.";
 
 /* No comment provided by engineer. */
-"You can turn on SimpleX Lock via Settings." = "Вы можете включить Блокировку SimpleX через Настройки.";
+"You can turn on SimpleX Lock via Settings." = "Вы можете включить Блокировку Têkilî через Настройки.";
 
 /* No comment provided by engineer. */
 "You can use markdown to format messages:" = "Вы можете форматировать сообщения:";
@@ -7918,7 +7918,7 @@ alert title */
 "Your settings" = "Настройки";
 
 /* No comment provided by engineer. */
-"Your SimpleX address" = "Ваш адрес SimpleX";
+"Your SimpleX address" = "Ваш адрес Têkilî";
 
 /* No comment provided by engineer. */
 "Your SimpleX name" = "Ваше SimpleX имя";

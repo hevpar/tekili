@@ -26,7 +26,7 @@
 "**More private**: check new messages every 20 minutes. Only device token is shared with our push server. It doesn't see how many contacts you have, or any message metadata." = "**Yksityisempi**: tarkista uudet viestit 20 minuutin välein. Laitetunnus jaetaan SimpleX Chat -palvelimen kanssa, mutta ei sitä, kuinka monta yhteystietoa tai viestiä sinulla on.";
 
 /* No comment provided by engineer. */
-"**Most private**: do not use SimpleX Chat push server. The app will check messages in background, when the system allows it, depending on how often you use the app." = "**Yksityisin**: älä käytä SimpleX Chat -ilmoituspalvelinta, tarkista viestit ajoittain taustalla (riippuu siitä, kuinka usein käytät sovellusta).";
+"**Most private**: do not use SimpleX Chat push server. The app will check messages in background, when the system allows it, depending on how often you use the app." = "**Yksityisin**: älä käytä Têkilî -ilmoituspalvelinta, tarkista viestit ajoittain taustalla (riippuu siitä, kuinka usein käytät sovellusta).";
 
 /* No comment provided by engineer. */
 "**Please note**: you will NOT be able to recover or change passphrase if you lose it." = "**Huomaa**: et voi palauttaa tai muuttaa tunnuslausetta, jos kadotat sen.";
@@ -757,7 +757,7 @@ server test step */
 "Create queue" = "Luo jono";
 
 /* No comment provided by engineer. */
-"Create SimpleX address" = "Luo SimpleX-osoite";
+"Create SimpleX address" = "Luo Têkilî-osoite";
 
 /* No comment provided by engineer. */
 "Create your profile" = "Luo profiilisi";
@@ -979,10 +979,10 @@ alert button */
 "Device" = "Laite";
 
 /* No comment provided by engineer. */
-"Device authentication is disabled. Turning off SimpleX Lock." = "Laitteen todennus on poistettu käytöstä. SimpleX Lock kytketään pois päältä.";
+"Device authentication is disabled. Turning off SimpleX Lock." = "Laitteen todennus on poistettu käytöstä. Têkilî Lock kytketään pois päältä.";
 
 /* No comment provided by engineer. */
-"Device authentication is not enabled. You can turn on SimpleX Lock via Settings, once you enable device authentication." = "Laitteen todennus ei ole käytössä. Voit ottaa SimpleX Lockin käyttöön Asetuksista, kun olet ottanut laitteen todennuksen käyttöön.";
+"Device authentication is not enabled. You can turn on SimpleX Lock via Settings, once you enable device authentication." = "Laitteen todennus ei ole käytössä. Voit ottaa Têkilî Lockin käyttöön Asetuksista, kun olet ottanut laitteen todennuksen käyttöön.";
 
 /* No comment provided by engineer. */
 "different migration in the app/database: %@ / %@" = "eri siirtyminen sovelluksessa/tietokannassa: %@ / %@";
@@ -1006,7 +1006,7 @@ alert button */
 "Disable for all" = "Poista käytöstä kaikilta";
 
 /* authentication reason */
-"Disable SimpleX Lock" = "Poista SimpleX Lock käytöstä";
+"Disable SimpleX Lock" = "Poista Têkilî Lock käytöstä";
 
 /* No comment provided by engineer. */
 "disabled" = "ei käytössä";
@@ -1102,7 +1102,7 @@ alert button */
 "Enable self-destruct passcode" = "Ota itsetuhoava pääsykoodi käyttöön";
 
 /* authentication reason */
-"Enable SimpleX Lock" = "Ota SimpleX Lock käyttöön";
+"Enable SimpleX Lock" = "Ota Têkilî Lock käyttöön";
 
 /* No comment provided by engineer. */
 "Enable TCP keep-alive" = "Ota TCP-säilytys käyttöön";
@@ -2670,10 +2670,10 @@ chat item action */
 "Show:" = "Näytä:";
 
 /* No comment provided by engineer. */
-"SimpleX address" = "SimpleX-osoite";
+"SimpleX address" = "Têkilî-osoite";
 
 /* No comment provided by engineer. */
-"SimpleX Address" = "SimpleX-osoite";
+"SimpleX Address" = "Têkilî-osoite";
 
 /* No comment provided by engineer. */
 "SimpleX Chat security was audited by Trail of Bits." = "Trail of Bits on tarkastanut SimpleX Chatin tietoturvan.";
@@ -2691,16 +2691,16 @@ chat item action */
 "SimpleX links" = "SimpleX-linkit";
 
 /* No comment provided by engineer. */
-"SimpleX Lock" = "SimpleX Lock";
+"SimpleX Lock" = "Têkilî Lock";
 
 /* No comment provided by engineer. */
-"SimpleX Lock mode" = "SimpleX Lock -tila";
+"SimpleX Lock mode" = "Têkilî Lock -tila";
 
 /* No comment provided by engineer. */
-"SimpleX Lock not enabled!" = "SimpleX Lock ei ole käytössä!";
+"SimpleX Lock not enabled!" = "Têkilî Lock ei ole käytössä!";
 
 /* No comment provided by engineer. */
-"SimpleX Lock turned on" = "SimpleX Lock päällä";
+"SimpleX Lock turned on" = "Têkilî Lock päällä";
 
 /* simplex link type */
 "SimpleX one-time invitation" = "SimpleX-kertakutsu";
@@ -2905,7 +2905,7 @@ server test failure */
 "To protect timezone, image/voice files use UTC." = "Aikavyöhykkeen suojaamiseksi kuva-/äänitiedostot käyttävät UTC:tä.";
 
 /* No comment provided by engineer. */
-"To protect your information, turn on SimpleX Lock.\nYou will be prompted to complete authentication before this feature is enabled." = "Suojaa tietosi ottamalla SimpleX Lock käyttöön.\nSinua kehotetaan suorittamaan todennus loppuun, ennen kuin tämä ominaisuus otetaan käyttöön.";
+"To protect your information, turn on SimpleX Lock.\nYou will be prompted to complete authentication before this feature is enabled." = "Suojaa tietosi ottamalla Têkilî Lock käyttöön.\nSinua kehotetaan suorittamaan todennus loppuun, ennen kuin tämä ominaisuus otetaan käyttöön.";
 
 /* No comment provided by engineer. */
 "To protect your privacy, SimpleX uses separate IDs for each of your contacts." = "Yksityisyyden suojaamiseksi kaikkien muiden alustojen käyttämien käyttäjätunnusten sijaan SimpleX käyttää viestijonojen tunnisteita, jotka ovat kaikille kontakteille erillisiä.";
@@ -3019,7 +3019,7 @@ server test failure */
 "Use server" = "Käytä palvelinta";
 
 /* No comment provided by engineer. */
-"Use SimpleX Chat servers?" = "Käytä SimpleX Chat palvelimia?";
+"Use SimpleX Chat servers?" = "Käytä Têkilî palvelimia?";
 
 /* No comment provided by engineer. */
 "Using SimpleX Chat servers." = "Käyttää SimpleX Chat -palvelimia.";
@@ -3190,7 +3190,7 @@ server test failure */
 "You can start chat via app Settings / Database or by restarting the app" = "Voit aloittaa keskustelun sovelluksen Asetukset / Tietokanta kautta tai käynnistämällä sovelluksen uudelleen";
 
 /* No comment provided by engineer. */
-"You can turn on SimpleX Lock via Settings." = "Voit ottaa SimpleX Lockin käyttöön Asetusten kautta.";
+"You can turn on SimpleX Lock via Settings." = "Voit ottaa Têkilî Lockin käyttöön Asetusten kautta.";
 
 /* No comment provided by engineer. */
 "You can use markdown to format messages:" = "Voit käyttää markdownia viestien muotoiluun:";
@@ -3331,5 +3331,5 @@ server test failure */
 "Your settings" = "Asetuksesi";
 
 /* No comment provided by engineer. */
-"Your SimpleX address" = "SimpleX-osoitteesi";
+"Your SimpleX address" = "Têkilî-osoitteesi";
 

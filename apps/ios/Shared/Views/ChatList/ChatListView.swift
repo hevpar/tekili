@@ -157,8 +157,12 @@ struct ChatListView: View {
     @ObservedObject private var badgeModel = BadgeModel.shared
     @EnvironmentObject var theme: AppTheme
     @Binding var activeUserPickerSheet: UserPickerSheet?
+    @AppStorage("tekiliTourDone") private var tourDone = false
+    @State private var tourFrames: [KilimTourPoint: CGRect] = [:]
+    @State private var tourReady = false
+    @State private var showSupport = false
+    @State private var showTor = false
     @State private var showNewChatSheet = false
-    @State private var showGetStakeSheet = false
     @State private var searchMode = false
     @FocusState private var searchFocussed
     @State private var searchText = ""
@@ -176,10 +180,6 @@ struct ChatListView: View {
     @AppStorage(GROUP_DEFAULT_ONE_HAND_UI, store: groupDefaults) private var oneHandUI = true
     @AppStorage(DEFAULT_ONE_HAND_UI_CARD_SHOWN) private var oneHandUICardShown = false
     @AppStorage(DEFAULT_ADDRESS_CREATION_CARD_SHOWN) private var addressCreationCardShown = false
-    @AppStorage(DEFAULT_SUPPORTER_BANNER_SHOWN) private var supporterBannerShown = false
-    @AppStorage(DEFAULT_SUPPORTER_BANNER_TAPPED) private var supporterBannerTapped = false
-    @AppStorage(DEFAULT_GET_STAKE_BANNER_TAPPED) private var getStakeBannerTapped = false
-    @AppStorage(DEFAULT_GET_STAKE_BANNER_DISMISSED) private var getStakeBannerDismissed = false
     @AppStorage(DEFAULT_TOOLBAR_MATERIAL) private var toolbarMaterial = ToolbarMaterial.defaultMaterial
     @State private var showBadgesSheet = false
     
@@ -203,6 +203,9 @@ struct ChatListView: View {
                 ),
                 destination: chatView
             ) { chatListView }
+            if tourReady && !tourDone && chatModel.chatRunning == true && chatModel.chatId == nil && !searchMode && !userPickerShown && activeUserPickerSheet == nil && !showNewChatSheet {
+                KilimTourOverlay(frames: tourFrames) { tourDone = true }
+            }
         }
         .modifier(
             Sheet(isPresented: $userPickerShown) {
@@ -214,6 +217,23 @@ struct ChatListView: View {
             onDismiss: { chatModel.laRequest = nil },
             content: { UserPickerSheetView(sheet: $0) }
         )
+        .task {
+            try? await Task.sleep(nanoseconds: 650_000_000)
+            if !Task.isCancelled { tourReady = true }
+        }
+        .appSheet(isPresented: $showSupport) {
+            NavigationView { KilimSupportView().modifier(ThemedBackground(grouped: true)) }
+        }
+        .appSheet(isPresented: $showTor) {
+            NavigationView {
+                VStack(spacing: 18) {
+                    KilimTorStatus().padding().background(Kilim.night, in: Capsule())
+                    Text("Têkilî's proxy and fallback policy are managed by the embedded Tor runtime.")
+                        .font(.body).multilineTextAlignment(.center)
+                }
+                .padding().navigationTitle("Tor").modifier(ThemedBackground())
+            }
+        }
         .appSheet(isPresented: $showNewChatSheet) {
             NewChatSheet()
                 .environment(\EnvironmentValues.refresh as! WritableKeyPath<EnvironmentValues, RefreshAction?>, nil)
@@ -223,9 +243,6 @@ struct ChatListView: View {
                 BadgesView(showsAsSheet: true)
                     .modifier(ThemedBackground())
             }
-        }
-        .appSheet(isPresented: $showGetStakeSheet) {
-            GetStakeView(fromSettings: false, showFirstImage: true)
         }
         .onChange(of: activeUserPickerSheet) {
             if $0 != nil {
@@ -320,7 +337,7 @@ struct ChatListView: View {
     
     @ToolbarContentBuilder var topToolbar: some ToolbarContent {
         ToolbarItem(placement: .topBarLeading) { leadingToolbarItem }
-        ToolbarItem(placement: .principal) { if !shouldShowOnboarding { SubsStatusIndicator() } }
+        ToolbarItem(placement: .principal) { kilimToolbarButtons }
         ToolbarItem(placement: .topBarTrailing) { trailingToolbarItem }
     }
 
@@ -330,10 +347,8 @@ struct ChatListView: View {
             HStack {
                 leadingToolbarItem.padding(.bottom, padding)
                 Spacer()
-                if !shouldShowOnboarding {
-                    SubsStatusIndicator().padding(.bottom, padding)
+                kilimToolbarButtons.padding(.bottom, padding)
                     Spacer()
-                }
                 trailingToolbarItem.padding(.bottom, padding)
             }
             .contentShape(Rectangle())
@@ -346,10 +361,8 @@ struct ChatListView: View {
         ToolbarItemGroup(placement: viewOnScreen ? .bottomBar : .principal) {
             leadingToolbarItem.padding(.bottom, padding)
             Spacer()
-            if !shouldShowOnboarding {
-                SubsStatusIndicator().padding(.bottom, padding)
+            kilimToolbarButtons.padding(.bottom, padding)
                 Spacer()
-            }
             trailingToolbarItem.padding(.bottom, padding)
         }
     }
@@ -374,9 +387,21 @@ struct ChatListView: View {
         }
     }
     
+    private var kilimToolbarButtons: some View {
+        HStack(spacing: 8) {
+            Button { showSupport = true } label: {
+                Image(systemName: "heart.fill").foregroundColor(Kilim.green).frame(minWidth: 36, minHeight: 44)
+            }.accessibilityLabel("tekili_support")
+                .modifier(KilimTourMarker(point: .heart, frames: $tourFrames))
+            KilimTorToolbarButton { showTor = true }
+                .modifier(KilimTourMarker(point: .tor, frames: $tourFrames))
+        }
+    }
+
     @ViewBuilder var trailingToolbarItem: some View {
         switch chatModel.chatRunning {
         case .some(true): NewChatMenuButton(showNewChatSheet: $showNewChatSheet)
+                .modifier(KilimTourMarker(point: .plus, frames: $tourFrames))
         case .some(false): chatStoppedIcon()
         case .none: EmptyView()
         }
@@ -385,7 +410,13 @@ struct ChatListView: View {
     // the onboarding cards replace the whole chat list, and the badge alert banner lives in the
     // list - a supporter is not a newcomer, and must be told even with no conversations yet
     private var shouldShowOnboarding: Bool {
-        !addressCreationCardShown && !chatModel.chats.isEmpty && !hasConversations && bannerBadgeAlert == nil
+        !hasConversations && bannerBadgeAlert == nil && !chatModel.chats.contains { chat in
+            switch chat.chatInfo {
+            case .contactRequest, .contactConnection: return true
+            case .local: return !chat.chatItems.isEmpty
+            default: return false
+            }
+        }
     }
 
     // the current profile's badge alert, if it is a kind the chat list has a banner for
@@ -431,16 +462,6 @@ struct ChatListView: View {
         }
     }
 
-    private func showSupportSimpleXDismissAlert() {
-        showAlert(
-            title: NSLocalizedString("Support SimpleX", comment: "alert title"),
-            message: NSLocalizedString("You can support SimpleX later in Settings.", comment: "alert message"),
-            buttonTitle: NSLocalizedString("Ok", comment: "alert button"),
-            buttonAction: { withAnimation { supporterBannerShown = true } },
-            cancelButton: false
-        )
-    }
-
     private var hasConversations: Bool {
         chatModel.chats.contains { chat in
             switch chat.chatInfo {
@@ -456,25 +477,12 @@ struct ChatListView: View {
 
     @ViewBuilder private var chatList: some View {
         if shouldShowOnboarding {
-            VStack(spacing: 0) {
-                ConnectOnboardingView()
-                if chatModel.bannerSlotFree(for: .getStake) && isInUS && !getStakeBannerDismissed {
-                    GetStakeBanner(showDismiss: false, onTap: openGetStake, onDismiss: {})
-                        .padding(.horizontal, 20)
-                        .padding(.bottom, 8)
-                        .onAppear { chatModel.chatListBanner = .getStake }
-                }
-            }
+            ConnectOnboardingView(tourFrames: $tourFrames)
             .scaleEffect(x: 1, y: oneHandUI ? -1 : 1, anchor: .center)
             .modifier(ThemedBackground())
         } else {
             chatListContent
         }
-    }
-
-    private func openGetStake() {
-        getStakeBannerTapped = true
-        showGetStakeSheet = true
     }
 
     private var chatListContent: some View {
@@ -486,6 +494,7 @@ struct ChatListView: View {
                         if !searchMode {
                             HStack(spacing: 10) {
                                 KilimEmblem().frame(width: 32, height: 32)
+                                    .modifier(KilimTourMarker(point: .chats, frames: $tourFrames))
                                 Text(verbatim: "Têkilî")
                                     .font(.title2.bold())
                                     .foregroundColor(theme.appColors.title)
@@ -547,35 +556,6 @@ struct ChatListView: View {
                             .listRowBackground(Color.clear)
                             .zIndex(1)
                             .onAppear { chatModel.chatListBanner = .badgeAlert }
-                    // noShownBadge is false until the badge state loads: the pitch must not lock the slot and then
-                    // be hidden by a supporter's badge arriving a moment later, leaving the slot empty for the session
-                    } else if chatModel.bannerSlotFree(for: .badgePitch) && !supporterBannerShown && noShownBadge() && chatModel.chats.count > 3 {
-                        SupportSimpleXBanner(
-                            showDismiss: supporterBannerTapped,
-                            onTap: {
-                                supporterBannerTapped = true
-                                showBadgesSheet = true
-                            },
-                            onDismiss: showSupportSimpleXDismissAlert
-                        )
-                            .padding(.vertical, 3)
-                            .scaleEffect(x: 1, y: oneHandUI ? -1 : 1, anchor: .center)
-                            .listRowSeparator(.hidden)
-                            .listRowBackground(Color.clear)
-                            .zIndex(1)
-                            .onAppear { chatModel.chatListBanner = .badgePitch }
-                    } else if chatModel.bannerSlotFree(for: .getStake) && isInUS && !getStakeBannerDismissed {
-                        GetStakeBanner(
-                            showDismiss: getStakeBannerTapped && !chatModel.chats.isEmpty,
-                            onTap: openGetStake,
-                            onDismiss: { withAnimation { getStakeBannerDismissed = true } }
-                        )
-                            .padding(.vertical, 3)
-                            .scaleEffect(x: 1, y: oneHandUI ? -1 : 1, anchor: .center)
-                            .listRowSeparator(.hidden)
-                            .listRowBackground(Color.clear)
-                            .zIndex(1)
-                            .onAppear { chatModel.chatListBanner = .getStake }
                     }
                     if #available(iOS 16.0, *) {
                         ForEach(cs, id: \.viewId) { chat in

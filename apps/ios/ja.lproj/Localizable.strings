@@ -44,7 +44,7 @@
 "**More private**: check new messages every 20 minutes. Only device token is shared with our push server. It doesn't see how many contacts you have, or any message metadata." = "**よりプライベート**: 20 分ごとに新しいメッセージを確認します。 デバイス トークンは SimpleX Chat サーバーと共有されますが、連絡先やメッセージの数は共有されません。";
 
 /* No comment provided by engineer. */
-"**Most private**: do not use SimpleX Chat push server. The app will check messages in background, when the system allows it, depending on how often you use the app." = "**最もプライベート**: SimpleX Chat 通知サーバーを使用せず、バックグラウンドで定期的にメッセージをチェックします (アプリの使用頻度によって異なります)。";
+"**Most private**: do not use SimpleX Chat push server. The app will check messages in background, when the system allows it, depending on how often you use the app." = "**最もプライベート**: Têkilî 通知サーバーを使用せず、バックグラウンドで定期的にメッセージをチェックします (アプリの使用頻度によって異なります)。";
 
 /* No comment provided by engineer. */
 "**Please note**: using the same database on two devices will break the decryption of messages from your connections, as a security protection." = "**注意**: 2つの端末で同じデータベースを使用すると、セキュリティ保護として、あなたが接続しているメッセージの復号化が解除されます。";
@@ -1063,7 +1063,7 @@ server test step */
 "Create queue" = "キューの作成";
 
 /* No comment provided by engineer. */
-"Create SimpleX address" = "SimpleXアドレスの作成";
+"Create SimpleX address" = "Têkilîアドレスの作成";
 
 /* No comment provided by engineer. */
 "Create your profile" = "プロフィールを作成する";
@@ -1300,10 +1300,10 @@ alert button */
 "Device" = "端末";
 
 /* No comment provided by engineer. */
-"Device authentication is disabled. Turning off SimpleX Lock." = "端末認証がオフです。SimpleXロックを解除します。";
+"Device authentication is disabled. Turning off SimpleX Lock." = "端末認証がオフです。Têkilîロックを解除します。";
 
 /* No comment provided by engineer. */
-"Device authentication is not enabled. You can turn on SimpleX Lock via Settings, once you enable device authentication." = "端末認証が起動してません。起動したら、設定でSimpleXロックをオンにできます。";
+"Device authentication is not enabled. You can turn on SimpleX Lock via Settings, once you enable device authentication." = "端末認証が起動してません。起動したら、設定でTêkilîロックをオンにできます。";
 
 /* No comment provided by engineer. */
 "different migration in the app/database: %@ / %@" = "アプリ/データベースで異なる移行：%@ / %@";
@@ -1327,7 +1327,7 @@ alert button */
 "Disable for all" = "すべて無効";
 
 /* authentication reason */
-"Disable SimpleX Lock" = "SimpleXロックを無効にする";
+"Disable SimpleX Lock" = "Têkilîロックを無効にする";
 
 /* No comment provided by engineer. */
 "disabled" = "無効";
@@ -1444,7 +1444,7 @@ alert button */
 "Enable self-destruct passcode" = "自己破壊パスコードを有効にする";
 
 /* authentication reason */
-"Enable SimpleX Lock" = "SimpleXロックを有効にする";
+"Enable SimpleX Lock" = "Têkilîロックを有効にする";
 
 /* No comment provided by engineer. */
 "Enable TCP keep-alive" = "TCP keep-aliveを有効にする";
@@ -3004,10 +3004,10 @@ chat item action */
 "Show:" = "表示する：";
 
 /* No comment provided by engineer. */
-"SimpleX address" = "SimpleXアドレス";
+"SimpleX address" = "Têkilîアドレス";
 
 /* No comment provided by engineer. */
-"SimpleX Address" = "SimpleXアドレス";
+"SimpleX Address" = "Têkilîアドレス";
 
 /* No comment provided by engineer. */
 "SimpleX Chat security was audited by Trail of Bits." = "SimpleX Chat のセキュリティは Trail of Bits によって監査されました。";
@@ -3025,16 +3025,16 @@ chat item action */
 "SimpleX links" = "SimpleXリンク";
 
 /* No comment provided by engineer. */
-"SimpleX Lock" = "SimpleXロック";
+"SimpleX Lock" = "Têkilîロック";
 
 /* No comment provided by engineer. */
-"SimpleX Lock mode" = "SimpleXロックモード";
+"SimpleX Lock mode" = "Têkilîロックモード";
 
 /* No comment provided by engineer. */
-"SimpleX Lock not enabled!" = "SimpleXは ロックされていません!";
+"SimpleX Lock not enabled!" = "Têkilîは ロックされていません!";
 
 /* No comment provided by engineer. */
-"SimpleX Lock turned on" = "SimpleXロック：オン";
+"SimpleX Lock turned on" = "Têkilîロック：オン";
 
 /* simplex link type */
 "SimpleX one-time invitation" = "SimpleX使い捨て招待リンク";
@@ -3239,7 +3239,7 @@ server test failure */
 "To protect timezone, image/voice files use UTC." = "時間帯を漏らさないために、画像と音声ファイルはUTCを使います。";
 
 /* No comment provided by engineer. */
-"To protect your information, turn on SimpleX Lock.\nYou will be prompted to complete authentication before this feature is enabled." = "あなたのデータを守るために、SimpleXロックをオンにしてください。\nオンにするには、認証ステップが行われます。";
+"To protect your information, turn on SimpleX Lock.\nYou will be prompted to complete authentication before this feature is enabled." = "あなたのデータを守るために、Têkilîロックをオンにしてください。\nオンにするには、認証ステップが行われます。";
 
 /* No comment provided by engineer. */
 "To protect your privacy, SimpleX uses separate IDs for each of your contacts." = "プライバシーを保護するために、SimpleX には、他のすべてのプラットフォームで使用されるユーザー ID の代わりに、連絡先ごとに個別のメッセージ キューの識別子があります。";
@@ -3353,7 +3353,7 @@ server test failure */
 "Use server" = "サーバを使う";
 
 /* No comment provided by engineer. */
-"Use SimpleX Chat servers?" = "SimpleX チャット サーバーを使用しますか?";
+"Use SimpleX Chat servers?" = "Têkilî チャット サーバーを使用しますか?";
 
 /* No comment provided by engineer. */
 "Using SimpleX Chat servers." = "SimpleX チャット サーバーを使用する。";
@@ -3527,7 +3527,7 @@ server test failure */
 "You can start chat via app Settings / Database or by restarting the app" = "アプリの設定/データベースから、またはアプリを再起動することでチャットを開始できます";
 
 /* No comment provided by engineer. */
-"You can turn on SimpleX Lock via Settings." = "設定からSimpleXのロックをオンにすることができます。";
+"You can turn on SimpleX Lock via Settings." = "設定からTêkilîのロックをオンにすることができます。";
 
 /* No comment provided by engineer. */
 "You can use markdown to format messages:" = "メッセージの書式にmarkdownを使用することができます：";
@@ -3668,5 +3668,5 @@ server test failure */
 "Your settings" = "あなたの設定";
 
 /* No comment provided by engineer. */
-"Your SimpleX address" = "あなたのSimpleXアドレス";
+"Your SimpleX address" = "あなたのTêkilîアドレス";
 

@@ -83,179 +83,66 @@ struct OnboardingCardView: View {
     }
 }
 
-// MARK: - Onboarding pager
-
-private let backButtonHeight: CGFloat = 44
-
+// The compact invitation card uses the same primary and secondary actions as Android.
 struct ConnectOnboardingView: View {
-    @EnvironmentObject var m: ChatModel
-    @EnvironmentObject var theme: AppTheme
-    @Environment(\.verticalSizeClass) private var verticalSizeClass
-    @State private var currentPage = 0
-    @State private var showConnectViaLink = false
-    @State private var showInviteSomeone = false
-    @State private var showCreateAddress = false
+    @Binding var tourFrames: [KilimTourPoint: CGRect]
+    @EnvironmentObject private var theme: AppTheme
+    @State private var destination: NewChatOption?
 
     var body: some View {
-        TabView(selection: $currentPage) {
-            talkToSomeonePage.tag(0)
-            connectWithSomeonePage.tag(1)
-        }
-        .tabViewStyle(.page(indexDisplayMode: .never))
-        .sheet(isPresented: $showConnectViaLink) {
-            NavigationView {
-                NewChatView(selection: .connect, showQRCodeScanner: true, onboarding: true)
-                    .modifier(ThemedBackground(grouped: true))
-            }
-            .environment(\EnvironmentValues.refresh as! WritableKeyPath<EnvironmentValues, RefreshAction?>, nil)
-        }
-        .sheet(isPresented: $showInviteSomeone) {
-            NavigationView {
-                NewChatView(selection: .invite, onboarding: true)
-                    .modifier(ThemedBackground(grouped: true))
-            }
-            .environment(\EnvironmentValues.refresh as! WritableKeyPath<EnvironmentValues, RefreshAction?>, nil)
-        }
-        .sheet(isPresented: $showCreateAddress) {
-            NavigationView {
-                UserAddressView(autoCreate: true, onboarding: true)
-                    .modifier(ThemedBackground(grouped: true))
-            }
-            .environment(\EnvironmentValues.refresh as! WritableKeyPath<EnvironmentValues, RefreshAction?>, nil)
-        }
-    }
-
-    @ViewBuilder
-    private func cardPair<C1: View, C2: View>(
-        _ geo: GeometryProxy,
-        @ViewBuilder card1: () -> C1,
-        @ViewBuilder card2: () -> C2
-    ) -> some View {
-        let padding: CGFloat = 20
-        let spacing: CGFloat = 20
-        let isLandscape = verticalSizeClass == .compact
-        let cardWidth = isLandscape
-            ? (geo.size.width - padding * 2 - spacing) / 2
-            : geo.size.width - padding * 2
-        let maxCardHeight = max(0, cardWidth * 0.75)
-
-        if isLandscape {
-            HStack(spacing: spacing) {
-                card1().frame(minHeight: min(maxCardHeight, 180))
-                card2().frame(minHeight: min(maxCardHeight, 180))
-            }
-            .padding(.horizontal, padding)
-        } else {
-            VStack(spacing: spacing) {
-                card1().frame(minHeight: min(maxCardHeight, 180))
-                card2().frame(minHeight: min(maxCardHeight, 180))
-            }
-            .padding(.horizontal, padding)
-        }
-    }
-
-    // MARK: Screen 1
-
-    @ViewBuilder
-    private func pageHeader(_ title: LocalizedStringKey, showBack: Bool) -> some View {
-        let isLandscape = verticalSizeClass == .compact
-        let titleView = Text(title)
-            .font(.largeTitle)
-            .bold()
-            .multilineTextAlignment(.center)
-            .frame(maxWidth: .infinity, alignment: .center)
-        if isLandscape {
-            ZStack(alignment: .leading) {
-                if showBack { backButton }
-                titleView
-            }
-            .padding(.horizontal, 16)
-        } else {
-            VStack(spacing: 0) {
-                if showBack {
-                    backButton.frame(maxWidth: .infinity, alignment: .leading)
-                } else {
-                    Color.clear.frame(height: backButtonHeight)
-                }
-                titleView
-            }
-            .padding(.horizontal, 16)
-        }
-    }
-
-    private var backButton: some View {
-        Button {
-            withAnimation { currentPage = 0 }
-        } label: {
-            HStack(spacing: 4) {
-                Image(systemName: "chevron.left")
-                Text("Back")
-            }
-        }
-        .frame(height: backButtonHeight)
-    }
-
-    // MARK: Screen 1
-
-    private var talkToSomeonePage: some View {
         GeometryReader { geo in
             ScrollView {
                 VStack(spacing: 0) {
-                    pageHeader("kilim.welcome", showBack: false)
-
-                    Spacer(minLength: 16)
-
-                    cardPair(geo) {
-                        OnboardingCardView(
-                            icon: "link.badge.plus",
-                            title: "kilim.invite",
-                            action: { withAnimation { currentPage = 1 } }
-                        )
-                    } card2: {
-                        OnboardingCardView(
-                            icon: "qrcode.viewfinder",
-                            title: "kilim.accept",
-                            action: { showConnectViaLink = true }
-                        )
-                    }
-
-                    Spacer(minLength: 16)
+                    KilimEmblem().frame(width: 88, height: 88)
+                    Text("tekili_empty_title")
+                        .font(.title2.bold()).accessibilityAddTraits(.isHeader)
+                        .padding(.top, 18)
+                    Text("tekili_empty_text").font(.body.weight(.medium)).padding(.top, 6)
+                    Text("tekili_no_number").font(.subheadline)
+                        .foregroundColor(theme.colors.secondary).padding(.top, 10)
+                    KilimInviteButtons(invite: { destination = .invite }, accept: { destination = .connect })
+                        .padding(.top, 22)
                 }
+                .multilineTextAlignment(.center)
+                .foregroundColor(theme.colors.onBackground)
+                .padding(.horizontal, 22).padding(.vertical, 26)
+                .frame(maxWidth: 460)
+                .background(theme.colors.primary.opacity(0.07), in: RoundedRectangle(cornerRadius: 24))
+                .modifier(KilimTourMarker(point: .chats, frames: $tourFrames))
+                .padding(.horizontal, 20).padding(.vertical, 12)
                 .frame(maxWidth: .infinity, minHeight: geo.size.height)
+            }
+        }
+        .sheet(item: $destination) { option in
+            NavigationView {
+                NewChatView(selection: option, showQRCodeScanner: option == .connect, onboarding: true, shareWhenReady: option == .invite)
+                    .modifier(ThemedBackground(grouped: true))
             }
         }
     }
+}
 
-    // MARK: Screen 2
+struct KilimInviteButtons: View {
+    @EnvironmentObject private var theme: AppTheme
+    let invite: () -> Void
+    let accept: () -> Void
 
-    private var connectWithSomeonePage: some View {
-        GeometryReader { geo in
-            ScrollView {
-                VStack(spacing: 0) {
-                    pageHeader("Create your link", showBack: true)
-
-                    Spacer(minLength: 16)
-
-                    cardPair(geo) {
-                        OnboardingCardView(
-                            icon: "link.badge.plus",
-                            title: "Invite someone privately",
-                            subtitle: "A link for one person to connect",
-                            action: { showInviteSomeone = true }
-                        )
-                    } card2: {
-                        OnboardingCardView(
-                            icon: "qrcode",
-                            title: m.userAddress != nil ? "Your public address" : "Create your public address",
-                            subtitle: "For anyone to reach you",
-                            action: { showCreateAddress = true }
-                        )
-                    }
-
-                    Spacer(minLength: 16)
-                }
-                .frame(maxWidth: .infinity, minHeight: geo.size.height)
+    var body: some View {
+        VStack(spacing: 10) {
+            Button(action: invite) {
+                Label("tekili_start_invite", systemImage: "person.badge.plus")
+                    .padding(.horizontal, 12).frame(maxWidth: .infinity, minHeight: 54)
+                    .background(Kilim.deep, in: Capsule())
+                    .foregroundColor(.white)
+            }
+            Button(action: accept) {
+                Label("tekili_start_have_invitation", systemImage: "qrcode.viewfinder")
+                    .padding(.horizontal, 12).frame(maxWidth: .infinity, minHeight: 54)
+                    .overlay(Capsule().strokeBorder(theme.colors.primary, lineWidth: 1.5))
+                    .foregroundColor(theme.colors.primary)
             }
         }
+        .font(.body.weight(.semibold))
+        .buttonStyle(.plain)
     }
 }

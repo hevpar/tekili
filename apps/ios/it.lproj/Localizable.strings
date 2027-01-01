@@ -56,7 +56,7 @@
 "**More private**: check new messages every 20 minutes. Only device token is shared with our push server. It doesn't see how many contacts you have, or any message metadata." = "**Più privato**: controlla messaggi nuovi ogni 20 minuti. Viene condiviso il token del dispositivo con il server di SimpleX Chat, ma non quanti contatti o messaggi hai.";
 
 /* No comment provided by engineer. */
-"**Most private**: do not use SimpleX Chat push server. The app will check messages in background, when the system allows it, depending on how often you use the app." = "**Il più privato**: non usare il server di notifica di SimpleX Chat, controlla i messaggi periodicamente in secondo piano (dipende da quanto spesso usi l'app).";
+"**Most private**: do not use SimpleX Chat push server. The app will check messages in background, when the system allows it, depending on how often you use the app." = "**Il più privato**: non usare il server di notifica di Têkilî, controlla i messaggi periodicamente in secondo piano (dipende da quanto spesso usi l'app).";
 
 /* No comment provided by engineer. */
 "**Please note**: using the same database on two devices will break the decryption of messages from your connections, as a security protection." = "**Nota bene**: usare lo stesso database su due dispositivi bloccherà la decifrazione dei messaggi dalle tue connessioni, come misura di sicurezza.";
@@ -1638,7 +1638,7 @@ server test step */
 "Connect to yourself?\nThis is your own one-time link!" = "Connettersi a te stesso?\nQuesto è il tuo link una tantum!";
 
 /* new chat sheet title */
-"Connect to yourself?\nThis is your own SimpleX address!" = "Connettersi a te stesso?\nQuesto è il tuo indirizzo SimpleX!";
+"Connect to yourself?\nThis is your own SimpleX address!" = "Connettersi a te stesso?\nQuesto è il tuo indirizzo Têkilî!";
 
 /* new chat sheet title */
 "Connect via contact address" = "Connettere via indirizzo del contatto";
@@ -1911,7 +1911,7 @@ server test step */
 "Create queue" = "Crea coda";
 
 /* No comment provided by engineer. */
-"Create SimpleX address" = "Crea indirizzo SimpleX";
+"Create SimpleX address" = "Crea indirizzo Têkilî";
 
 /* No comment provided by engineer. */
 "Create web preview." = "Crea un'anteprima web.";
@@ -2313,10 +2313,10 @@ alert button */
 "Device" = "Dispositivo";
 
 /* No comment provided by engineer. */
-"Device authentication is disabled. Turning off SimpleX Lock." = "L'autenticazione del dispositivo è disabilitata. Disattivazione di SimpleX Lock.";
+"Device authentication is disabled. Turning off SimpleX Lock." = "L'autenticazione del dispositivo è disabilitata. Disattivazione di Têkilî Lock.";
 
 /* No comment provided by engineer. */
-"Device authentication is not enabled. You can turn on SimpleX Lock via Settings, once you enable device authentication." = "L'autenticazione del dispositivo non è abilitata. Puoi attivare SimpleX Lock tramite le impostazioni, dopo aver abilitato l'autenticazione del dispositivo.";
+"Device authentication is not enabled. You can turn on SimpleX Lock via Settings, once you enable device authentication." = "L'autenticazione del dispositivo non è abilitata. Puoi attivare Têkilî Lock tramite le impostazioni, dopo aver abilitato l'autenticazione del dispositivo.";
 
 /* No comment provided by engineer. */
 "different migration in the app/database: %@ / %@" = "migrazione diversa nell'app/nel database: %@ / %@";
@@ -2355,7 +2355,7 @@ alert button */
 "Disable for all" = "Disattiva per tutti";
 
 /* authentication reason */
-"Disable SimpleX Lock" = "Disattiva SimpleX Lock";
+"Disable SimpleX Lock" = "Disattiva Têkilî Lock";
 
 /* No comment provided by engineer. */
 "disabled" = "disattivato";
@@ -2563,7 +2563,7 @@ chat item action */
 "Enable self-destruct passcode" = "Attiva il codice di autodistruzione";
 
 /* authentication reason */
-"Enable SimpleX Lock" = "Attiva SimpleX Lock";
+"Enable SimpleX Lock" = "Attiva Têkilî Lock";
 
 /* No comment provided by engineer. */
 "Enable TCP keep-alive" = "Attiva il keep-alive TCP";
@@ -3940,7 +3940,7 @@ servers warning */
 "Less traffic on mobile networks." = "Meno traffico sulle reti mobili.";
 
 /* No comment provided by engineer. */
-"Let people connect to you via name registered with your SimpleX address." = "Consenti alle persone di collegarsi tramite il nome registrato con il tuo indirizzo SimpleX.";
+"Let people connect to you via name registered with your SimpleX address." = "Consenti alle persone di collegarsi tramite il nome registrato con il tuo indirizzo Têkilî.";
 
 /* No comment provided by engineer. */
 "Let people join via name registered with this channel link." = "Consenti alle persone di entrare attraverso il nome registrato con questo link del canale.";
@@ -5964,7 +5964,7 @@ chat item action */
 "Send request without message" = "Invia richiesta senza messaggio";
 
 /* No comment provided by engineer. */
-"Send the link via any messenger - it's secure. Ask to paste into SimpleX." = "Invia il link tramite qualsiasi messenger, è sicuro. Chiedi di incollarlo in SimpleX.";
+"Send the link via any messenger - it's secure. Ask to paste into SimpleX." = "Invia il link tramite qualsiasi messenger, è sicuro. Chiedi di incollarlo in Têkilî.";
 
 /* No comment provided by engineer. */
 "Send them from gallery or custom keyboards." = "Inviali dalla galleria o dalle tastiere personalizzate.";
@@ -6208,7 +6208,7 @@ chat item action */
 "Share relay address" = "Condividi l'indirizzo del relay";
 
 /* No comment provided by engineer. */
-"Share SimpleX address on social media." = "Condividi l'indirizzo SimpleX sui social media.";
+"Share SimpleX address on social media." = "Condividi l'indirizzo Têkilî sui social media.";
 
 /* No comment provided by engineer. */
 "Share this 1-time invite link" = "Condividi questo link di invito una tantum";
@@ -6232,7 +6232,7 @@ chat item action */
 "Short link" = "Link breve";
 
 /* No comment provided by engineer. */
-"Short SimpleX address" = "Indirizzo breve di SimpleX";
+"Short SimpleX address" = "Indirizzo breve di Têkilî";
 
 /* No comment provided by engineer. */
 "Show → on messages sent via private routing." = "Mostra → nei messaggi inviati via instradamento privato.";
@@ -6293,16 +6293,16 @@ copied message info */
 "SimpleX" = "SimpleX";
 
 /* No comment provided by engineer. */
-"SimpleX address" = "Indirizzo SimpleX";
+"SimpleX address" = "Indirizzo Têkilî";
 
 /* No comment provided by engineer. */
-"SimpleX Address" = "Indirizzo SimpleX";
+"SimpleX Address" = "Indirizzo Têkilî";
 
 /* No comment provided by engineer. */
-"SimpleX address and 1-time links are safe to share via any messenger." = "L'indirizzo SimpleX e i link una tantum sono sicuri da condividere tramite qualsiasi messenger.";
+"SimpleX address and 1-time links are safe to share via any messenger." = "L'indirizzo Têkilî e i link una tantum sono sicuri da condividere tramite qualsiasi messenger.";
 
 /* No comment provided by engineer. */
-"SimpleX address or 1-time link?" = "Indirizzo SimpleX o link una tantum?";
+"SimpleX address or 1-time link?" = "Indirizzo Têkilî o link una tantum?";
 
 /* alert title */
 "SimpleX address settings" = "Accetta automaticamente le impostazioni";
@@ -6335,16 +6335,16 @@ copied message info */
 "SimpleX links not allowed" = "Link di SimpleX non consentiti";
 
 /* No comment provided by engineer. */
-"SimpleX Lock" = "SimpleX Lock";
+"SimpleX Lock" = "Têkilî Lock";
 
 /* No comment provided by engineer. */
-"SimpleX Lock mode" = "Modalità di SimpleX Lock";
+"SimpleX Lock mode" = "Modalità di Têkilî Lock";
 
 /* No comment provided by engineer. */
-"SimpleX Lock not enabled!" = "SimpleX Lock non attivato!";
+"SimpleX Lock not enabled!" = "Têkilî Lock non attivato!";
 
 /* No comment provided by engineer. */
-"SimpleX Lock turned on" = "SimpleX Lock attivato";
+"SimpleX Lock turned on" = "Têkilî Lock attivato";
 
 /* No comment provided by engineer. */
 "SimpleX name" = "Nome SimpleX";
@@ -6848,7 +6848,7 @@ server test failure */
 "The service did not respond. Please try again." = "Il servizio non ha risposto. Riprova.";
 
 /* alert message */
-"The SimpleX name @%@ is registered without SimpleX address. Add your SimpleX address to the name via the registration page." = "Il nome SimpleX @%@ è registrato senza indirizzo SimpleX. Aggiungi il tuo indirizzo SimpleX al nome tramite la pagina di registrazione.";
+"The SimpleX name @%@ is registered without SimpleX address. Add your SimpleX address to the name via the registration page." = "Il nome Têkilî @%@ è registrato senza indirizzo Têkilî. Aggiungi il tuo indirizzo Têkilî al nome tramite la pagina di registrazione.";
 
 /* alert message */
 "The SimpleX name #%@ is registered without channel link. Add channel link to the name via the registration page." = "Il nome SimpleX #%@ è registrato senza link del canale. Aggiungi il link del canale al nome tramite la pagina di registrazione.";
@@ -7020,7 +7020,7 @@ alert subtitle */
 "To protect timezone, image/voice files use UTC." = "Per proteggere il fuso orario, i file immagine/vocali usano UTC.";
 
 /* No comment provided by engineer. */
-"To protect your information, turn on SimpleX Lock.\nYou will be prompted to complete authentication before this feature is enabled." = "Per proteggere le tue informazioni, attiva SimpleX Lock.\nTi verrà chiesto di completare l'autenticazione prima di attivare questa funzionalità.";
+"To protect your information, turn on SimpleX Lock.\nYou will be prompted to complete authentication before this feature is enabled." = "Per proteggere le tue informazioni, attiva Têkilî Lock.\nTi verrà chiesto di completare l'autenticazione prima di attivare questa funzionalità.";
 
 /* No comment provided by engineer. */
 "To protect your IP address, private routing uses your SMP servers to deliver messages." = "Per proteggere il tuo indirizzo IP, l'instradamento privato usa i tuoi server SMP per consegnare i messaggi.";
@@ -7348,7 +7348,7 @@ alert title */
 "Use servers" = "Usa i server";
 
 /* No comment provided by engineer. */
-"Use SimpleX Chat servers?" = "Usare i server di SimpleX Chat?";
+"Use SimpleX Chat servers?" = "Usare i server di Têkilî?";
 
 /* No comment provided by engineer. */
 "Use SOCKS proxy" = "Usa proxy SOCKS";
@@ -7771,7 +7771,7 @@ alert title */
 "You can support SimpleX later in Settings." = "Puoi sostenere SimpleX in seguito nelle Impostazioni.";
 
 /* No comment provided by engineer. */
-"You can turn on SimpleX Lock via Settings." = "Puoi attivare SimpleX Lock tramite le impostazioni.";
+"You can turn on SimpleX Lock via Settings." = "Puoi attivare Têkilî Lock tramite le impostazioni.";
 
 /* No comment provided by engineer. */
 "You can use markdown to format messages:" = "Puoi usare il markdown per formattare i messaggi:";
@@ -8044,7 +8044,7 @@ alert title */
 "Your settings" = "Le tue impostazioni";
 
 /* No comment provided by engineer. */
-"Your SimpleX address" = "Il tuo indirizzo SimpleX";
+"Your SimpleX address" = "Il tuo indirizzo Têkilî";
 
 /* No comment provided by engineer. */
 "Your SimpleX name" = "Il tuo nome SimpleX";
@@ -8055,3 +8055,20 @@ alert title */
 /* No comment provided by engineer. */
 "Your subscription is cancelled. The badge stays until %@." = "Il tuo abbonamento è stato annullato. Il distintivo resta fino al %@.";
 
+"tekili_empty_title" = "Ancora nessuno qui";
+"tekili_empty_text" = "Invita un amico.";
+"tekili_no_number" = "Têkilî non ha numeri di telefono: inviti qualcuno con un link.";
+"tekili_start_invite" = "Invita qualcuno";
+"tekili_start_have_invitation" = "Ho un invito";
+"tekili_support" = "Sostieni";
+"tekili_support_intro" = "Têkilî è gratuito e senza pubblicità. Vive di donazioni. Con una donazione aiuti Têkilî a restare in vita. Le donazioni passano dalle criptovalute, senza banca e senza registrazione.";
+"tekili_support_copy" = "Copia";
+"tekili_tour_chats" = "Qui compaiono le tue chat.";
+"tekili_tour_plus" = "Tocca + per invitare qualcuno o aprire un invito.";
+"tekili_tour_tor" = "Qui vedi se Tor è connesso. Verde vuol dire connesso.";
+"tekili_tour_heart" = "Qui puoi sostenere Têkilî.";
+"tekili_tour_next" = "Avanti";
+"tekili_tour_skip" = "Salta";
+"tekili_tour_done" = "Ho capito";
+"tekili_tour_again" = "Mostra di nuovo il breve giro";
+"tekili_invite_share_text2" = "Ora sono su Têkilî.\n1. Scarica l\\'app: %1$@\n2. Poi tocca questo link: %2$@";

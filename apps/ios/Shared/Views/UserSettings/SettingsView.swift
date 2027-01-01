@@ -382,26 +382,6 @@ struct SettingsView: View {
                 }
             }
 
-            let badgeRow = badgeRowTexts()
-            Section {
-                NavigationLink {
-                    BadgesView()
-                        .modifier(ThemedBackground())
-                } label: {
-                    let badgeType = chatModel.currentUser?.profile.localBadge?.badge.badgeType ?? .supporter
-                    ZStack(alignment: .leading) {
-                        Image(badgeImageName(badgeType))
-                            .resizable()
-                            .scaledToFit()
-                            .frame(width: 24, height: 24)
-                        Text(badgeRow.label).padding(.leading, indent)
-                    }
-                }
-            } footer: {
-                Text(badgeRow.benefits)
-                    .foregroundColor(theme.colors.secondary)
-            }
-
             Section(header: Text("Advanced settings").foregroundColor(theme.colors.secondary)) {
                 NavigationLink {
                     NetworkAndServers()
@@ -419,15 +399,6 @@ struct SettingsView: View {
                 } label: {
                     let (icon, color) = notificationsIcon()
                     settingsRow(icon, color: color) { Text("Notifications") }
-                }
-                .disabled(chatModel.chatRunning != true)
-
-                NavigationLink {
-                    CallSettings()
-                        .navigationTitle("Your calls")
-                        .modifier(ThemedBackground(grouped: true))
-                } label: {
-                    settingsRow("video", color: theme.colors.secondary) { Text("Audio & video calls") }
                 }
                 .disabled(chatModel.chatRunning != true)
 
@@ -453,16 +424,6 @@ struct SettingsView: View {
                 .accessibilityElement(children: .combine)
                 .listRowBackground(theme.colors.surface)
             }
-            if isInUS {
-                Section(header: Text("Own a part of SimpleX Chat").foregroundColor(theme.colors.secondary)) {
-                    NavigationLink {
-                        GetStakeView(fromSettings: true, showFirstImage: true)
-                            .navigationBarTitle("", displayMode: .inline)
-                    } label: {
-                        settingsRow("dollarsign.circle", color: theme.colors.secondary) { Text("Crowdfunding on Wefunder") }
-                    }
-                }
-            }
         }
         .navigationTitle("Your settings")
         .modifier(ThemedBackground(grouped: true))
@@ -472,19 +433,15 @@ struct SettingsView: View {
         }
     }
 
-    private func badgeRowTexts() -> (label: LocalizedStringKey, benefits: LocalizedStringKey) {
-        switch currentShownBadge()?.badgeType {
-        case nil: return ("Support SimpleX", "Larger files available for longer.")
-        case .legend?: return ("Your legend badge", "Files up to 5 GB, stored for 21 days.")
-        default: return ("Your badge", "Files up to 2 GB, stored for 7 days.")
-        }
-    }
-
     @ViewBuilder
     private var helpAndSupportView: some View {
         List {
             let user = chatModel.currentUser
             Section(header: Text("Help").foregroundColor(theme.colors.secondary)) {
+                Button("tekili_tour_again") {
+                    UserDefaults.standard.set(false, forKey: "tekiliTourDone")
+                    dismiss()
+                }
                 if let user = user {
                     NavigationLink {
                         ChatHelp(dismissSettingsSheet: dismiss)
@@ -496,50 +453,18 @@ struct SettingsView: View {
                     }
                 }
                 NavigationLink {
-                    WhatsNewView(viaSettings: true, updatedConditions: false)
-                        .modifier(ThemedBackground())
-                        .navigationBarTitleDisplayMode(.inline)
-                } label: {
-                    settingsRow("plus", color: theme.colors.secondary) { Text("What's new") }
-                }
-
-                NavigationLink {
                     SimpleXInfo(onboarding: false)
                         .navigationBarTitle("", displayMode: .inline)
                         .modifier(ThemedBackground())
                         .frame(maxHeight: .infinity, alignment: .top)
                 } label: {
-                    settingsRow("info", color: theme.colors.secondary) { Text("About SimpleX Chat") }
+                    settingsRow("info", color: theme.colors.secondary) { Text("kilim.about") }
                 }
-            }
-
-            Section(header: Text("Contact").foregroundColor(theme.colors.secondary)) {
-                settingsRow("antenna.radiowaves.left.and.right", color: theme.colors.secondary) {
-                    Button("Follow SimpleX Network News") {
-                        dismiss()
-                        DispatchQueue.main.async {
-                            ChatModel.shared.appOpenUrl = simplexNewsURL
-                        }
-                    }
-                }
-                .disabled(chatModel.chatRunning != true)
-                settingsRow("number", color: theme.colors.secondary) {
-                    Button("Send questions and ideas") {
-                        dismiss()
-                        DispatchQueue.main.async {
-                            // simplexTeamURL targets this same app; route to the in-app connect flow
-                            // (UIApplication.shared.open is dropped for self-owned URLs in the foreground)
-                            ChatModel.shared.appOpenUrl = simplexTeamURL
-                        }
-                    }
-                }
-                .disabled(chatModel.chatRunning != true)
-                settingsRow("envelope", color: theme.colors.secondary) { Text("[Send us email](mailto:chat@simplex.chat)") }
             }
 
             Section(header: Text("Support the project").foregroundColor(theme.colors.secondary)) {
                 settingsRow("keyboard", color: theme.colors.secondary) {
-                    ExternalLink("Contribute", destination: URL(string: "https://github.com/simplex-chat/simplex-chat#contribute")!)
+                    ExternalLink("Contribute", destination: URL(string: "https://github.com/hevpar/tekili#contribute")!)
                 }
                 settingsRow("star", color: theme.colors.secondary) {
                     Button("Rate the app") {
@@ -548,7 +473,7 @@ struct SettingsView: View {
                         }
                     }
                 }
-                ExternalLink(destination: URL(string: "https://github.com/simplex-chat/simplex-chat")!) {
+                ExternalLink(destination: URL(string: "https://github.com/hevpar/tekili")!) {
                     ZStack(alignment: .leading) {
                         Image(colorScheme == .dark ? "github_light" : "github")
                             .resizable()

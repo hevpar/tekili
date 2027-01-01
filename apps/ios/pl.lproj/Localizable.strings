@@ -44,7 +44,7 @@
 "**More private**: check new messages every 20 minutes. Only device token is shared with our push server. It doesn't see how many contacts you have, or any message metadata." = "**Bardziej prywatny**: sprawdzanie nowych wiadomości odbywa się co 20 minut. Współdzielony z serwerem SimpleX Chat jest token urządzenia, lecz nie informacje o liczbie kontaktów lub wiadomości.";
 
 /* No comment provided by engineer. */
-"**Most private**: do not use SimpleX Chat push server. The app will check messages in background, when the system allows it, depending on how often you use the app." = "**Najbardziej prywatny**: nie korzystaj z serwera powiadomień SimpleX Chat, wiadomości sprawdzane są co jakiś czas w tle (zależne od tego jak często korzystasz z aplikacji).";
+"**Most private**: do not use SimpleX Chat push server. The app will check messages in background, when the system allows it, depending on how often you use the app." = "**Najbardziej prywatny**: nie korzystaj z serwera powiadomień Têkilî, wiadomości sprawdzane są co jakiś czas w tle (zależne od tego jak często korzystasz z aplikacji).";
 
 /* No comment provided by engineer. */
 "**Please note**: using the same database on two devices will break the decryption of messages from your connections, as a security protection." = "*Uwaga*: w celach bezpieczeństwa użycie tej samej bazy danych na dwóch różnych urządzeniach spowoduje brak możliwości odszyfrowywania wiadomości z Twoich połączeń.";
@@ -1365,7 +1365,7 @@ server test step */
 "Connect to yourself?\nThis is your own one-time link!" = "Połączyć się ze sobą?\nTo jest twój jednorazowy link!";
 
 /* new chat sheet title */
-"Connect to yourself?\nThis is your own SimpleX address!" = "Połączyć się ze sobą?\nTo jest twój własny adres SimpleX!";
+"Connect to yourself?\nThis is your own SimpleX address!" = "Połączyć się ze sobą?\nTo jest twój własny adres Têkilî!";
 
 /* new chat sheet title */
 "Connect via contact address" = "Połącz przez adres kontaktowy";
@@ -1611,7 +1611,7 @@ server test step */
 "Create queue" = "Utwórz kolejkę";
 
 /* No comment provided by engineer. */
-"Create SimpleX address" = "Utwórz adres SimpleX";
+"Create SimpleX address" = "Utwórz adres Têkilî";
 
 /* No comment provided by engineer. */
 "Create your address" = "Utwórz swój adres";
@@ -1974,10 +1974,10 @@ alert button */
 "Device" = "Urządzenie";
 
 /* No comment provided by engineer. */
-"Device authentication is disabled. Turning off SimpleX Lock." = "Uwierzytelnianie urządzenia jest wyłączone. Wyłączanie blokady SimpleX.";
+"Device authentication is disabled. Turning off SimpleX Lock." = "Uwierzytelnianie urządzenia jest wyłączone. Wyłączanie blokady Têkilî.";
 
 /* No comment provided by engineer. */
-"Device authentication is not enabled. You can turn on SimpleX Lock via Settings, once you enable device authentication." = "Uwierzytelnianie urządzenia nie jest włączone. Możesz włączyć blokadę SimpleX w Ustawieniach po włączeniu uwierzytelniania urządzenia.";
+"Device authentication is not enabled. You can turn on SimpleX Lock via Settings, once you enable device authentication." = "Uwierzytelnianie urządzenia nie jest włączone. Możesz włączyć blokadę Têkilî w Ustawieniach po włączeniu uwierzytelniania urządzenia.";
 
 /* No comment provided by engineer. */
 "different migration in the app/database: %@ / %@" = "różne migracje w aplikacji/bazy danych: %@ / %@";
@@ -2010,7 +2010,7 @@ alert button */
 "Disable for all" = "Wyłącz dla wszystkich";
 
 /* authentication reason */
-"Disable SimpleX Lock" = "Wyłącz blokadę SimpleX";
+"Disable SimpleX Lock" = "Wyłącz blokadę Têkilî";
 
 /* No comment provided by engineer. */
 "disabled" = "wyłączony";
@@ -2188,7 +2188,7 @@ chat item action */
 "Enable self-destruct passcode" = "Włącz pin samodestrukcji";
 
 /* authentication reason */
-"Enable SimpleX Lock" = "Włącz blokadę SimpleX";
+"Enable SimpleX Lock" = "Włącz blokadę Têkilî";
 
 /* No comment provided by engineer. */
 "Enable TCP keep-alive" = "Włącz utrzymywanie aktywności TCP";
@@ -3427,7 +3427,7 @@ servers warning */
 "Less traffic on mobile networks." = "Mniejszy ruch w sieciach komórkowych.";
 
 /* No comment provided by engineer. */
-"Let people connect to you via name registered with your SimpleX address." = "Pozwól innym łączyć się z Tobą przez nazwę zarejestrowaną z Twoim adresem SimpleX.";
+"Let people connect to you via name registered with your SimpleX address." = "Pozwól innym łączyć się z Tobą przez nazwę zarejestrowaną z Twoim adresem Têkilî.";
 
 /* No comment provided by engineer. */
 "Let people join via name registered with this channel link." = "Pozwól innym dołączać przez nazwę zarejestrowaną z tym linkiem kanału.";
@@ -5427,7 +5427,7 @@ chat item action */
 "Share profile" = "Udostępnij profil";
 
 /* No comment provided by engineer. */
-"Share SimpleX address on social media." = "Udostępnij adres SimpleX w mediach społecznościowych.";
+"Share SimpleX address on social media." = "Udostępnij adres Têkilî w mediach społecznościowych.";
 
 /* No comment provided by engineer. */
 "Share this 1-time invite link" = "Udostępnij ten jednorazowy link";
@@ -5445,7 +5445,7 @@ chat item action */
 "Short link" = "Krótki link";
 
 /* No comment provided by engineer. */
-"Short SimpleX address" = "Krótki adres SimpleX";
+"Short SimpleX address" = "Krótki adres Têkilî";
 
 /* No comment provided by engineer. */
 "Show → on messages sent via private routing." = "Pokaż → na wiadomościach wysłanych przez prywatne trasowanie.";
@@ -5481,16 +5481,16 @@ chat item action */
 "SimpleX" = "SimpleX";
 
 /* No comment provided by engineer. */
-"SimpleX address" = "Adres SimpleX";
+"SimpleX address" = "Adres Têkilî";
 
 /* No comment provided by engineer. */
-"SimpleX Address" = "Adres SimpleX";
+"SimpleX Address" = "Adres Têkilî";
 
 /* No comment provided by engineer. */
-"SimpleX address and 1-time links are safe to share via any messenger." = "Adres SimpleX i jednorazowe linki są bezpieczne do udostępniania przez dowolny komunikator.";
+"SimpleX address and 1-time links are safe to share via any messenger." = "Adres Têkilî i jednorazowe linki są bezpieczne do udostępniania przez dowolny komunikator.";
 
 /* No comment provided by engineer. */
-"SimpleX address or 1-time link?" = "Adres SimpleX czy link jednorazowy?";
+"SimpleX address or 1-time link?" = "Adres Têkilî czy link jednorazowy?";
 
 /* alert title */
 "SimpleX address settings" = "Ustawienia automatycznej akceptacji";
@@ -5523,16 +5523,16 @@ chat item action */
 "SimpleX links not allowed" = "Linki SimpleX są niedozwolone";
 
 /* No comment provided by engineer. */
-"SimpleX Lock" = "Blokada SimpleX";
+"SimpleX Lock" = "Blokada Têkilî";
 
 /* No comment provided by engineer. */
-"SimpleX Lock mode" = "Tryb blokady SimpleX";
+"SimpleX Lock mode" = "Tryb blokady Têkilî";
 
 /* No comment provided by engineer. */
-"SimpleX Lock not enabled!" = "Blokada SimpleX wyłączona!";
+"SimpleX Lock not enabled!" = "Blokada Têkilî wyłączona!";
 
 /* No comment provided by engineer. */
-"SimpleX Lock turned on" = "Blokada SimpleX włączona";
+"SimpleX Lock turned on" = "Blokada Têkilî włączona";
 
 /* No comment provided by engineer. */
 "SimpleX name" = "Nazwa SimpleX";
@@ -5955,7 +5955,7 @@ server test failure */
 "The servers for new files of your current chat profile **%@**." = "Serwery dla nowych plików Twojego bieżącego profilu czatu **%@**.";
 
 /* alert message */
-"The SimpleX name @%@ is registered without SimpleX address. Add your SimpleX address to the name via the registration page." = "Nazwa SimpleX @%@ jest zarejestrowana bez adresu SimpleX. Dodaj swój adres SimpleX do nazwy na stronie rejestracji.";
+"The SimpleX name @%@ is registered without SimpleX address. Add your SimpleX address to the name via the registration page." = "Nazwa Têkilî @%@ jest zarejestrowana bez adresu Têkilî. Dodaj swój adres Têkilî do nazwy na stronie rejestracji.";
 
 /* alert message */
 "The SimpleX name #%@ is registered without channel link. Add channel link to the name via the registration page." = "Nazwa SimpleX #%@ jest zarejestrowana bez linku kanału. Dodaj link kanału do nazwy na stronie rejestracji.";
@@ -6108,7 +6108,7 @@ server test failure */
 "To protect timezone, image/voice files use UTC." = "Aby chronić strefę czasową, pliki obrazów/głosów używają UTC.";
 
 /* No comment provided by engineer. */
-"To protect your information, turn on SimpleX Lock.\nYou will be prompted to complete authentication before this feature is enabled." = "Aby chronić swoje informacje, włącz funkcję blokady SimpleX.\nPrzed włączeniem tej funkcji zostanie wyświetlony monit uwierzytelniania.";
+"To protect your information, turn on SimpleX Lock.\nYou will be prompted to complete authentication before this feature is enabled." = "Aby chronić swoje informacje, włącz funkcję blokady Têkilî.\nPrzed włączeniem tej funkcji zostanie wyświetlony monit uwierzytelniania.";
 
 /* No comment provided by engineer. */
 "To protect your IP address, private routing uses your SMP servers to deliver messages." = "Aby chronić Twój adres IP, prywatne trasowanie używa Twoich serwerów SMP, aby dostarczyć wiadomości.";
@@ -6412,7 +6412,7 @@ alert title */
 "Use servers" = "Użyj serwerów";
 
 /* No comment provided by engineer. */
-"Use SimpleX Chat servers?" = "Użyć serwerów SimpleX Chat?";
+"Use SimpleX Chat servers?" = "Użyć serwerów Têkilî?";
 
 /* No comment provided by engineer. */
 "Use SOCKS proxy" = "Użyj proxy SOCKS";
@@ -6790,7 +6790,7 @@ alert title */
 "You can support SimpleX later in Settings." = "Możesz wesprzeć SimpleX później w Ustawieniach.";
 
 /* No comment provided by engineer. */
-"You can turn on SimpleX Lock via Settings." = "Możesz włączyć blokadę SimpleX poprzez Ustawienia.";
+"You can turn on SimpleX Lock via Settings." = "Możesz włączyć blokadę Têkilî poprzez Ustawienia.";
 
 /* No comment provided by engineer. */
 "You can use markdown to format messages:" = "Możesz używać markdown do formatowania wiadomości:";
@@ -7033,7 +7033,7 @@ alert title */
 "Your settings" = "Twoje ustawienia";
 
 /* No comment provided by engineer. */
-"Your SimpleX address" = "Twój adres SimpleX";
+"Your SimpleX address" = "Twój adres Têkilî";
 
 /* No comment provided by engineer. */
 "Your SimpleX name" = "Twoja nazwa SimpleX";

@@ -37,9 +37,6 @@ struct VersionLayout: View {
                 Text("App build: \(appBuild ?? "?")")
                 if let info = versionInfo {
                     Text("Core version: v\(info.version)")
-                    if let v = try? AttributedString(markdown: "simplexmq: v\(info.simplexmqVersion) ([\(info.simplexmqCommit.prefix(7))](https://github.com/simplex-chat/simplexmq/commit/\(info.simplexmqCommit)))") {
-                        Text(v)
-                    }
                 }
             }
 

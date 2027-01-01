@@ -26,7 +26,7 @@
 "**More private**: check new messages every 20 minutes. Only device token is shared with our push server. It doesn't see how many contacts you have, or any message metadata." = "**เป็นส่วนตัวมากขึ้น**: ตรวจสอบข้อความใหม่ทุกๆ 20 นาที โทเค็นอุปกรณ์แชร์กับเซิร์ฟเวอร์ SimpleX Chat แต่ไม่ระบุจำนวนผู้ติดต่อหรือข้อความที่คุณมี";
 
 /* No comment provided by engineer. */
-"**Most private**: do not use SimpleX Chat push server. The app will check messages in background, when the system allows it, depending on how often you use the app." = "**ส่วนตัวที่สุด**: ไม่ใช้เซิร์ฟเวอร์การแจ้งเตือนของ SimpleX Chat ตรวจสอบข้อความเป็นระยะในพื้นหลัง (ขึ้นอยู่กับความถี่ที่คุณใช้แอป)";
+"**Most private**: do not use SimpleX Chat push server. The app will check messages in background, when the system allows it, depending on how often you use the app." = "**ส่วนตัวที่สุด**: ไม่ใช้เซิร์ฟเวอร์การแจ้งเตือนของ Têkilî ตรวจสอบข้อความเป็นระยะในพื้นหลัง (ขึ้นอยู่กับความถี่ที่คุณใช้แอป)";
 
 /* No comment provided by engineer. */
 "**Please note**: you will NOT be able to recover or change passphrase if you lose it." = "**โปรดทราบ**: คุณจะไม่สามารถกู้คืนหรือเปลี่ยนรหัสผ่านได้หากคุณทำรหัสผ่านหาย";
@@ -724,7 +724,7 @@ server test step */
 "Create queue" = "สร้างคิว";
 
 /* No comment provided by engineer. */
-"Create SimpleX address" = "สร้างที่อยู่ SimpleX";
+"Create SimpleX address" = "สร้างที่อยู่ Têkilî";
 
 /* No comment provided by engineer. */
 "Create your profile" = "สร้างโปรไฟล์ของคุณ";
@@ -943,10 +943,10 @@ alert button */
 "Device" = "อุปกรณ์";
 
 /* No comment provided by engineer. */
-"Device authentication is disabled. Turning off SimpleX Lock." = "การตรวจสอบสิทธิ์อุปกรณ์ถูกปิดใช้งาน กำลังปิด SimpleX Lock";
+"Device authentication is disabled. Turning off SimpleX Lock." = "การตรวจสอบสิทธิ์อุปกรณ์ถูกปิดใช้งาน กำลังปิด Têkilî Lock";
 
 /* No comment provided by engineer. */
-"Device authentication is not enabled. You can turn on SimpleX Lock via Settings, once you enable device authentication." = "การตรวจสอบอุปกรณ์ไม่ได้ถูกเปิดใช้งาน คุณสามารถเปิด SimpleX Lock ผ่านการตั้งค่าได้ เมื่อคุณเปิดใช้งานการตรวจสอบอุปกรณ์แล้ว";
+"Device authentication is not enabled. You can turn on SimpleX Lock via Settings, once you enable device authentication." = "การตรวจสอบอุปกรณ์ไม่ได้ถูกเปิดใช้งาน คุณสามารถเปิด Têkilî Lock ผ่านการตั้งค่าได้ เมื่อคุณเปิดใช้งานการตรวจสอบอุปกรณ์แล้ว";
 
 /* No comment provided by engineer. */
 "different migration in the app/database: %@ / %@" = "การโยกย้ายที่แตกต่างกันในแอป/ฐานข้อมูล: %@ / %@";
@@ -970,7 +970,7 @@ alert button */
 "Disable for all" = "ปิดการใช้งานสำหรับทุกคน";
 
 /* authentication reason */
-"Disable SimpleX Lock" = "ปิดการใช้งาน SimpleX Lock";
+"Disable SimpleX Lock" = "ปิดการใช้งาน Têkilî Lock";
 
 /* No comment provided by engineer. */
 "Disappearing message" = "ข้อความที่จะหายไปหลังเวลาที่กําหนด (disappearing message)";
@@ -1060,7 +1060,7 @@ alert button */
 "Enable self-destruct passcode" = "เปิดใช้งานรหัสผ่านแบบทําลายตัวเอง";
 
 /* authentication reason */
-"Enable SimpleX Lock" = "เปิดใช้งาน SimpleX Lock";
+"Enable SimpleX Lock" = "เปิดใช้งาน Têkilî Lock";
 
 /* No comment provided by engineer. */
 "Enable TCP keep-alive" = "เปิดใช้งาน TCP Keep-alive";
@@ -2589,10 +2589,10 @@ chat item action */
 "Show:" = "แสดง:";
 
 /* No comment provided by engineer. */
-"SimpleX address" = "ที่อยู่ SimpleX";
+"SimpleX address" = "ที่อยู่ Têkilî";
 
 /* No comment provided by engineer. */
-"SimpleX Address" = "ที่อยู่ SimpleX";
+"SimpleX Address" = "ที่อยู่ Têkilî";
 
 /* No comment provided by engineer. */
 "SimpleX Chat security was audited by Trail of Bits." = "ความปลอดภัยของ SimpleX Chat ได้รับการตรวจสอบโดย Trail of Bits";
@@ -2610,16 +2610,16 @@ chat item action */
 "SimpleX links" = "ลิงก์ SimpleX";
 
 /* No comment provided by engineer. */
-"SimpleX Lock" = "ล็อค SimpleX";
+"SimpleX Lock" = "ล็อค Têkilî";
 
 /* No comment provided by engineer. */
-"SimpleX Lock mode" = "โหมดล็อค SimpleX";
+"SimpleX Lock mode" = "โหมดล็อค Têkilî";
 
 /* No comment provided by engineer. */
-"SimpleX Lock not enabled!" = "ไม่ได้เปิดใช้งาน SimpleX Lock!";
+"SimpleX Lock not enabled!" = "ไม่ได้เปิดใช้งาน Têkilî Lock!";
 
 /* No comment provided by engineer. */
-"SimpleX Lock turned on" = "SimpleX Lock เปิดอยู่";
+"SimpleX Lock turned on" = "Têkilî Lock เปิดอยู่";
 
 /* simplex link type */
 "SimpleX one-time invitation" = "คำเชิญ SimpleX แบบครั้งเดียว";
@@ -2815,7 +2815,7 @@ server test failure */
 "To protect timezone, image/voice files use UTC." = "ไฟล์ภาพ/เสียงใช้ UTC เพื่อป้องกันเขตเวลา";
 
 /* No comment provided by engineer. */
-"To protect your information, turn on SimpleX Lock.\nYou will be prompted to complete authentication before this feature is enabled." = "เพื่อปกป้องข้อมูลของคุณ ให้เปิด SimpleX Lock\nคุณจะได้รับแจ้งให้ยืนยันตัวตนให้เสร็จสมบูรณ์ก่อนที่จะเปิดใช้งานคุณลักษณะนี้";
+"To protect your information, turn on SimpleX Lock.\nYou will be prompted to complete authentication before this feature is enabled." = "เพื่อปกป้องข้อมูลของคุณ ให้เปิด Têkilî Lock\nคุณจะได้รับแจ้งให้ยืนยันตัวตนให้เสร็จสมบูรณ์ก่อนที่จะเปิดใช้งานคุณลักษณะนี้";
 
 /* No comment provided by engineer. */
 "To protect your privacy, SimpleX uses separate IDs for each of your contacts." = "เพื่อปกป้องความเป็นส่วนตัว แทนที่จะใช้ ID ผู้ใช้เหมือนที่แพลตฟอร์มอื่นๆใช้ SimpleX มีตัวระบุสำหรับคิวข้อความ โดยแยกจากกันสำหรับผู้ติดต่อแต่ละราย";
@@ -2923,7 +2923,7 @@ server test failure */
 "Use server" = "ใช้เซิร์ฟเวอร์";
 
 /* No comment provided by engineer. */
-"Use SimpleX Chat servers?" = "ใช้เซิร์ฟเวอร์ SimpleX Chat ไหม?";
+"Use SimpleX Chat servers?" = "ใช้เซิร์ฟเวอร์ Têkilî ไหม?";
 
 /* No comment provided by engineer. */
 "Using SimpleX Chat servers." = "กำลังใช้เซิร์ฟเวอร์ SimpleX Chat อยู่";
@@ -3094,7 +3094,7 @@ server test failure */
 "You can start chat via app Settings / Database or by restarting the app" = "คุณสามารถเริ่มแชทผ่านการตั้งค่าแอป / ฐานข้อมูล หรือโดยการรีสตาร์ทแอป";
 
 /* No comment provided by engineer. */
-"You can turn on SimpleX Lock via Settings." = "คุณสามารถเปิด SimpleX Lock ผ่านการตั้งค่า";
+"You can turn on SimpleX Lock via Settings." = "คุณสามารถเปิด Têkilî Lock ผ่านการตั้งค่า";
 
 /* No comment provided by engineer. */
 "You can use markdown to format messages:" = "คุณสามารถใช้มาร์กดาวน์เพื่อจัดรูปแบบข้อความ:";
@@ -3229,5 +3229,5 @@ server test failure */
 "Your settings" = "การตั้งค่าของคุณ";
 
 /* No comment provided by engineer. */
-"Your SimpleX address" = "ที่อยู่ SimpleX ของคุณ";
+"Your SimpleX address" = "ที่อยู่ Têkilî ของคุณ";
 

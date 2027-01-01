@@ -13,7 +13,6 @@ import SimpleXChat
 struct SimpleXInfo: View {
     @EnvironmentObject var m: ChatModel
     @EnvironmentObject var theme: AppTheme
-    @State private var showWhyBuilt = false
     @State private var createProfileNavLinkActive = false
     var onboarding: Bool
 
@@ -32,11 +31,11 @@ struct SimpleXInfo: View {
                         .padding(.vertical, 10)
 
                     Button {
-                        showWhyBuilt = true
+                        UIApplication.shared.open(appSettingsURL)
                     } label: {
-                        Label("Why SimpleX is built.", systemImage: "info.circle")
-                            .font(.headline)
+                        Label("Language", systemImage: "globe")
                     }
+                    KilimTorStatus().padding(10).background(Kilim.night, in: Capsule())
                 }
             }
             .padding(.horizontal, 25)
@@ -56,12 +55,6 @@ struct SimpleXInfo: View {
                     .navigationTitle("Migrate here")
                     .modifier(ThemedBackground(grouped: true))
                 }
-            }
-            .sheet(isPresented: $showWhyBuilt) {
-                WhySimpleX(
-                    onboarding: onboarding,
-                    createProfileNavLinkActive: $createProfileNavLinkActive
-                )
             }
         }
         .onAppear() {

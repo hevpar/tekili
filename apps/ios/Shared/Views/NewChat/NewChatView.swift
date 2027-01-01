@@ -81,6 +81,7 @@ struct NewChatView: View {
     @State var selection: NewChatOption
     @State var showQRCodeScanner = false
     var onboarding: Bool = false
+    var shareWhenReady: Bool = false
     @State private var invitationUsed: Bool = false
     @State private var connLinkInvitation: CreatedConnLink = CreatedConnLink(connFullLink: "", connShortLink: nil)
     @State private var showShortLink = true
@@ -212,6 +213,10 @@ struct NewChatView: View {
                         m.showingInvitation = ShowingInvitation(pcc: pcc, connChatUsed: false)
                         connLinkInvitation = connLink
                         contactConnection = pcc
+                        if shareWhenReady {
+                            setInvitationUsed()
+                            shareKilimInvitation(connLink.simplexChatUri(short: showShortLink))
+                        }
                     }
                 } else {
                     await MainActor.run {
@@ -337,7 +342,7 @@ private struct InviteView: View {
             let link = connLinkInvitation.simplexChatUri(short: showShortLink)
             linkTextView(link)
             Button {
-                showShareSheet(items: [link])
+                shareKilimInvitation(link)
                 setInvitationUsed()
             } label: {
                 Image(systemName: "square.and.arrow.up")
@@ -1812,4 +1817,10 @@ struct NewChatView_Previews: PreviewProvider {
             selection: .invite
         )
     }
+}
+
+private func shareKilimInvitation(_ link: String) {
+    let template = NSLocalizedString("tekili_invite_share_text2", comment: "Download URL and private invitation link")
+    let message = String(format: template, "https://hevpar.github.io/tekili/", link)
+    showShareSheet(items: [message])
 }

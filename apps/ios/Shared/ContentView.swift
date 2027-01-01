@@ -10,16 +10,6 @@ import SwiftUI
 import Intents
 import SimpleXChat
 
-private enum NoticesSheet: Identifiable {
-    case whatsNew(updatedConditions: Bool)
-
-    var id: String {
-        switch self {
-        case .whatsNew: return "whatsNew"
-        }
-    }
-}
-
 // Spec: spec/client/navigation.md#ContentView
 struct ContentView: View {
     @EnvironmentObject var chatModel: ChatModel
@@ -45,7 +35,7 @@ struct ContentView: View {
     @AppStorage(DEFAULT_PRIVACY_PROTECT_SCREEN) private var protectScreen = false
     @AppStorage(DEFAULT_NOTIFICATION_ALERT_SHOWN) private var notificationAlertShown = false
     @State private var noticesShown = false
-    @State private var noticesSheetItem: NoticesSheet? = nil
+    @State private var showUpdatedConditions = false
     @State private var showChooseLAMode = false
     @State private var showSetPasscode = false
     @State private var waitingForOrPassedAuth = true
@@ -272,13 +262,9 @@ struct ContentView: View {
                         alertManager.showAlert(laNoticeAlert())
                     } else if !chatModel.showCallView && CallController.shared.activeCallInvitation == nil {
                         DispatchQueue.main.asyncAfter(deadline: .now() + 1) {
-                            if !noticesShown {
-                                let showWhatsNew = shouldShowWhatsNew()
-                                let showUpdatedConditions = chatModel.conditions.conditionsAction?.showNotice ?? false
-                                noticesShown = showWhatsNew || showUpdatedConditions
-                                if showWhatsNew || showUpdatedConditions {
-                                    noticesSheetItem = .whatsNew(updatedConditions: showUpdatedConditions)
-                                }
+                            if !noticesShown && chatModel.conditions.conditionsAction?.showNotice == true {
+                                noticesShown = true
+                                showUpdatedConditions = true
                             }
                         }
                     }
@@ -288,15 +274,10 @@ struct ContentView: View {
             }
             .onChange(of: chatModel.appOpenUrl) { _ in connectViaUrl() }
             .onChange(of: chatModel.reRegisterTknStatus) { _ in showReRegisterTokenAlert() }
-            .sheet(item: $noticesSheetItem) { item in
-                switch item {
-                case let .whatsNew(updatedConditions):
-                    WhatsNewView(updatedConditions: updatedConditions)
-                        .modifier(ThemedBackground())
-                        .if(updatedConditions) { v in
-                            v.task { await setConditionsNotified_() }
-                        }
-                }
+            .sheet(isPresented: $showUpdatedConditions) {
+                UsageConditionsView(currUserServers: .constant([]), userServers: .constant([]))
+                    .modifier(ThemedBackground(grouped: true))
+                    .task { await setConditionsNotified_() }
             }
             if chatModel.setDeliveryReceipts {
                 SetDeliveryReceiptsView()

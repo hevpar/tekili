@@ -50,7 +50,7 @@
 "**More private**: check new messages every 20 minutes. Only device token is shared with our push server. It doesn't see how many contacts you have, or any message metadata." = "**Soukromější**: kontrolovat nové zprávy každých 20 minut. Token zařízení je sdílen se serverem SimpleX Chat, ale ne kolik máte kontaktů nebo zpráv.";
 
 /* No comment provided by engineer. */
-"**Most private**: do not use SimpleX Chat push server. The app will check messages in background, when the system allows it, depending on how often you use the app." = "**Nejsoukromější**: nepoužívejte server oznámení SimpleX Chat, pravidelně kontrolujte zprávy na pozadí (závisí na tom, jak často aplikaci používáte).";
+"**Most private**: do not use SimpleX Chat push server. The app will check messages in background, when the system allows it, depending on how often you use the app." = "**Nejsoukromější**: nepoužívejte server oznámení Têkilî, pravidelně kontrolujte zprávy na pozadí (závisí na tom, jak často aplikaci používáte).";
 
 /* No comment provided by engineer. */
 "**Please note**: using the same database on two devices will break the decryption of messages from your connections, as a security protection." = "**Čtěte prosím**: Jako ochrana zabezpečení, použití stejné databáze na dvou zařízeních rozbije dešifrování zpráv z vašich připojení.";
@@ -1169,7 +1169,7 @@ server test step */
 "Create queue" = "Vytvořit frontu";
 
 /* No comment provided by engineer. */
-"Create SimpleX address" = "Vytvořit SimpleX adresu";
+"Create SimpleX address" = "Vytvořit Têkilî adresu";
 
 /* No comment provided by engineer. */
 "Create your profile" = "Vytvořte si profil";
@@ -1391,10 +1391,10 @@ alert button */
 "Device" = "Zařízení";
 
 /* No comment provided by engineer. */
-"Device authentication is disabled. Turning off SimpleX Lock." = "Ověřování zařízení je zakázáno. Vypnutí zámku SimpleX Lock.";
+"Device authentication is disabled. Turning off SimpleX Lock." = "Ověřování zařízení je zakázáno. Vypnutí zámku Têkilî Lock.";
 
 /* No comment provided by engineer. */
-"Device authentication is not enabled. You can turn on SimpleX Lock via Settings, once you enable device authentication." = "Ověřování zařízení není povoleno. Jakmile povolíte ověřování zařízení, můžete zámek SimpleX Lock zapnout prostřednictvím Nastavení.";
+"Device authentication is not enabled. You can turn on SimpleX Lock via Settings, once you enable device authentication." = "Ověřování zařízení není povoleno. Jakmile povolíte ověřování zařízení, můžete zámek Têkilî Lock zapnout prostřednictvím Nastavení.";
 
 /* No comment provided by engineer. */
 "different migration in the app/database: %@ / %@" = "různé migrace v aplikaci/databázi: %@ / %@";
@@ -1418,7 +1418,7 @@ alert button */
 "Disable for all" = "Vypnout pro všechny";
 
 /* authentication reason */
-"Disable SimpleX Lock" = "Vypnutí zámku SimpleX";
+"Disable SimpleX Lock" = "Vypnutí zámku Têkilî";
 
 /* No comment provided by engineer. */
 "disabled" = "vypnut";
@@ -1514,7 +1514,7 @@ alert button */
 "Enable self-destruct passcode" = "Povolit sebedestrukční heslo";
 
 /* authentication reason */
-"Enable SimpleX Lock" = "Zapnutí zámku SimpleX";
+"Enable SimpleX Lock" = "Zapnutí zámku Têkilî";
 
 /* No comment provided by engineer. */
 "Enable TCP keep-alive" = "Povolit TCP keep-alive";
@@ -3107,10 +3107,10 @@ chat item action */
 "Show:" = "Zobrazit:";
 
 /* No comment provided by engineer. */
-"SimpleX address" = "Adresa SimpleX";
+"SimpleX address" = "Adresa Têkilî";
 
 /* No comment provided by engineer. */
-"SimpleX Address" = "SimpleX Adresa";
+"SimpleX Address" = "Têkilî Adresa";
 
 /* No comment provided by engineer. */
 "SimpleX Chat security was audited by Trail of Bits." = "Zabezpečení SimpleX chatu bylo auditováno společností Trail of Bits.";
@@ -3128,16 +3128,16 @@ chat item action */
 "SimpleX links" = "Odkazy na SimpleX";
 
 /* No comment provided by engineer. */
-"SimpleX Lock" = "Zámek SimpleX";
+"SimpleX Lock" = "Zámek Têkilî";
 
 /* No comment provided by engineer. */
-"SimpleX Lock mode" = "SimpleX zámek";
+"SimpleX Lock mode" = "Têkilî zámek";
 
 /* No comment provided by engineer. */
-"SimpleX Lock not enabled!" = "Zámek SimpleX není povolen!";
+"SimpleX Lock not enabled!" = "Zámek Têkilî není povolen!";
 
 /* No comment provided by engineer. */
-"SimpleX Lock turned on" = "Zapnutý zámek SimpleX Lock";
+"SimpleX Lock turned on" = "Zapnutý zámek Têkilî Lock";
 
 /* simplex link type */
 "SimpleX one-time invitation" = "Jednorázová pozvánka SimpleX";
@@ -3354,7 +3354,7 @@ server test failure */
 "To protect timezone, image/voice files use UTC." = "K ochraně časového pásma používají obrazové/hlasové soubory UTC.";
 
 /* No comment provided by engineer. */
-"To protect your information, turn on SimpleX Lock.\nYou will be prompted to complete authentication before this feature is enabled." = "Chcete-li chránit své informace, zapněte zámek SimpleX Lock.\nPřed zapnutím této funkce budete vyzváni k dokončení ověření.";
+"To protect your information, turn on SimpleX Lock.\nYou will be prompted to complete authentication before this feature is enabled." = "Chcete-li chránit své informace, zapněte zámek Têkilî Lock.\nPřed zapnutím této funkce budete vyzváni k dokončení ověření.";
 
 /* No comment provided by engineer. */
 "To protect your privacy, SimpleX uses separate IDs for each of your contacts." = "Pro ochranu soukromí namísto ID uživatelů používaných všemi ostatními platformami má SimpleX identifikátory pro fronty zpráv, oddělené pro každý z vašich kontaktů.";
@@ -3471,7 +3471,7 @@ server test failure */
 "Use server" = "Použít server";
 
 /* No comment provided by engineer. */
-"Use SimpleX Chat servers?" = "Používat servery SimpleX Chat?";
+"Use SimpleX Chat servers?" = "Používat servery Têkilî?";
 
 /* No comment provided by engineer. */
 "Using SimpleX Chat servers." = "Používat servery SimpleX Chat.";
@@ -3642,7 +3642,7 @@ server test failure */
 "You can start chat via app Settings / Database or by restarting the app" = "Chat můžete zahájit prostřednictvím aplikace Nastavení / Databáze nebo restartováním aplikace";
 
 /* No comment provided by engineer. */
-"You can turn on SimpleX Lock via Settings." = "Zámek SimpleX můžete zapnout v Nastavení.";
+"You can turn on SimpleX Lock via Settings." = "Zámek Têkilî můžete zapnout v Nastavení.";
 
 /* No comment provided by engineer. */
 "You can use markdown to format messages:" = "K formátování zpráv můžete použít markdown:";
@@ -3789,5 +3789,5 @@ server test failure */
 "Your settings" = "Vaše nastavení";
 
 /* No comment provided by engineer. */
-"Your SimpleX address" = "Vaše SimpleX adresa";
+"Your SimpleX address" = "Vaše Têkilî adresa";
 
