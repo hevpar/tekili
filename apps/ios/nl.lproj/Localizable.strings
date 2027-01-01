@@ -7096,3 +7096,37 @@ server test failure */
 "via %@" = "via %1$@";
 "⚠️ Signature verification failed: %@." = "⚠️ Handtekeningcontrole mislukt: %1$@.";
 "kilim.notifications.background" = "Als de app gesloten is, hangt de ontvangst van berichten af van wanneer iOS achtergrondactiviteit toestaat.";
+
+/* Additional cross-platform localizations */
+"%02d hrs %02d min %02d sec" = "%1$02d uur %2$02d min %3$02d sec";
+"Add address to your profile, so that your SimpleX contacts can share it with other people. Profile update will be sent to your SimpleX contacts." = "Voeg een adres toe aan uw profiel, zodat uw contacten het met andere mensen kunnen delen. Profiel update wordt naar uw contacten verzonden.";
+"Bio" = "Over mij:";
+"Channel will be deleted for all subscribers - this cannot be undone!" = "Het kanaal wordt voor alle abonnees verwijderd: dit kan niet ongedaan worden gemaakt!";
+"Enter profile name..." = "Voer profielnaam in…";
+"Error connecting to the server used to receive messages from this connection: %@" = "Er wordt geprobeerd verbinding te maken met de server die wordt gebruikt om berichten van dit contact te ontvangen (fout: %1$@).";
+"Follow SimpleX Network News" = "Volg het nieuws van het Têkilî-netwerk";
+"Profile update will be sent to your SimpleX contacts." = "Profiel update wordt naar uw contacten verzonden.";
+"Share address with SimpleX contacts?" = "Adres delen met contacten?";
+"Share channel" = "Kanaal delen…";
+"Share with SimpleX contacts" = "Delen met contacten";
+"Short description" = "Korte beschrijving:";
+"SimpleX public names (BETA)" = "Openbare Têkilî-namen (BETA)";
+"SimpleX relay address" = "Têkilî-relayadres";
+"Subscriber will be removed from channel - this cannot be undone!" = "De abonnee wordt uit het kanaal verwijderd: dit kan niet ongedaan worden gemaakt!";
+"Subscribers can send SimpleX links." = "Abonnees kunnen Têkilî-links versturen.";
+"To make SimpleX Network last." = "Om het Têkilî-netwerk te laten voortbestaan.";
+"Upgrade your address" = "Werk uw adres bij";
+"You were born without an account" = "U bent zonder account geboren.";
+"group" = "Groep";
+"link" = "Link";
+"Bêtêl push-to-talk is not yet available on iOS." = "De portofoonfunctie van Bêtêl is nog niet beschikbaar op iOS.";
+"WebRTC voice and video calls are unavailable because their connections cannot be routed through Têkilî's embedded Tor transport." = "Spraak- en video-oproepen via WebRTC zijn niet beschikbaar omdat hun verbindingen niet via de ingebouwde Tor-verbinding van Têkilî kunnen lopen.";
+"Add" = "Toevoegen";
+"Don't save" = "Niet opslaan";
+"Channel display name" = "Weergavenaam van kanaal";
+"Channel full name (optional)" = "Volledige kanaalnaam (optioneel)";
+"Channel image" = "Kanaalafbeelding";
+"Channel profile" = "Kanaalprofiel";
+"Enter channel name…" = "Voer de kanaalnaam in…";
+"Empty message!" = "Het bericht is leeg!";
+"Connection blocked: %@" = "Verbinding geblokkeerd: %@";

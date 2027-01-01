@@ -8087,3 +8087,5 @@ alert title */
 "tekili_channel_new" = "Neuer Kanal";
 "tekili_channel_reader_hint" = "Hier kannst du nur lesen.";
 "kilim.notifications.background" = "Ist die App geschlossen, hängt der Empfang davon ab, wann iOS Hintergrundarbeit erlaubt.";
+"Bêtêl push-to-talk is not yet available on iOS." = "Bêtêl-Sprechfunk ist unter iOS noch nicht verfügbar.";
+"WebRTC voice and video calls are unavailable because their connections cannot be routed through Têkilî's embedded Tor transport." = "Sprach- und Videoanrufe über WebRTC sind nicht verfügbar, weil ihre Verbindungen nicht über das in Têkilî integrierte Tor geleitet werden können.";

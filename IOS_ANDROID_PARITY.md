@@ -32,20 +32,28 @@ Ana uygulamanın Xcode kaynakları `ku ckb de en el fr it nl ca sv` dillerini i�
 
 | Dil | Eksik açık karşılık |
 |---|---:|
-| ku | 587 |
-| ckb | 580 |
+| ku | 410 |
+| ckb | 405 |
 | de | 0 |
 | en | kaynak dili |
-| el | 579 |
+| el | 415 |
 | fr | 0 |
 | it | 0 |
-| nl | 86 |
-| ca | 609 |
-| sv | 583 |
+| nl | 56 |
+| ca | 438 |
+| sv | 411 |
+
+İki sayı anahtarı için on dilde tekil ve diğer çoğul biçimleri Xcode kaynaklarına eklendi. Sesli arama kısıtlaması ve Bêtêl'in kullanılamadığı uyarısı on tabloda da açıkça bulunur. Tablodaki eksik sayıları önceki İngilizce envanterine göre hesaplanmıştır.
+
+## Bêtêl davetinin sınırı ve cihaz kanıtı
+
+Android `TekiliFunk.start` ilk daveti `CallType(Audio, CallCapabilities(encryption=false))` ile gönderir. `Call.hs` içindeki `CallType` yalnızca `media` ve `capabilities` taşır. Bu ikili sıradan sesli çağrıda da geçerlidir. Çağrı kimliği kişiyi ve oturumu ilişkilendirebilir ancak protokol türünü bildirmez. İlk `tekili-funk:1` işareti davet kabul edildikten sonra teklifte görünür. Mevcut Android ile ilk daveti güvenle sınıflandırmak için iki uçta da kabulden önce doğrulanabilen bir protokol işareti gerekir. iOS çağrı filtresinde istisna açılmadı.
+
+Pixel 9a, fiziksel cihazdaki `c2.android.amrwb.encoder` ve `c2.android.amrwb.decoder` ile bir saniyelik sentetik sinyali işledi. 16 kHz mono, 15.850 bit/s, 50 çerçeve, 32.000 bayt çözülmüş PCM ve 440 Hz ölçüldü. Kaydedilen kodlanmış test vektörü `apps/ios/Tests iOS/pixel9a-440hz.amrwb` dosyasındadır. SHA-256 değeri `6507ac193bb03ae7b45d6c75cc73e17c1c0650488f5841ea49021d6a49cbd27e`. iOS XCTest bu veriyi çözmeyi, aynı tonu kodlamayı ve bozuk çerçevelerin reddini sınar. Test kodu yalnızca test hedefine bağlıdır. Gerçek iPhone sonucu, mikrofon yaşam döngüsü, iki cihazlı konuşma ve Tor kesintisi ağ kaydı beklenmektedir.
 
 ## Cihaz ve ağ kanıtı
 
-Windows Apple USB servisi bu incelemede sıfır cihaz döndürdü. ADB cihaz listesi boştu. Eski IPA'nın SHA-256 değeri tekrar okundu ve `7e8641db049fa76178593a4b45b909e4bc1f0c9b2bd37724c7bafdebd2c40551` ile eşleşti.
+Windows Apple USB servisi bu incelemede sıfır cihaz döndürdü. Pixel 9a üzerinde yukarıdaki çevrimdışı ses deneyi gerçekleştirildi. Eski IPA'nın SHA-256 değeri tekrar okundu ve `7e8641db049fa76178593a4b45b909e4bc1f0c9b2bd37724c7bafdebd2c40551` ile eşleşti.
 
 Bildirim sunucusu yetkisi kişisel profilden doğrulanmalıdır. Apple arka plan bildirimlerinin zamanında teslimini garanti etmez. [Apple yetki tablosu](https://developer.apple.com/help/account/reference/supported-capabilities-ios/) · [Arka plan teslimi](https://developer.apple.com/documentation/usernotifications/pushing-background-updates-to-your-app)
 

@@ -1774,9 +1774,10 @@ struct ComposeView: View {
                     }
                     if forwardedItems.count != chatItems.count {
                         showAlert(
-                            String.localizedStringWithFormat(
-                                NSLocalizedString("%d messages not forwarded", comment: "alert title"),
-                                forwardedItems.count - chatItems.count
+                            String(
+                                format: NSLocalizedString("%d messages not forwarded", comment: "alert title"),
+                                locale: Locale(identifier: TekiliLanguage.current),
+                                arguments: [Int32(clamping: forwardedItems.count - chatItems.count)]
                             ),
                             message: NSLocalizedString("Messages were deleted after you selected them.", comment: "alert message")
                         )
