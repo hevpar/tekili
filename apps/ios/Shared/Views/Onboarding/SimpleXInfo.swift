@@ -14,34 +14,39 @@ struct SimpleXInfo: View {
     @EnvironmentObject var m: ChatModel
     @EnvironmentObject var theme: AppTheme
     @State private var createProfileNavLinkActive = false
+    @Environment(\.colorScheme) private var colorScheme
     var onboarding: Bool
 
     var body: some View {
-        ScrollView {
-            VStack(spacing: 18) {
-                KilimWelcome()
-                Text("kilim.welcome").font(.title2.bold()).multilineTextAlignment(.center)
-                Text("kilim.start").font(.body).multilineTextAlignment(.center)
-                    .foregroundColor(theme.colors.secondary)
-
-                if onboarding {
-                    Spacer(minLength: 0)
-
-                    createFirstProfileButton()
-                        .padding(.vertical, 10)
-
-                    Button {
-                        UIApplication.shared.open(appSettingsURL)
-                    } label: {
-                        Label("Language", systemImage: "globe")
+        let dark = colorScheme == .dark
+        GeometryReader { geo in
+            ScrollView {
+                VStack(spacing: 14) {
+                    KilimWelcome()
+                        .frame(maxWidth: 520)
+                    if onboarding {
+                        createFirstProfileButton()
+                        Button {
+                            UIApplication.shared.open(appSettingsURL)
+                        } label: {
+                            Label {
+                                Text(verbatim: Locale.current.localizedString(forIdentifier: Bundle.main.preferredLocalizations.first ?? "ku") ?? "Language")
+                            } icon: { Image(systemName: "globe") }
+                            .frame(minHeight: 44).padding(.horizontal, 16)
+                            .background(theme.colors.secondary.opacity(0.10), in: Capsule())
+                        }
+                        .accessibilityLabel("Language")
+                        KilimTorStatus().padding(10).background(Kilim.night, in: Capsule())
                     }
-                    KilimTorStatus().padding(10).background(Kilim.night, in: Capsule())
                 }
+                .padding(.horizontal, 18).padding(.vertical, 14)
+                .frame(maxWidth: .infinity, minHeight: geo.size.height)
             }
-            .padding(.horizontal, 25)
-            .padding(.top, 28)
-            .padding(.bottom, 20)
-            .frame(maxWidth: .infinity)
+            .background {
+                KilimField(background: dark ? Color(0xFF0B1A15) : Color(0xFFF4EFE3),
+                           ink: dark ? .white.opacity(0.09) : Kilim.ink.opacity(0.06))
+                    .ignoresSafeArea()
+            }
             .sheet(isPresented: Binding(
                 get: { m.migrationState != nil && !createProfileNavLinkActive },
                 set: { _ in
@@ -69,9 +74,12 @@ struct SimpleXInfo: View {
             Button {
                 createProfileNavLinkActive = true
             } label: {
-                Text("Get started")
+                Text("Get started").font(.headline)
+                    .frame(maxWidth: 520, minHeight: 54)
+                    .foregroundColor(colorScheme == .dark ? Kilim.ink : .white)
+                    .background(colorScheme == .dark ? Kilim.green : Kilim.deep, in: Capsule())
             }
-            .buttonStyle(OnboardingButtonStyle(isDisabled: false))
+            .buttonStyle(.plain)
 
             NavigationLink(isActive: $createProfileNavLinkActive) {
                 CreateFirstProfile()

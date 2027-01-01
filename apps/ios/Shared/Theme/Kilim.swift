@@ -182,38 +182,34 @@ struct KilimTorStatus: View {
 
 struct KilimIntro: View {
     let waiting: Bool
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var visible = false
-
     var body: some View {
-        ScrollView {
-            VStack(spacing: 22) {
-                KilimEmblem(outer: Kilim.paper).frame(width: 80, height: 80)
-                Image("tekili_logo_karte").resizable().scaledToFit()
-                    .frame(maxWidth: 260).accessibilityLabel("Têkilî")
-                Text("kilim.tagline").font(.title3.weight(.semibold))
-                KilimBand(color: waiting ? Kilim.gold : Kilim.red)
-                if waiting { ProgressView().tint(Kilim.gold) }
-                KilimTorStatus()
-                Text(waiting ? "Chat will start after Tor connects." :
-                     "Network access is blocked. Close and reopen Têkilî to try again.")
-                    .font(.body)
+        GeometryReader { geo in
+            ScrollView {
+                VStack(spacing: 0) {
+                    KilimWelcome(fullBleed: true)
+                        .frame(maxWidth: 520, minHeight: max(0, geo.size.height - 110))
+                    VStack(spacing: 8) {
+                        if waiting {
+                            ProgressView().progressViewStyle(.linear).tint(Kilim.gold)
+                                .frame(width: 160)
+                        }
+                        KilimTorStatus()
+                        if !waiting {
+                            Text("Network access is blocked. Close and reopen Têkilî to try again.")
+                                .font(.footnote).foregroundColor(.white)
+                        }
+                    }.padding(.horizontal, 24).padding(.bottom, 32)
+                }
+                .frame(maxWidth: .infinity, minHeight: geo.size.height)
+                .multilineTextAlignment(.center)
             }
-            .foregroundColor(.white)
-            .multilineTextAlignment(.center)
-            .padding(32)
-            .frame(maxWidth: .infinity)
-            .opacity(visible || reduceMotion ? 1 : 0)
         }
         .background(Kilim.gradient.ignoresSafeArea())
-        .onAppear {
-            if reduceMotion { visible = true }
-            else { withAnimation(.easeOut(duration: 0.35)) { visible = true } }
-        }
     }
 }
 
 struct KilimWelcome: View {
+    var fullBleed = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var raised = false
 
@@ -225,15 +221,16 @@ struct KilimWelcome: View {
             (Text(verbatim: "Nermalava ") + Text(verbatim: "azad").foregroundColor(Kilim.gold)
                 + Text(verbatim: ", bi zimanê me."))
                 .font(.title2.weight(.semibold))
-            HStack(spacing: 20) {
-                ForEach(["github", "onion", "fdroid"], id: \.self) { mark in
-                    Image("zeichen_" + mark).resizable().scaledToFit().frame(width: 26, height: 26)
-                }
+            HStack(spacing: 30) {
+                place("github", name: "GitHub")
+                place("onion", name: "Onion")
+                place("fdroid", name: "F-Droid")
             }
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel("GitHub, Onion, F-Droid")
-            KilimBand(height: 7)
-            Text("kilim.credit").font(.footnote)
+            LinearGradient(colors: [.clear, Kilim.gold, .clear], startPoint: .leading, endPoint: .trailing)
+                .frame(width: 120, height: 2)
+            Text(verbatim: "Ji aliyên ciwanên komûnalîst hatiye pêşxistin")
+                .font(.subheadline.weight(.semibold))
+                .foregroundColor(Color(0xFFFFE08A))
             Image("hevpar_wortmarke_dunkel").resizable().scaledToFit()
                 .frame(height: 52).accessibilityLabel("Hevpar")
         }
@@ -241,12 +238,22 @@ struct KilimWelcome: View {
         .multilineTextAlignment(.center)
         .frame(maxWidth: .infinity)
         .padding(24)
-        .background(Kilim.gradient, in: RoundedRectangle(cornerRadius: 28))
+        .background {
+            if !fullBleed { RoundedRectangle(cornerRadius: 28).fill(Kilim.gradient) }
+        }
         .onAppear {
             if reduceMotion { raised = true }
             else { withAnimation(.easeOut(duration: 0.6)) { raised = true } }
         }
     }
+    private func place(_ asset: String, name: String) -> some View {
+        VStack(spacing: 7) {
+            Image("zeichen_" + asset).resizable().scaledToFit().frame(width: 30, height: 30)
+                .accessibilityHidden(true)
+            Text(verbatim: name).font(.caption.weight(.semibold))
+        }
+    }
+
 }
 
 struct KilimIllustration: View {
