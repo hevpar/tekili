@@ -19,20 +19,8 @@ struct ChatHelp: View {
 
     func chatHelp() -> some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text("Thank you for installing SimpleX Chat!")
-
-            VStack(alignment: .leading, spacing: 0) {
-                Text("To ask any questions and to receive updates:")
-                Button("connect to SimpleX Chat developers.") {
-                    dismissSettingsSheet()
-                    DispatchQueue.main.async {
-                        // simplexTeamURL targets this same app; route to the in-app connect flow
-                        // (UIApplication.shared.open is dropped for self-owned URLs in the foreground)
-                        ChatModel.shared.appOpenUrl = simplexTeamURL
-                    }
-                }
-                .padding(.top, 2)
-            }
+            KilimEmblem().frame(width: 64, height: 64)
+            Text("tekili_no_number")
 
             VStack(alignment: .leading, spacing: 10) {
                 Text("To make a new connection")
@@ -45,9 +33,9 @@ struct ChatHelp: View {
                     Text("above, then choose:")
                 }
 
-                Text("**Create 1-time link**: to create and share a new invitation link.")
-                Text("**Scan / Paste link**: to connect via a link you received.")
-                Text("**Create group**: to create a new group.")
+                Text("tekili_plus_invite_desc")
+                Text("tekili_new_join_desc")
+                Text("tekili_plus_group_desc")
             }
             .padding(.top, 24)
 

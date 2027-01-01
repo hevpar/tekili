@@ -77,3 +77,11 @@
 "Use SimpleX Chat servers?" = "Use Têkilî servers?";
 "You can turn on SimpleX Lock via Settings." = "You can turn on Têkilî Lock via Settings.";
 "Your SimpleX address" = "Your Têkilî address";
+"tekili_plus_invite_desc" = "Send a link with WhatsApp, Signal, SMS or any other app.";
+"tekili_new_join_desc" = "Paste the link or scan the QR code";
+"tekili_plus_group_desc" = "Everyone can write.";
+"tekili_plus_more" = "More";
+"tekili_steps_title" = "First steps %1$d/%2$d";
+"tekili_steps_hide" = "Hide";
+"tekili_steps_message" = "Send your first message";
+"tekili_steps_photo" = "Set a profile picture";

@@ -8039,3 +8039,11 @@ alert title */
 "tekili_tour_done" = "Compris";
 "tekili_tour_again" = "Revoir la courte visite";
 "tekili_invite_share_text2" = "Je suis maintenant sur Têkilî.\n1. Télécharge l\\'app : %1$@\n2. Puis touche ce lien : %2$@";
+"tekili_plus_invite_desc" = "Envoyez un lien par WhatsApp, Signal, SMS ou une autre app.";
+"tekili_new_join_desc" = "Collez le lien ou scannez le code QR";
+"tekili_plus_group_desc" = "Tout le monde peut écrire.";
+"tekili_plus_more" = "Plus";
+"tekili_steps_title" = "Premiers pas %1$d/%2$d";
+"tekili_steps_hide" = "Masquer";
+"tekili_steps_message" = "Envoyer votre premier message";
+"tekili_steps_photo" = "Choisir une photo de profil";

@@ -34,6 +34,7 @@ private var indent: CGFloat = 36
 struct NewChatSheet: View {
     @EnvironmentObject var theme: AppTheme
     @EnvironmentObject var chatModel: ChatModel
+    @State private var more = false
     @State private var searchMode = false
     @FocusState var searchFocussed: Bool
     @State private var searchText = ""
@@ -81,44 +82,19 @@ struct NewChatSheet: View {
 
     private func viewBody(_ showArchive: Bool) -> some View {
         List {
-            VStack(spacing: 12) {
-                ContactsListSearchBar(
-                    searchMode: $searchMode,
-                    searchFocussed: $searchFocussed,
-                    searchText: $searchText,
-                    searchShowingSimplexLink: $searchShowingSimplexLink,
-                    searchChatFilteredBySimplexLink: $searchChatFilteredBySimplexLink,
-                    connectNameCandidate: $connectNameCandidate
-                )
-                .frame(maxWidth: .infinity)
-                if let candidate = connectNameCandidate {
-                    ConnectByNameRow(
-                        name: candidate,
-                        searchText: $searchText,
-                        connectNameCandidate: $connectNameCandidate,
-                        searchFocussed: $searchFocussed,
-                        dismiss: true
-                    )
-                }
-            }
-            .listRowSeparator(.hidden)
-            .listRowBackground(Color.clear)
-            .listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0))
-
-            if (searchText.isEmpty) {
+            if searchText.isEmpty {
                 Section {
-                    HStack {
-                        KilimEmblem().frame(width: 36, height: 36)
-                        KilimBand()
+                    Text("tekili_no_number").foregroundColor(theme.colors.secondary)
+                    choice("tekili_start_invite", "tekili_plus_invite_desc", icon: "person.badge.plus", filled: true) {
+                        isLargeSheet = true
+                        allowSmallSheet = false
+                        isAddContactActive = true
                     }
-                    .listRowBackground(Color.clear)
-                    .listRowSeparator(.hidden)
-                }
-                Section {
-                    KilimInviteButtons(
-                        invite: { isLargeSheet = true; allowSmallSheet = false; isAddContactActive = true },
-                        accept: { isLargeSheet = true; allowSmallSheet = false; isScanPasteLinkActive = true }
-                    )
+                    choice("tekili_start_have_invitation", "tekili_new_join_desc", icon: "qrcode.viewfinder", filled: false) {
+                        isLargeSheet = true
+                        allowSmallSheet = false
+                        isScanPasteLinkActive = true
+                    }
                     .background(
                         Group {
                             NavigationLink(isActive: $isAddContactActive) {
@@ -129,45 +105,94 @@ struct NewChatSheet: View {
                             } label: { EmptyView() }
                         }.hidden()
                     )
-                    NavigationLink {
-                        AddGroupView()
-                            .navigationTitle("Create group")
-                            .modifier(ThemedBackground(grouped: true))
-                            .navigationBarTitleDisplayMode(.large)
+                    Button {
+                        more.toggle()
+                        if more { isLargeSheet = true }
                     } label: {
-                        Label { Text("Create group") } icon: { KilimDiamond(icon: "person.2.circle.fill") }
-                    }
-                    NavigationLink {
-                        AddChannelView()
-                            .navigationTitle("Create public channel")
-                            .modifier(ThemedBackground(grouped: true))
-                            .navigationBarTitleDisplayMode(.large)
-                    } label: {
-                        Label { Text("Create public channel") } icon: { KilimDiamond(icon: "antenna.radiowaves.left.and.right") }
+                        HStack {
+                            Text("tekili_plus_more").fontWeight(.semibold)
+                            Spacer()
+                            Image(systemName: more ? "chevron.up" : "chevron.down")
+                        }.frame(minHeight: 44)
                     }
                 }
-                
-                if (showArchive) {
+                .listRowBackground(Color.clear)
+                .listRowSeparator(.hidden)
+            }
+
+            if more {
+                if searchText.isEmpty {
                     Section {
                         NavigationLink {
-                            DeletedChats()
+                            AddGroupView()
+                                .navigationTitle("Create group")
+                                .modifier(ThemedBackground(grouped: true))
+                                .navigationBarTitleDisplayMode(.large)
                         } label: {
-                            newChatActionButton("archivebox", color: theme.colors.secondary) { Text("Archived contacts") }
+                            Label { Text("Create group") } icon: { KilimDiamond(icon: "person.2.circle.fill") }
+                        }
+                        NavigationLink {
+                            AddChannelView()
+                                .navigationTitle("Create public channel")
+                                .modifier(ThemedBackground(grouped: true))
+                                .navigationBarTitleDisplayMode(.large)
+                        } label: {
+                            Label { Text("Create public channel") } icon: { KilimDiamond(icon: "antenna.radiowaves.left.and.right") }
+                        }
+                        if let user = chatModel.currentUser {
+                            NavigationLink {
+                                UserAddressView(shareViaProfile: user.addressShared)
+                                    .modifier(ThemedBackground(grouped: true))
+                            } label: {
+                                Label("Your address", systemImage: "qrcode")
+                            }
+                        }
+                    }
+
+                    if (showArchive) {
+                        Section {
+                            NavigationLink {
+                                DeletedChats()
+                            } label: {
+                                newChatActionButton("archivebox", color: theme.colors.secondary) { Text("Archived contacts") }
+                            }
                         }
                     }
                 }
+                VStack(spacing: 12) {
+                    ContactsListSearchBar(
+                        searchMode: $searchMode,
+                        searchFocussed: $searchFocussed,
+                        searchText: $searchText,
+                        searchShowingSimplexLink: $searchShowingSimplexLink,
+                        searchChatFilteredBySimplexLink: $searchChatFilteredBySimplexLink,
+                        connectNameCandidate: $connectNameCandidate
+                    )
+                    .frame(maxWidth: .infinity)
+                    if let candidate = connectNameCandidate {
+                        ConnectByNameRow(
+                            name: candidate,
+                            searchText: $searchText,
+                            connectNameCandidate: $connectNameCandidate,
+                            searchFocussed: $searchFocussed,
+                            dismiss: true
+                        )
+                    }
+                }
+                .listRowSeparator(.hidden)
+                .listRowBackground(Color.clear)
+                .listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0))
+                ContactsList(
+                    chatPredicate: contactListChatPredicate,
+                    searchMode: $searchMode,
+                    searchText: $searchText,
+                    header: "Your Contacts",
+                    searchFocussed: $searchFocussed,
+                    searchShowingSimplexLink: $searchShowingSimplexLink,
+                    searchChatFilteredBySimplexLink: $searchChatFilteredBySimplexLink,
+                    showDeletedChatIcon: true
+                )
             }
-            
-            ContactsList(
-                chatPredicate: contactListChatPredicate,
-                searchMode: $searchMode,
-                searchText: $searchText,
-                header: "Your Contacts",
-                searchFocussed: $searchFocussed,
-                searchShowingSimplexLink: $searchShowingSimplexLink,
-                searchChatFilteredBySimplexLink: $searchChatFilteredBySimplexLink,
-                showDeletedChatIcon: true
-            )
         }
     }
 
@@ -179,20 +204,24 @@ struct NewChatSheet: View {
         }
     }
 
-    /// Extends label's tap area to match `.insetGrouped` list row insets
-    private func navigateOnTap<L: View>(_ label: L, setActive: @escaping () -> Void) -> some View {
-        label
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.leading, 16).padding(.vertical, 8).padding(.trailing, 32)
-            .contentShape(Rectangle())
-            .onTapGesture {
-                isLargeSheet = true
-                DispatchQueue.main.async {
-                    allowSmallSheet = false
-                    setActive()
+    private func choice(_ title: LocalizedStringKey, _ detail: LocalizedStringKey, icon: String, filled: Bool, action: @escaping () -> Void) -> some View {
+        let color: Color = filled ? .white : theme.colors.primary
+        return Button(action: action) {
+            HStack(spacing: 14) {
+                Image(systemName: icon)
+                    .frame(width: 44, height: 44).background(color.opacity(0.14), in: Circle())
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(title).font(.headline)
+                    Text(detail).font(.subheadline)
+                        .foregroundColor(filled ? .white.opacity(0.88) : theme.colors.secondary)
                 }
+                Spacer(minLength: 0)
             }
-            .padding(.leading, -16).padding(.vertical, -8).padding(.trailing, -32)
+            .foregroundColor(color).padding(.horizontal, 18).padding(.vertical, 12)
+            .frame(maxWidth: .infinity, minHeight: 76)
+            .background(filled ? Kilim.deep : Color.clear, in: RoundedRectangle(cornerRadius: 22))
+            .overlay(RoundedRectangle(cornerRadius: 22).strokeBorder(filled ? .clear : color, lineWidth: 1.5))
+        }.buttonStyle(.plain)
     }
 
     func newChatActionButton<Content : View>(_ icon: String, color: Color/* = .secondary*/, content: @escaping () -> Content) -> some View {
@@ -463,6 +492,7 @@ struct ContactsListSearchBar: View {
 
 
 struct DeletedChats: View {
+    @State private var more = false
     @State private var searchMode = false
     @FocusState var searchFocussed: Bool
     @State private var searchText = ""

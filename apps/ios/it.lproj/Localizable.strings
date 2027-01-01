@@ -8072,3 +8072,11 @@ alert title */
 "tekili_tour_done" = "Ho capito";
 "tekili_tour_again" = "Mostra di nuovo il breve giro";
 "tekili_invite_share_text2" = "Ora sono su Têkilî.\n1. Scarica l\\'app: %1$@\n2. Poi tocca questo link: %2$@";
+"tekili_plus_invite_desc" = "Invia un link con WhatsApp, Signal, SMS o un\\'altra app.";
+"tekili_new_join_desc" = "Incolla il link o scansiona il codice QR";
+"tekili_plus_group_desc" = "Tutti possono scrivere.";
+"tekili_plus_more" = "Altro";
+"tekili_steps_title" = "Primi passi %1$d/%2$d";
+"tekili_steps_hide" = "Nascondi";
+"tekili_steps_message" = "Invia il tuo primo messaggio";
+"tekili_steps_photo" = "Imposta una foto profilo";

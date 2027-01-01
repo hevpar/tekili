@@ -6687,3 +6687,11 @@ server test failure */
 "tekili_tour_done" = "Begrepen";
 "tekili_tour_again" = "De korte rondleiding opnieuw tonen";
 "tekili_invite_share_text2" = "Ik zit nu op Têkilî.\n1. Download de app: %1$@\n2. Tik daarna op deze link: %2$@";
+"tekili_plus_invite_desc" = "Stuur een link via WhatsApp, Signal, sms of een andere app.";
+"tekili_new_join_desc" = "Plak de link of scan de QR-code";
+"tekili_plus_group_desc" = "Iedereen kan schrijven.";
+"tekili_plus_more" = "Meer";
+"tekili_steps_title" = "Eerste stappen %1$d/%2$d";
+"tekili_steps_hide" = "Verbergen";
+"tekili_steps_message" = "Uw eerste bericht sturen";
+"tekili_steps_photo" = "Een profielfoto instellen";

@@ -178,8 +178,8 @@ struct ChatListView: View {
     @State private var viewOnScreen = true
 
     @AppStorage(GROUP_DEFAULT_ONE_HAND_UI, store: groupDefaults) private var oneHandUI = true
-    @AppStorage(DEFAULT_ONE_HAND_UI_CARD_SHOWN) private var oneHandUICardShown = false
-    @AppStorage(DEFAULT_ADDRESS_CREATION_CARD_SHOWN) private var addressCreationCardShown = false
+    @AppStorage("tekiliFirstStepsHidden") private var stepsHidden = false
+    @State private var inviteFromSteps = false
     @AppStorage(DEFAULT_TOOLBAR_MATERIAL) private var toolbarMaterial = ToolbarMaterial.defaultMaterial
     @State private var showBadgesSheet = false
     
@@ -220,6 +220,12 @@ struct ChatListView: View {
         .task {
             try? await Task.sleep(nanoseconds: 650_000_000)
             if !Task.isCancelled { tourReady = true }
+        }
+        .appSheet(isPresented: $inviteFromSteps) {
+            NavigationView {
+                NewChatView(selection: .invite, onboarding: true, shareWhenReady: true)
+                    .modifier(ThemedBackground(grouped: true))
+            }
         }
         .appSheet(isPresented: $showSupport) {
             NavigationView { KilimSupportView().modifier(ThemedBackground(grouped: true)) }
@@ -485,6 +491,60 @@ struct ChatListView: View {
         }
     }
 
+    @ViewBuilder private var firstSteps: some View {
+        let target = chatModel.chats.first { chat in
+            guard let contact = chat.chatInfo.contact else { return false }
+            return !contact.isContactCard && !contact.chatDeleted && contact.ready
+        }
+        let invited = target != nil || chatModel.chats.contains {
+            if case .contactConnection = $0.chatInfo { return true }
+            return false
+        }
+        let sent = chatModel.chats.contains { chat in
+            chat.chatItems.contains { item in
+                switch item.chatDir {
+                case .directSnd, .groupSnd: return true
+                default: return false
+                }
+            }
+        }
+        let photo = chatModel.currentUser?.profile.image != nil
+        let count = [invited, sent, photo].filter { $0 }.count
+        if count < 3 {
+            VStack(alignment: .leading, spacing: 2) {
+                HStack {
+                    Text(verbatim: String(format: NSLocalizedString("tekili_steps_title", comment: "Completed steps"), count, 3))
+                        .font(.headline).accessibilityAddTraits(.isHeader)
+                    Spacer()
+                    Button { stepsHidden = true } label: { Image(systemName: "xmark").frame(width: 44, height: 44) }
+                        .accessibilityLabel(Text("tekili_steps_hide"))
+                }
+                step("tekili_start_invite", done: invited) { inviteFromSteps = true }
+                step("tekili_steps_message", done: sent) {
+                    if let target { ItemsModel.shared.loadOpenChat(target.chatInfo.id) }
+                    else { inviteFromSteps = true }
+                }
+                step("tekili_steps_photo", done: photo) { activeUserPickerSheet = .currentProfile }
+            }
+            .padding(.horizontal, 16).padding(.bottom, 8)
+            .background(theme.colors.primary.opacity(0.07), in: RoundedRectangle(cornerRadius: 20))
+            .buttonStyle(.plain)
+        }
+    }
+
+    private func step(_ text: LocalizedStringKey, done: Bool, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Label {
+                Text(text)
+            } icon: {
+                Image(systemName: done ? "checkmark.circle.fill" : "circle")
+                    .foregroundColor(done ? Kilim.green : theme.colors.secondary)
+            }.frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+        }
+        .disabled(done)
+        .accessibilityAddTraits(done ? .isSelected : [])
+    }
+
     private var chatListContent: some View {
         let cs = filteredChats()
         return ZStack {
@@ -519,10 +579,9 @@ struct ChatListView: View {
                         .padding(.top, oneHandUI ? 8 : 0)
                         .id("searchBar")
                     }
-                    if !oneHandUICardShown {
-                        OneHandUICard()
-                            .padding(.vertical, 6)
-                            .scaleEffect(x: 1, y: oneHandUI ? -1 : 1, anchor: .center)
+                    if !stepsHidden && !searchMode {
+                        firstSteps
+                            .scaleEffect(x: 1, y: oneHandUI ? -1 : 1)
                             .listRowSeparator(.hidden)
                             .listRowBackground(Color.clear)
                     }
@@ -578,13 +637,7 @@ struct ChatListView: View {
                             .disabled(chatModel.chatRunning != true || chatModel.deletedChats.contains(chat.chatInfo.id))
                         }
                     }
-                    if !addressCreationCardShown && hasConversations {
-                        ConnectBannerCard()
-                            .padding(.vertical, 6)
-                            .scaleEffect(x: 1, y: oneHandUI ? -1 : 1, anchor: .center)
-                            .listRowSeparator(.hidden)
-                            .listRowBackground(Color.clear)
-                    }
+
                 }
                 .listStyle(.plain)
                 .onChange(of: chatModel.chatId) { currentChatId in

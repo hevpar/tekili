@@ -7005,3 +7005,11 @@ alert title */
 "tekili_tour_done" = "Anladım";
 "tekili_tour_again" = "Kısa turu yeniden göster";
 "tekili_invite_share_text2" = "Têkilî’yi buradan edin: %@\nDavet bağlantım: %@";
+"tekili_plus_invite_desc" = "Paylaşmak için tek kullanımlık bir davet oluştur.";
+"tekili_new_join_desc" = "Aldığın daveti tara veya bağlantıyı yapıştır.";
+"tekili_plus_group_desc" = "Birlikte konuşmak için bir grup oluştur.";
+"tekili_plus_more" = "Daha fazla";
+"tekili_steps_title" = "İlk adımlar %1$d/%2$d";
+"tekili_steps_hide" = "İlk adımları gizle";
+"tekili_steps_message" = "İlk mesajını gönder";
+"tekili_steps_photo" = "Profil fotoğrafı ekle";

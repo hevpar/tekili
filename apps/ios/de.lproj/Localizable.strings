@@ -8039,3 +8039,11 @@ alert title */
 "tekili_tour_done" = "Verstanden";
 "tekili_tour_again" = "Kurzen Rundgang wieder zeigen";
 "tekili_invite_share_text2" = "Ich bin jetzt auf Têkilî.\n1. App laden: %1$@\n2. Dann diesen Link antippen: %2$@";
+"tekili_plus_invite_desc" = "Schick einen Link per WhatsApp, Signal, SMS oder einer anderen App.";
+"tekili_new_join_desc" = "Link einfügen oder QR-Code scannen";
+"tekili_plus_group_desc" = "Alle können schreiben.";
+"tekili_plus_more" = "Mehr";
+"tekili_steps_title" = "Erste Schritte %1$d/%2$d";
+"tekili_steps_hide" = "Ausblenden";
+"tekili_steps_message" = "Erste Nachricht senden";
+"tekili_steps_photo" = "Profilbild festlegen";

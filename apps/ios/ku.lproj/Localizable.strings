@@ -48,3 +48,11 @@
 "tekili_tour_done" = "Temam";
 "tekili_tour_again" = "Rêberiya kurt dîsa nîşan bide";
 "tekili_invite_share_text2" = "Ez niha li ser Têkilî me.\n1. Sepanê daxe: %1$@\n2. Paşê li vê lînkê bitikîne: %2$@";
+"tekili_plus_invite_desc" = "Lînkekê bi WhatsApp, Signal, SMS an sepaneke din bişîne.";
+"tekili_new_join_desc" = "Lînkê pêve bike an koda QR skan bike";
+"tekili_plus_group_desc" = "Her kes dikare binivîse.";
+"tekili_plus_more" = "Zêdetir";
+"tekili_steps_title" = "Gavên pêşîn %1$d/%2$d";
+"tekili_steps_hide" = "Veşêre";
+"tekili_steps_message" = "Peyama xwe ya pêşîn bişîne";
+"tekili_steps_photo" = "Wêneyekî profîlê deyne";
