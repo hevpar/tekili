@@ -214,7 +214,7 @@ struct NewChatView: View {
                         connLinkInvitation = connLink
                         contactConnection = pcc
                         if shareWhenReady {
-                            setInvitationUsed()
+                            invitationUsed = true
                             shareKilimInvitation(connLink.simplexChatUri(short: showShortLink))
                         }
                     }
