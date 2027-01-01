@@ -1,9 +1,10 @@
 name: Têkilî iOS device
 on:
   push:
-    branches: [ios-official-core-delivery]
+    branches: [ios-official-core-delivery, ios-tekili-kilim-ui]
     paths:
       - .github/workflows/tekili-ios-device.yml
+      - apps/ios/**
   workflow_dispatch:
 permissions:
   contents: read
@@ -15,6 +16,15 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
           persist-credentials: false
+      - name: Check Kil�m Swift sources and localization tables
+        if: github.ref == 'refs/heads/ios-tekili-kilim-ui'
+        run: |
+          set -euo pipefail
+          xcrun swiftc -parse apps/ios/Shared/Theme/Kilim.swift
+          plutil -lint apps/ios/SimpleX.xcodeproj/project.pbxproj
+          for lang in en ku tr; do
+            plutil -lint "apps/ios/$lang.lproj/Localizable.strings"
+          done
       - name: Build and verify IPA
         shell: bash
         env:
