@@ -1715,7 +1715,17 @@ enum NotificationsMode: String, Decodable, SelectableItem {
 
     var id: String { self.rawValue }
 
-    static var values: [NotificationsMode] = [.instant, .periodic, .off]
+    static let includesNotificationService: Bool = {
+        guard let directory = Bundle.main.builtInPlugInsURL,
+              let urls = try? FileManager.default.contentsOfDirectory(at: directory, includingPropertiesForKeys: nil)
+        else { return false }
+        return urls.contains { url in
+            let ext = Bundle(url: url)?.object(forInfoDictionaryKey: "NSExtension") as? [String: Any]
+            return ext?["NSExtensionPointIdentifier"] as? String == "com.apple.usernotifications.service"
+        }
+    }()
+
+    static var values: [NotificationsMode] { includesNotificationService ? [.instant, .periodic, .off] : [.off] }
 }
 
 struct RemoteCtrlInfo: Decodable {

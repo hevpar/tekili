@@ -20,7 +20,14 @@ struct NotificationsView: View {
 
     var body: some View {
         ZStack {
-            viewBody()
+            if NotificationsMode.includesNotificationService {
+                viewBody()
+            } else {
+                List {
+                    Label("No push server", systemImage: NotificationsMode.off.icon)
+                    Text("kilim.notifications.background")
+                }
+            }
             if testing {
                 ProgressView().scaleEffect(2)
             }

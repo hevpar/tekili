@@ -26,7 +26,7 @@ struct YourNetworkView: View {
     @Environment(\.colorScheme) var colorScheme: ColorScheme
     @State private var serverOperators: [ServerOperator] = []
     @State private var selectedOperatorIds = Set<Int64>()
-    @State private var notificationMode: NotificationsMode = .instant
+    @State private var notificationMode: NotificationsMode = NotificationsMode.includesNotificationService ? .instant : .off
     @State private var sheetItem: YourNetworkSheet? = nil
     @State private var nextStepNavLinkActive = false
     @State private var justOpened = true

@@ -85,3 +85,22 @@
 "tekili_steps_hide" = "Hide";
 "tekili_steps_message" = "Send your first message";
 "tekili_steps_photo" = "Set a profile picture";
+
+/* Têkilî – Android parity */
+"Chat will start after Tor connects." = "Chat will start after Tor connects.";
+"Connecting to Tor…" = "Connecting to Tor…";
+"Get started" = "Get started";
+"Language" = "Language";
+"Network access is blocked. Close and reopen Têkilî to try again." = "Network access is blocked. Close and reopen Têkilî to try again.";
+"Tor is unavailable" = "Tor is unavailable";
+"kilim.free_software" = "Free software in our language.";
+"language_system" = "System";
+"tekili_channel_create" = "Create channel";
+"tekili_channel_description" = "Description";
+"tekili_channel_full_title" = "Channel is full";
+"tekili_channel_limit_title" = "No more channels";
+"tekili_channel_limits_footer" = "Up to %1$d channels per profile, up to %2$d subscribers per channel.";
+"tekili_channel_name" = "Channel name";
+"tekili_channel_new" = "New channel";
+"tekili_channel_reader_hint" = "You can only read here.";
+"kilim.notifications.background" = "When the app is closed, message delivery depends on when iOS allows background activity.";

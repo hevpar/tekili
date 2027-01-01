@@ -193,6 +193,7 @@ struct KilimIntro: View {
                             ProgressView().progressViewStyle(.linear).tint(Kilim.gold)
                                 .frame(width: 160)
                         }
+                        KilimLanguagePicker().tint(.white)
                         KilimTorStatus()
                         if !waiting {
                             Text("Network access is blocked. Close and reopen Têkilî to try again.")
@@ -218,8 +219,7 @@ struct KilimWelcome: View {
             Image("tekili_logo_karte").resizable().scaledToFit()
                 .frame(maxWidth: 245).accessibilityLabel("Têkilî")
                 .offset(y: raised || reduceMotion ? 0 : 20)
-            (Text(verbatim: "Nermalava ") + Text(verbatim: "azad").foregroundColor(Kilim.gold)
-                + Text(verbatim: ", bi zimanê me."))
+            Text("kilim.free_software")
                 .font(.title2.weight(.semibold))
             HStack(spacing: 30) {
                 place("github", name: "GitHub")
@@ -228,7 +228,7 @@ struct KilimWelcome: View {
             }
             LinearGradient(colors: [.clear, Kilim.gold, .clear], startPoint: .leading, endPoint: .trailing)
                 .frame(width: 120, height: 2)
-            Text(verbatim: "Ji aliyên ciwanên komûnalîst hatiye pêşxistin")
+            Text("kilim.credit")
                 .font(.subheadline.weight(.semibold))
                 .foregroundColor(Color(0xFFFFE08A))
             Image("hevpar_wortmarke_dunkel").resizable().scaledToFit()

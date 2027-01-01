@@ -219,6 +219,7 @@
 		8C74C3E82C1B905B00039E77 /* ChatWallpaperTypes.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8C804B1D2C11F966007A63C8 /* ChatWallpaperTypes.swift */; };
 		8C74C3EA2C1B90AF00039E77 /* ThemeManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8C86EBE42C0DAE4F00E12243 /* ThemeManager.swift */; };
 		A7B81F6C08144994B632F132 /* Kilim.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7B81F6C08144994B632F131 /* Kilim.swift */; };
+		5A4938CF4099C9E1A82DF263 /* KilimLanguagePicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC3DDF373EC7CBFB273BAD59 /* KilimLanguagePicker.swift */; };
 		8C74C3EC2C1B92A900039E77 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8C74C3EB2C1B92A900039E77 /* Theme.swift */; };
 		8C74C3EE2C1B942300039E77 /* ChatWallpaper.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8C74C3ED2C1B942300039E77 /* ChatWallpaper.swift */; };
 		8C7D949A2B88952700B7B9E1 /* MigrateToDevice.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8C7D94992B88952700B7B9E1 /* MigrateToDevice.swift */; };
@@ -247,6 +248,7 @@
 		CE176F202C87014C00145DBC /* InvertedForegroundStyle.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE176F1F2C87014C00145DBC /* InvertedForegroundStyle.swift */; };
 		CE1EB0E42C459A660099D896 /* ShareAPI.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE1EB0E32C459A660099D896 /* ShareAPI.swift */; };
 		CE2AD9CE2C452A4D00E844E3 /* ChatUtils.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE2AD9CD2C452A4D00E844E3 /* ChatUtils.swift */; };
+		9C256D332DF967FAFF67CE9D /* TekiliLanguage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 389F67F21BE4DF6050B19C85 /* TekiliLanguage.swift */; };
 		CE3097FB2C4C0C9F00180898 /* ErrorAlert.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE3097FA2C4C0C9F00180898 /* ErrorAlert.swift */; };
 		CE38A29A2C3FCA54005ED185 /* ImageUtils.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5CBD2859295711D700EC2CF4 /* ImageUtils.swift */; };
 		CE38A29C2C3FCD72005ED185 /* SwiftyGif in Frameworks */ = {isa = PBXBuildFile; productRef = CE38A29B2C3FCD72005ED185 /* SwiftyGif */; };
@@ -625,6 +627,7 @@
 		8C01E9C02C8EFC33008A4B0A /* objc.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = objc.m; sourceTree = "<group>"; };
 		8C69FE7C2B8C7D2700267E38 /* AppSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppSettings.swift; sourceTree = "<group>"; };
 		A7B81F6C08144994B632F131 /* Kilim.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Kilim.swift; sourceTree = "<group>"; };
+		DC3DDF373EC7CBFB273BAD59 /* KilimLanguagePicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KilimLanguagePicker.swift; sourceTree = "<group>"; };
 		8C74C3EB2C1B92A900039E77 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
 		8C74C3ED2C1B942300039E77 /* ChatWallpaper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatWallpaper.swift; sourceTree = "<group>"; };
 		8C7D94992B88952700B7B9E1 /* MigrateToDevice.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MigrateToDevice.swift; sourceTree = "<group>"; };
@@ -654,6 +657,7 @@
 		CE176F1F2C87014C00145DBC /* InvertedForegroundStyle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InvertedForegroundStyle.swift; sourceTree = "<group>"; };
 		CE1EB0E32C459A660099D896 /* ShareAPI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShareAPI.swift; sourceTree = "<group>"; };
 		CE2AD9CD2C452A4D00E844E3 /* ChatUtils.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatUtils.swift; sourceTree = "<group>"; };
+		389F67F21BE4DF6050B19C85 /* TekiliLanguage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TekiliLanguage.swift; sourceTree = "<group>"; };
 		CE3097FA2C4C0C9F00180898 /* ErrorAlert.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ErrorAlert.swift; sourceTree = "<group>"; };
 		CE7548092C622630009579B7 /* SwipeLabel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SwipeLabel.swift; sourceTree = "<group>"; };
 		CE984D4A2C36C5D500E3AEFF /* ChatItemClipShape.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatItemClipShape.swift; sourceTree = "<group>"; };
@@ -740,6 +744,10 @@
 		E5DDBE6F2DC4217900A0EFF0 /* NSEAPITypes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NSEAPITypes.swift; sourceTree = "<group>"; };
 		E5E418002F83D2CA00252B9E /* OnboardingCards.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingCards.swift; sourceTree = "<group>"; };
 		E5E418032F83D2CA00252B9E /* ChannelWebAccessView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChannelWebAccessView.swift; sourceTree = "<group>"; };
+		4C1FD1EFBD817668FB152536 /* ckb */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ckb; path = ckb.lproj/Localizable.strings; sourceTree = "<group>"; };
+		A8ED9011F72014A6694A5265 /* el */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = el; path = el.lproj/Localizable.strings; sourceTree = "<group>"; };
+		F720FB93D1A8E80BAE39126E /* ca */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ca; path = ca.lproj/Localizable.strings; sourceTree = "<group>"; };
+		26D7C3C15244E0208788D82C /* sv */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = sv; path = sv.lproj/Localizable.strings; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -1141,6 +1149,7 @@
 				5CDCAD80281A7E2700503DA2 /* Notifications.swift */,
 				5CBD2859295711D700EC2CF4 /* ImageUtils.swift */,
 				CE2AD9CD2C452A4D00E844E3 /* ChatUtils.swift */,
+				389F67F21BE4DF6050B19C85 /* TekiliLanguage.swift */,
 				64DAE1502809D9F5000DA960 /* FileUtils.swift */,
 				5C9D81182AA7A4F1001D49FD /* CryptoFile.swift */,
 				5C00168028C4FE760094D739 /* KeyChain.swift */,
@@ -1285,6 +1294,7 @@
 			children = (
 				8C86EBE42C0DAE4F00E12243 /* ThemeManager.swift */,
 				A7B81F6C08144994B632F131 /* Kilim.swift */,
+				DC3DDF373EC7CBFB273BAD59 /* KilimLanguagePicker.swift */,
 				8C74C3EB2C1B92A900039E77 /* Theme.swift */,
 			);
 			path = Theme;
@@ -1516,6 +1526,10 @@
 			developmentRegion = en;
 			hasScannedForEncodings = 0;
 			knownRegions = (
+				ckb,
+				el,
+				ca,
+				sv,
 				en,
 				ru,
 				Base,
@@ -1671,6 +1685,7 @@
 				5C93293129239BED0090FFF9 /* ProtocolServerView.swift in Sources */,
 				5C9CC7AD28C55D7800BEF955 /* DatabaseEncryptionView.swift in Sources */,
 				A7B81F6C08144994B632F132 /* Kilim.swift in Sources */,
+				5A4938CF4099C9E1A82DF263 /* KilimLanguagePicker.swift in Sources */,
 				8C74C3EC2C1B92A900039E77 /* Theme.swift in Sources */,
 				5CE4407927ADB701007B033A /* EmojiItemView.swift in Sources */,
 				8C7D949A2B88952700B7B9E1 /* MigrateToDevice.swift in Sources */,
@@ -1904,6 +1919,7 @@
 				5CE2BA8D284533A300EC33A6 /* CallTypes.swift in Sources */,
 				8C74C3E82C1B905B00039E77 /* ChatWallpaperTypes.swift in Sources */,
 				CE2AD9CE2C452A4D00E844E3 /* ChatUtils.swift in Sources */,
+				9C256D332DF967FAFF67CE9D /* TekiliLanguage.swift in Sources */,
 				5CE2BA8E284533A300EC33A6 /* API.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -1965,22 +1981,10 @@
 		5CB0BA862826CB3A00B3292C /* InfoPlist.strings */ = {
 			isa = PBXVariantGroup;
 			children = (
-				5CB0BA872826CB3A00B3292C /* ru */,
 				5CE1330428E118CC00FFFD8C /* de */,
 				5CBD285829565D2600EC2CF4 /* fr */,
 				5CA85D0D297219EF0095AF72 /* it */,
 				5C84FE9429A2179C00D95B1A /* nl */,
-				5C8B41CC29AF44CF00888272 /* cs */,
-				5C65DAE729C771B9003CEE45 /* zh-Hans */,
-				5C65DAED29CB8908003CEE45 /* es */,
-				5C6D183329E93FBA00D430B3 /* pl */,
-				5CAC411B2A192DE800C331A2 /* ja */,
-				5CA3ED502A9422D1005D71E2 /* th */,
-				5C136D8F2AAB3D14006DE2FC /* fi */,
-				5C636F672AAB3D2400751C84 /* uk */,
-				5C5B67932ABAF56000DA9412 /* bg */,
-				5C245F3E2B501F13001CC39F /* tr */,
-				5C371E502BA9AB6400100AD3 /* hu */,
 				E5DCF9952C59067B007928CC /* en */,
 			);
 			name = InfoPlist.strings;
@@ -1989,24 +1993,16 @@
 		5CC2C0FA2809BF11000C35E3 /* Localizable.strings */ = {
 			isa = PBXVariantGroup;
 			children = (
-				5CC2C0FB2809BF11000C35E3 /* ru */,
 				6493D667280ED77F007A76FB /* en */,
 				5CB2085428DE647400D024EC /* de */,
 				5CBD285529565CAE00EC2CF4 /* fr */,
 				5CA85D0A297218AA0095AF72 /* it */,
 				5C84FE9129A216C800D95B1A /* nl */,
-				5C8B41C929AF41BC00888272 /* cs */,
-				5C65DAE429C77136003CEE45 /* zh-Hans */,
-				5C65DAEA29CB8867003CEE45 /* es */,
-				5CAB912529E93F9400F34A95 /* pl */,
-				5CAC41182A192D8400C331A2 /* ja */,
-				5CA3ED4D2A942170005D71E2 /* th */,
-				5CE6C7B32AAB1515007F345C /* fi */,
-				5CE6C7B42AAB1527007F345C /* uk */,
-				5C5B67912ABAF4B500DA9412 /* bg */,
 				A7B81F6C08144994B632F133 /* ku */,
-				5C245F3C2B501E98001CC39F /* tr */,
-				5C371E4E2BA9AAA200100AD3 /* hu */,
+				4C1FD1EFBD817668FB152536 /* ckb */,
+				A8ED9011F72014A6694A5265 /* el */,
+				F720FB93D1A8E80BAE39126E /* ca */,
+				26D7C3C15244E0208788D82C /* sv */,
 			);
 			name = Localizable.strings;
 			sourceTree = "<group>";
@@ -2014,22 +2010,10 @@
 		5CC2C0FD2809BF11000C35E3 /* SimpleX--iOS--InfoPlist.strings */ = {
 			isa = PBXVariantGroup;
 			children = (
-				5CC2C0FE2809BF11000C35E3 /* ru */,
 				5CE1330328E118CC00FFFD8C /* de */,
 				5CBD285729565D2600EC2CF4 /* fr */,
 				5CA85D0C297219EF0095AF72 /* it */,
 				5C84FE9329A2179C00D95B1A /* nl */,
-				5C8B41CB29AF44CF00888272 /* cs */,
-				5C65DAE629C771B9003CEE45 /* zh-Hans */,
-				5C65DAEC29CB8908003CEE45 /* es */,
-				5C6D183229E93FBA00D430B3 /* pl */,
-				5CAC411A2A192DE800C331A2 /* ja */,
-				5CA3ED4F2A9422D1005D71E2 /* th */,
-				5C136D8E2AAB3D14006DE2FC /* fi */,
-				5C636F662AAB3D2400751C84 /* uk */,
-				5C5B67922ABAF56000DA9412 /* bg */,
-				5C245F3D2B501F13001CC39F /* tr */,
-				5C371E4F2BA9AB6400100AD3 /* hu */,
 			);
 			name = "SimpleX--iOS--InfoPlist.strings";
 			sourceTree = "<group>";

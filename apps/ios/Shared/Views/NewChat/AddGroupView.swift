@@ -10,6 +10,7 @@ import SwiftUI
 import SimpleXChat
 
 struct AddGroupView: View {
+    var tekiliChannel = false
     @Environment(\.colorScheme) var colorScheme
     @EnvironmentObject var m: ChatModel
     @EnvironmentObject var theme: AppTheme
@@ -29,7 +30,7 @@ struct AddGroupView: View {
 
     var body: some View {
         if let chat = chat, let groupInfo = groupInfo {
-            if !groupInfo.membership.memberIncognito {
+            if !tekiliChannel && !groupInfo.membership.memberIncognito {
                 AddGroupMembersViewCommon(
                     chat: chat,
                     groupInfo: groupInfo,
@@ -49,7 +50,9 @@ struct AddGroupView: View {
                     groupLink: $groupLink,
                     groupLinkMemberRole: $groupLinkMemberRole,
                     showTitle: false,
-                    creatingGroup: true
+                    creatingGroup: true,
+                    isChannel: tekiliChannel,
+                    groupInfo: groupInfo
                 ) {
                     DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
                         dismissAllSheets(animated: true) {
@@ -105,13 +108,23 @@ struct AddGroupView: View {
             Section {
                 groupNameTextField()
                 Button(action: createGroup) {
-                    settingsRow("checkmark", color: theme.colors.primary) { Text("Create group") }
+                    settingsRow("checkmark", color: theme.colors.primary) { Text(tekiliChannel ? "tekili_channel_create" : "Create group") }
                 }
                 .disabled(!canCreateProfile())
-                IncognitoToggle(incognitoEnabled: $incognitoDefault)
+                if tekiliChannel {
+                    TextField("tekili_channel_description", text: Binding(
+                        get: { profile.description ?? "" },
+                        set: { profile.description = $0.isEmpty ? nil : $0 }
+                    ))
+                } else {
+                    IncognitoToggle(incognitoEnabled: $incognitoDefault)
+                }
             } footer: {
                 VStack(alignment: .leading, spacing: 4) {
-                    sharedGroupProfileInfo(incognitoDefault)
+                    sharedGroupProfileInfo(!tekiliChannel && incognitoDefault)
+                    if tekiliChannel {
+                        Text(verbatim: String(format: NSLocalizedString("tekili_channel_limits_footer", comment: "Channel limits"), 3, 250))
+                    }
                     Text("Fully decentralized – visible only to members.")
                 }
                 .foregroundColor(theme.colors.secondary)
@@ -176,7 +189,7 @@ struct AddGroupView: View {
             } else {
                 Image(systemName: "pencil").foregroundColor(theme.colors.secondary)
             }
-            TextField("Enter group name…", text: $profile.displayName)
+            TextField(tekiliChannel ? LocalizedStringKey("tekili_channel_name") : "Enter group name…", text: $profile.displayName)
                 .padding(.leading, 36)
                 .focused($focusDisplayName)
                 .submitLabel(.continue)
@@ -200,7 +213,20 @@ struct AddGroupView: View {
         do {
             profile.displayName = profile.displayName.trimmingCharacters(in: .whitespaces)
             profile.groupPreferences = GroupPreferences(history: GroupPreference(enable: .on))
-            let gInfo = try apiNewGroup(incognito: incognitoDefault, groupProfile: profile)
+            if tekiliChannel {
+                let owned = try apiGetChats().compactMap { $0.chatInfo.groupInfo }.filter {
+                    $0.isOwner && $0.groupProfile.isTekiliChannel
+                }
+                guard owned.count < 3 else {
+                    throw RuntimeError(NSLocalizedString("tekili_channel_limit_title", comment: "Channel limit"))
+                }
+                profile.chatLayout = .unknown("tekili-channel")
+                profile.memberAdmission = GroupMemberAdmission(review: .all)
+                profile.groupPreferences = GroupPreferences(directMessages: RoleGroupPreference(enable: .off, role: nil),
+                                                           reactions: GroupPreference(enable: .on), history: GroupPreference(enable: .on))
+                groupLinkMemberRole = .observer
+            }
+            let gInfo = try apiNewGroup(incognito: !tekiliChannel && incognitoDefault, groupProfile: profile)
             Task {
                 await m.loadGroupMembers(gInfo)
             }

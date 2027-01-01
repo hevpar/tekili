@@ -59,16 +59,6 @@ struct AppearanceSettings: View {
     var body: some View {
         VStack{
             List {
-                Section(String("Language")) {
-                    HStack {
-                        Text(currentLanguage)
-                        Spacer()
-                        Button("Change") {
-                            UIApplication.shared.open(appSettingsURL)
-                        }
-                    }
-                }
-
                 Section("Chat list") {
                     Toggle("Reachable chat toolbar", isOn: $oneHandUI)
                     Picker("Toolbar opacity", selection: $toolbarMaterial) {
@@ -295,11 +285,6 @@ struct AppearanceSettings: View {
         } else {
             onTypeChange(type)
         }
-    }
-
-    private var currentLanguage: String {
-        let lang = Bundle.main.preferredLocalizations.first ?? "en"
-        return Locale.current.localizedString(forIdentifier: lang)?.localizedCapitalized ?? lang
     }
 
     private func updateAppIcon(image: String, icon: String?, tapped: Binding<Bool>) -> some View {

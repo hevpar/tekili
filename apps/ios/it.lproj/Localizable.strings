@@ -8080,3 +8080,32 @@ alert title */
 "tekili_steps_hide" = "Nascondi";
 "tekili_steps_message" = "Invia il tuo primo messaggio";
 "tekili_steps_photo" = "Imposta una foto profilo";
+
+/* Têkilî – Android parity */
+"Chat will start after Tor connects." = "La chat si avvierà quando Tor sarà connesso.";
+"Connecting to Tor…" = "Connessione a Tor…";
+"Language" = "Lingua";
+"Network access is blocked. Close and reopen Têkilî to try again." = "L’accesso alla rete è bloccato. Chiudi e riapri Têkilî per riprovare.";
+"Tor is unavailable" = "Tor non è disponibile";
+"kilim.about" = "Riguardo Têkilî";
+"kilim.accept" = "Ho un invito";
+"kilim.credit" = "Sviluppato da giovani comunalisti.";
+"kilim.free_software" = "Software libero nella nostra lingua.";
+"kilim.invite" = "Invita qualcuno";
+"kilim.radio" = "Radio";
+"kilim.radio.unavailable" = "La radio non è disponibile su questo dispositivo.";
+"kilim.start" = "Têkilî funziona senza numero di telefono. Invita qualcuno con un link, oppure apri un invito che hai ricevuto.";
+"kilim.tagline" = "Una connessione che resta tua.";
+"kilim.tor.connected" = "Connesso tramite Tor";
+"kilim.welcome" = "Silav! Benvenuto in Têkilî";
+"language_system" = "Sistema";
+"Crowdfunding on Wefunder." = "Crowdfunding su Wefunder.";
+"tekili_channel_create" = "Crea canale";
+"tekili_channel_description" = "Descrizione";
+"tekili_channel_full_title" = "Canale pieno";
+"tekili_channel_limit_title" = "Nessun altro canale";
+"tekili_channel_limits_footer" = "Fino a %1$d canali per profilo, fino a %2$d iscritti per canale.";
+"tekili_channel_name" = "Nome del canale";
+"tekili_channel_new" = "Nuovo canale";
+"tekili_channel_reader_hint" = "Qui puoi solo leggere.";
+"kilim.notifications.background" = "Quando l’app è chiusa, la ricezione dei messaggi dipende da quando iOS consente le attività in background.";

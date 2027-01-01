@@ -26,16 +26,7 @@ struct SimpleXInfo: View {
                         .frame(maxWidth: 520)
                     if onboarding {
                         createFirstProfileButton()
-                        Button {
-                            UIApplication.shared.open(appSettingsURL)
-                        } label: {
-                            Label {
-                                Text(verbatim: Locale.current.localizedString(forIdentifier: Bundle.main.preferredLocalizations.first ?? "ku") ?? "Language")
-                            } icon: { Image(systemName: "globe") }
-                            .frame(minHeight: 44).padding(.horizontal, 16)
-                            .background(theme.colors.secondary.opacity(0.10), in: Capsule())
-                        }
-                        .accessibilityLabel("Language")
+                        KilimLanguagePicker()
                         KilimTorStatus().padding(10).background(Kilim.night, in: Capsule())
                     }
                 }

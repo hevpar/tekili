@@ -2292,7 +2292,7 @@ public enum ChatInfo: Identifiable, Decodable, NamedChat, Hashable {
     }
 
     public var isChannel: Bool {
-        groupInfo?.useRelays == true
+        groupInfo?.useRelays == true || groupInfo?.groupProfile.isTekiliChannel == true
     }
 
     // this works for features that are common for contacts and groups
@@ -3228,7 +3228,8 @@ public struct GroupProfile: Codable, NamedChat, Hashable {
         set { memberAdmission = newValue }
     }
 
-    public var isChannel: Bool { publicGroup?.groupType == .channel }
+    public var isTekiliChannel: Bool { chatLayout == .unknown("tekili-channel") }
+    public var isChannel: Bool { publicGroup?.groupType == .channel || isTekiliChannel }
 
     public static let sampleData = GroupProfile(
         displayName: "team",

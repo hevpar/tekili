@@ -46,6 +46,9 @@ struct SimpleXApp: App {
     @Environment(\.scenePhase) var scenePhase
     @State private var enteredBackgroundAuthenticated: TimeInterval? = nil
 
+    @AppStorage(TekiliLanguage.preference, store: groupDefaults) private var languageChoice = "ku"
+    @State private var preferredLanguages = Locale.preferredLanguages
+
     init() {
         UserDefaults.standard.register(defaults: appDefaults)
         setGroupDefaults()
@@ -56,6 +59,7 @@ struct SimpleXApp: App {
     }
 
     var body: some Scene {
+        let language = TekiliLanguage.resolve(languageChoice, preferred: preferredLanguages)
         WindowGroup {
             Group {
             if tor.port > 0 {
@@ -145,6 +149,14 @@ struct SimpleXApp: App {
             } else {
                 KilimIntro(waiting: tor.port == 0)
             }
+            }
+            .environment(\.locale, Locale(identifier: language))
+            .environment(\.layoutDirection, language == "ckb" ? .rightToLeft : .leftToRight)
+            .onReceive(NotificationCenter.default.publisher(for: NSLocale.currentLocaleDidChangeNotification)) { _ in
+                preferredLanguages = Locale.preferredLanguages
+            }
+            .onChange(of: scenePhase) { phase in
+                if phase == .active { preferredLanguages = Locale.preferredLanguages }
             }
             .onAppear { ChatRuntimeStartup.shared.start() }
         }

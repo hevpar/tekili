@@ -1996,10 +1996,82 @@ func apiAddGroupRelays(_ groupId: Int64, relayIds: [Int64]) async throws -> AddG
     }
 }
 
+// Keep the capacity check and membership change together across suspended
+// commands. A failed membership query must never be treated as an empty list.
+private actor KilimChannelAdmissions {
+    static let shared = KilimChannelAdmissions()
+    private var pending = Set<Int64>()
+
+    func perform<T>(_ groupId: Int64, requested: GroupMemberRole,
+                    change: (GroupMemberRole) async throws -> T) async throws -> T {
+        guard try await kilimGroupProfile(groupId).isTekiliChannel else { return try await change(requested) }
+        guard pending.insert(groupId).inserted else {
+            throw RuntimeError(NSLocalizedString("Please try again", comment: "Membership change in progress"))
+        }
+        defer { pending.remove(groupId) }
+        let group: SimpleXChat.Group
+        do {
+            group = try await kilimGroupMembers(groupId)
+        } catch {
+            try? await apiDeleteGroupLink(groupId)
+            throw error
+        }
+        guard group.groupInfo.groupProfile.isTekiliChannel else { throw RuntimeError("Channel profile changed") }
+        let occupied = group.members.filter { member in
+            switch member.memberStatus {
+            case .memInvited, .memIntroduced, .memIntroInvited, .memAccepted, .memAnnounced,
+                 .memConnected, .memComplete, .memCreator: return true
+            default: return false
+            }
+        }.filter { $0.groupMemberId != group.groupInfo.membership.groupMemberId }.count
+        guard occupied < 249 else {
+            try? await apiDeleteGroupLink(groupId)
+            throw RuntimeError(NSLocalizedString("tekili_channel_full_title", comment: "Channel capacity"))
+        }
+        let result = try await change(.observer)
+        if occupied == 248 { try? await apiDeleteGroupLink(groupId) }
+        return result
+    }
+}
+
+private func kilimGroupProfile(_ groupId: Int64) async throws -> GroupProfile {
+    if let cached = await MainActor.run(body: { ChatModel.shared.getGroupChat(groupId)?.chatInfo.groupInfo?.groupProfile }) {
+        return cached
+    }
+    return try await kilimGroupMembers(groupId).groupInfo.groupProfile
+}
+
+private func kilimGroupMembers(_ groupId: Int64) async throws -> SimpleXChat.Group {
+    let response: ChatResponse2 = try await chatSendCmd(.apiListMembers(groupId: groupId))
+    guard case let .groupMembers(_, group) = response, group.groupInfo.groupId == groupId else { throw response.unexpected }
+    return group
+}
+
+private func admitKilimReaders(_ groupInfo: GroupInfo, userId: Int64) async {
+    guard groupInfo.isOwner, groupInfo.groupProfile.isTekiliChannel else { return }
+    do {
+        while try currentUserId("admitKilimReaders") == userId {
+            let group = try await kilimGroupMembers(groupInfo.groupId)
+            guard group.groupInfo.isOwner, group.groupInfo.groupProfile.isTekiliChannel,
+                  let reader = group.members.first(where: { $0.memberStatus == .memPendingReview }),
+                  try currentUserId("admitKilimReaders") == userId else { return }
+            let (info, accepted) = try await apiAcceptMember(groupInfo.groupId, reader.groupMemberId, .observer)
+            await MainActor.run {
+                let model = ChatModel.shared
+                guard model.currentUser?.userId == userId else { return }
+                _ = model.upsertGroupMember(info, accepted)
+                model.updateGroup(info)
+            }
+        }
+    } catch { logger.debug("Channel admission deferred") }
+}
+
 func apiAddMember(_ groupId: Int64, _ contactId: Int64, _ memberRole: GroupMemberRole) async throws -> GroupMember {
-    let r: ChatResponse2 = try await chatSendCmd(.apiAddMember(groupId: groupId, contactId: contactId, memberRole: memberRole))
-    if case let .sentGroupInvitation(_, _, _, member) = r { return member }
-    throw r.unexpected
+    try await KilimChannelAdmissions.shared.perform(groupId, requested: memberRole) { role in
+        let r: ChatResponse2 = try await chatSendCmd(.apiAddMember(groupId: groupId, contactId: contactId, memberRole: role))
+        if case let .sentGroupInvitation(_, _, _, member) = r { return member }
+        throw r.unexpected
+    }
 }
 
 enum JoinGroupResult {
@@ -2019,9 +2091,11 @@ func apiJoinGroup(_ groupId: Int64) async throws -> JoinGroupResult? {
 }
 
 func apiAcceptMember(_ groupId: Int64, _ groupMemberId: Int64, _ memberRole: GroupMemberRole) async throws -> (GroupInfo, GroupMember) {
-    let r: ChatResponse2 = try await chatSendCmd(.apiAcceptMember(groupId: groupId, groupMemberId: groupMemberId, memberRole: memberRole))
-    if case let .memberAccepted(_, groupInfo, member) = r { return (groupInfo, member) }
-    throw r.unexpected
+    try await KilimChannelAdmissions.shared.perform(groupId, requested: memberRole) { role in
+        let r: ChatResponse2 = try await chatSendCmd(.apiAcceptMember(groupId: groupId, groupMemberId: groupMemberId, memberRole: role))
+        if case let .memberAccepted(_, groupInfo, member) = r { return (groupInfo, member) }
+        throw r.unexpected
+    }
 }
 
 func apiDeleteMemberSupportChat(_ groupId: Int64, _ groupMemberId: Int64) async throws -> (GroupInfo, GroupMember) {
@@ -2079,6 +2153,11 @@ func filterMembersToAdd(_ ms: [GMember]) -> [Contact] {
 }
 
 func apiUpdateGroup(_ groupId: Int64, _ groupProfile: GroupProfile) async throws -> GroupInfo {
+    var groupProfile = groupProfile
+    if try await kilimGroupProfile(groupId).isTekiliChannel {
+        groupProfile.chatLayout = .unknown("tekili-channel")
+        groupProfile.memberAdmission = GroupMemberAdmission(review: .all)
+    }
     let r: ChatResponse2 = try await chatSendCmd(.apiUpdateGroupProfile(groupId: groupId, groupProfile: groupProfile))
     if case let .groupUpdated(_, toGroup) = r { return toGroup }
     throw r.unexpected
@@ -2092,7 +2171,9 @@ func apiSetPublicGroupAccess(_ groupId: Int64, access: PublicGroupAccess) async 
 }
 
 func apiCreateGroupLink(_ groupId: Int64, memberRole: GroupMemberRole = .member) async throws -> GroupLink? {
-    let r: APIResult<ChatResponse2>? = await chatApiSendCmdWithRetry(.apiCreateGroupLink(groupId: groupId, memberRole: memberRole))
+    let profile = try await kilimGroupProfile(groupId)
+    let role: GroupMemberRole = profile.isTekiliChannel ? .observer : memberRole
+    let r: APIResult<ChatResponse2>? = await chatApiSendCmdWithRetry(.apiCreateGroupLink(groupId: groupId, memberRole: role))
     if case let .result(.groupLinkCreated(_, _, groupLink)) = r { return groupLink }
     if case let .error(.errorAgent(.NOTICE(server, preset, expires))) = r {
         showClientNotice(server, preset, expires)
@@ -2102,7 +2183,9 @@ func apiCreateGroupLink(_ groupId: Int64, memberRole: GroupMemberRole = .member)
 }
 
 func apiGroupLinkMemberRole(_ groupId: Int64, memberRole: GroupMemberRole = .member) async throws -> GroupLink {
-    let r: ChatResponse2 = try await chatSendCmd(.apiGroupLinkMemberRole(groupId: groupId, memberRole: memberRole))
+    let profile = try await kilimGroupProfile(groupId)
+    let role: GroupMemberRole = profile.isTekiliChannel ? .observer : memberRole
+    let r: ChatResponse2 = try await chatSendCmd(.apiGroupLinkMemberRole(groupId: groupId, memberRole: role))
     if case let .groupLink(_, _, groupLink) = r { return groupLink }
     throw r.unexpected
 }
@@ -2888,12 +2971,14 @@ func processReceivedMsg(_ res: ChatEvent) async {
             await MainActor.run {
                 _ = m.upsertGroupMember(groupInfo, member)
             }
+            await admitKilimReaders(groupInfo, userId: user.userId)
         }
     case let .connectedToGroupMember(user, groupInfo, member, memberContact):
         if active(user) {
             await MainActor.run {
                 _ = m.upsertGroupMember(groupInfo, member)
             }
+            await admitKilimReaders(groupInfo, userId: user.userId)
         }
     case let .groupUpdated(user, toGroup):
         if active(user) {

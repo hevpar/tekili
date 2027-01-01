@@ -132,12 +132,12 @@ struct NewChatSheet: View {
                             Label { Text("Create group") } icon: { KilimDiamond(icon: "person.2.circle.fill") }
                         }
                         NavigationLink {
-                            AddChannelView()
-                                .navigationTitle("Create public channel")
+                            AddGroupView(tekiliChannel: true)
+                                .navigationTitle("tekili_channel_new")
                                 .modifier(ThemedBackground(grouped: true))
                                 .navigationBarTitleDisplayMode(.large)
                         } label: {
-                            Label { Text("Create public channel") } icon: { KilimDiamond(icon: "antenna.radiowaves.left.and.right") }
+                            Label { Text("tekili_channel_new") } icon: { KilimDiamond(icon: "antenna.radiowaves.left.and.right") }
                         }
                         if let user = chatModel.currentUser {
                             NavigationLink {
