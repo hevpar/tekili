@@ -87,7 +87,7 @@ class AppDelegate: NSObject, UIApplicationDelegate {
             removeFile($0)
         }
         ChatModel.shared.filesToDelete = []
-        terminateChat()
+        if ChatRuntimeStartup.shared.ready { terminateChat() }
     }
 
     func application(_ application: UIApplication,

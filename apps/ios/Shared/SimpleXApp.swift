@@ -12,6 +12,29 @@ import SimpleXChat
 
 let logger = Logger()
 
+/// Tor can call into the chat framework when it becomes ready. Start it only
+/// after the runtime has finished, while allowing SwiftUI to draw immediately.
+final class ChatRuntimeStartup {
+    static let shared = ChatRuntimeStartup()
+    private var started = false
+    private(set) var ready = false
+
+    func start() {
+        dispatchPrecondition(condition: .onQueue(.main))
+        guard !started else { return }
+        started = true
+        DispatchQueue.global(qos: .userInitiated).async {
+            logger.info("Starting Haskell RTS")
+            haskell_init()
+            DispatchQueue.main.async {
+                self.ready = true
+                logger.info("Haskell RTS ready")
+                TekiliTor.shared.start()
+            }
+        }
+    }
+}
+
 @main
 // Spec: spec/architecture.md#SimpleXApp
 struct SimpleXApp: App {
@@ -24,10 +47,6 @@ struct SimpleXApp: App {
     @State private var enteredBackgroundAuthenticated: TimeInterval? = nil
 
     init() {
-        DispatchQueue.global(qos: .background).sync {
-            haskell_init()
-//            hs_init(0, nil)
-        }
         UserDefaults.standard.register(defaults: appDefaults)
         setGroupDefaults()
         registerGroupDefaults()
@@ -127,7 +146,7 @@ struct SimpleXApp: App {
                 KilimIntro(waiting: tor.port == 0)
             }
             }
-            .onAppear { tor.start() }
+            .onAppear { ChatRuntimeStartup.shared.start() }
         }
     }
 
