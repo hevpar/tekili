@@ -40,7 +40,9 @@ final class BetelAudioCodec {
             guard header & 0x83 == 0, type < frameBytes.count || type == 14 || type == 15
             else { throw Failure.malformedFrame }
             let size = type < frameBytes.count ? frameBytes[type] : 1
-            guard wire.endIndex - start >= size else { throw Failure.malformedFrame }
+            // The Android receiver caps a message at eight seconds, including
+            // AMR no-data frames that occupy only one byte each.
+            guard wire.endIndex - start >= size, result.count < 400 else { throw Failure.malformedFrame }
             result.append(wire.subdata(in: start ..< start + size))
             start += size
         }

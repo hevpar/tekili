@@ -8089,3 +8089,16 @@ alert title */
 "kilim.notifications.background" = "Ist die App geschlossen, hängt der Empfang davon ab, wann iOS Hintergrundarbeit erlaubt.";
 "Bêtêl push-to-talk is not yet available on iOS." = "Bêtêl-Sprechfunk ist unter iOS noch nicht verfügbar.";
 "WebRTC voice and video calls are unavailable because their connections cannot be routed through Têkilî's embedded Tor transport." = "Sprach- und Videoanrufe über WebRTC sind nicht verfügbar, weil ihre Verbindungen nicht über das in Têkilî integrierte Tor geleitet werden können.";
+"betel.check.title" = "Bêtêl-Audiotest";
+"betel.check.hint" = "Gedrückt halten, um bis zu zwei Sekunden aufzunehmen. Zum Anhören auf diesem Gerät loslassen. Es wird nichts gesendet.";
+"betel.check.hold" = "Zum Mikrofontest gedrückt halten";
+"betel.check.tor" = "Warten auf einen Tor-Kanal";
+"betel.check.recording" = "Aufnahme läuft…";
+"betel.check.playing" = "Wiedergabe läuft…";
+"betel.check.complete" = "Lokale AMR-WB-Wiedergabe abgeschlossen.";
+"betel.check.denied" = "Der Mikrofonzugriff ist erforderlich.";
+"betel.check.unavailable" = "AMR-WB-Audio konnte auf diesem Gerät nicht aufgenommen oder wiedergegeben werden.";
+"tekili_report_placeholder" = "Was ist passiert? Was hast du kurz davor gemacht?";
+"tekili_report_problem" = "Problem melden";
+"tekili_report_tech_header" = "Technische Angaben";
+"tekili_report_local_only" = "Der Bericht bleibt auf diesem Gerät. Für diese Version ist keine Supportadresse eingerichtet.";

@@ -1,0 +1,183 @@
+import AVFAudio
+import AudioToolbox
+import Combine
+import Foundation
+import UIKit
+
+/// A local hardware check. Audio remains in memory. This class has no chat
+/// controller, destination address, or network transport.
+final class BetelAudioCheck: ObservableObject {
+    enum Phase { case idle, permission, recording, playing, complete, unavailable, denied }
+    @Published private(set) var phase: Phase = .idle
+    private let permitted: () -> Bool
+    private var generation = UUID()
+    private var input: AudioQueueRef?
+    private var encoder: BetelAudioCodec?
+    private var output: AVAudioEngine?
+    private var deadline: Timer?
+    private var packets = Data()
+    private var ownsSession = false
+
+    init(permitted: @escaping () -> Bool) { self.permitted = permitted }
+
+    // AudioQueue delivers input and every state transition on the main run loop.
+    func press() {
+        guard phase != .permission && phase != .recording && phase != .playing else { return }
+        cancel()
+        guard permitted() else { return }
+        let token = generation
+        phase = .permission
+        let session = AVAudioSession.sharedInstance()
+        switch session.recordPermission {
+        case .granted: start(token)
+        case .denied: phase = .denied
+        default:
+            session.requestRecordPermission { [weak self] granted in
+                DispatchQueue.main.async {
+                    guard let self, self.generation == token, self.phase == .permission else { return }
+                    // A permission sheet may interrupt a held gesture. Require
+                    // a fresh press after it closes.
+                    self.phase = granted ? .idle : .denied
+                }
+            }
+        }
+    }
+
+    private func start(_ token: UUID) {
+        guard token == generation, phase == .permission, permitted() else { cancel(); return }
+        do {
+            encoder = try BetelAudioCodec(encoding: true)
+            _ = try BetelAudioCodec(encoding: false)
+            let session = AVAudioSession.sharedInstance()
+            try session.setCategory(.playAndRecord, mode: .default)
+            try session.setActive(true)
+            ownsSession = true
+            var format = AudioStreamBasicDescription(mSampleRate: 16_000,
+                mFormatID: kAudioFormatLinearPCM,
+                mFormatFlags: kAudioFormatFlagIsSignedInteger | kAudioFormatFlagIsPacked,
+                mBytesPerPacket: 2, mFramesPerPacket: 1, mBytesPerFrame: 2,
+                mChannelsPerFrame: 1, mBitsPerChannel: 16, mReserved: 0)
+            let status = AudioQueueNewInput(&format, { context, queue, buffer, _, _, _ in
+                guard let context else { return }
+                Unmanaged<BetelAudioCheck>.fromOpaque(context).takeUnretainedValue().captured(queue, buffer)
+            }, Unmanaged.passUnretained(self).toOpaque(), CFRunLoopGetMain(), CFRunLoopMode.commonModes.rawValue, 0, &input)
+            guard status == noErr, let input else { throw BetelAudioCodec.Failure.codecUnavailable }
+            for _ in 0..<3 {
+                var buffer: AudioQueueBufferRef?
+                guard AudioQueueAllocateBuffer(input, 640, &buffer) == noErr, let buffer,
+                      AudioQueueEnqueueBuffer(input, buffer, 0, nil) == noErr else { throw BetelAudioCodec.Failure.codecError }
+            }
+            phase = .recording
+            guard AudioQueueStart(input, nil) == noErr else { throw BetelAudioCodec.Failure.codecError }
+            let timer = Timer(timeInterval: 2, repeats: false) { [weak self] _ in
+                self?.release()
+            }
+            deadline = timer
+            RunLoop.main.add(timer, forMode: .common)
+        } catch { fail() }
+    }
+
+    private var pendingPCM = Data()
+    private func captured(_ queue: AudioQueueRef, _ buffer: AudioQueueBufferRef) {
+        guard input == queue, phase == .recording else { return }
+        let token = generation
+        // Dispose the queue after its callback returns.
+        func stopLater(_ failure: Bool) {
+            DispatchQueue.main.async { [weak self] in
+                guard let self, self.generation == token else { return }
+                if failure { self.fail() } else { self.cancel() }
+            }
+        }
+        guard permitted(), let encoder else { stopLater(false); return }
+        let bytes = Int(buffer.pointee.mAudioDataByteSize)
+        guard bytes <= 640, bytes % 2 == 0 else { stopLater(true); return }
+        pendingPCM.append(buffer.pointee.mAudioData.assumingMemoryBound(to: UInt8.self), count: bytes)
+        if pendingPCM.count >= 640 {
+            guard let block = AVAudioPCMBuffer(pcmFormat: encoder.pcm, frameCapacity: 320),
+                  let samples = block.int16ChannelData?[0] else { stopLater(true); return }
+            block.frameLength = 320
+            pendingPCM.prefix(640).withUnsafeBytes { src in
+                if let p = src.baseAddress { UnsafeMutableRawPointer(samples).copyMemory(from: p, byteCount: 640) }
+            }
+            pendingPCM.removeFirst(640)
+            do { packets.append(try encoder.encode(block)) } catch { stopLater(true); return }
+            guard packets.count <= 6000 else { stopLater(true); return }
+        }
+        if AudioQueueEnqueueBuffer(queue, buffer, 0, nil) != noErr { stopLater(true) }
+    }
+
+    func release() {
+        if phase == .permission { cancel(); return }
+        guard phase == .recording else { return }
+        closeInput()
+        guard permitted(), let encoder else { cancel(); return }
+        do {
+            for _ in 0..<8 {
+                let last = try encoder.encode(nil)
+                if last.isEmpty { break }
+                packets.append(last)
+            }
+            self.encoder = nil
+            if packets.isEmpty { cancel(); return }
+            let decoded = try BetelAudioCodec(encoding: false).decode(packets)
+            packets.removeAll()
+            guard decoded.frameLength > 0, permitted() else { cancel(); return }
+            try AVAudioSession.sharedInstance().setCategory(.playback, mode: .default)
+            let engine = AVAudioEngine()
+            let player = AVAudioPlayerNode()
+            output = engine
+            engine.attach(player)
+            // The mixer's input expects the engine's float processing format.
+            guard let format = AVAudioFormat(standardFormatWithSampleRate: 16_000, channels: 1),
+                  let pcm = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: decoded.frameLength),
+                  let floats = pcm.floatChannelData?[0], let samples = decoded.int16ChannelData?[0]
+            else { throw BetelAudioCodec.Failure.badFormat }
+            pcm.frameLength = decoded.frameLength
+            for n in 0..<Int(pcm.frameLength) { floats[n] = Float(samples[n]) / 32768 }
+            engine.connect(player, to: engine.mainMixerNode, format: format)
+            try engine.start()
+            phase = .playing
+            let token = generation
+            player.scheduleBuffer(pcm, completionCallbackType: .dataPlayedBack) { [weak self] _ in
+                DispatchQueue.main.async {
+                    guard let self, self.generation == token else { return }
+                    self.cancel()
+                    self.phase = .complete
+                }
+            }
+            player.play()
+        } catch { fail() }
+    }
+
+    private func closeInput() {
+        deadline?.invalidate()
+        deadline = nil
+        if let queue = input {
+            input = nil
+            AudioQueueStop(queue, true)
+            AudioQueueDispose(queue, true)
+        }
+        pendingPCM.removeAll()
+    }
+
+    func cancel() {
+        generation = UUID()
+        closeInput()
+        encoder = nil
+        packets.removeAll()
+        output?.stop()
+        output = nil
+        if ownsSession {
+            try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
+            ownsSession = false
+        }
+        phase = .idle
+    }
+
+    private func fail() { cancel(); phase = .unavailable }
+    deinit {
+        closeInput()
+        output?.stop()
+        if ownsSession { try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation) }
+    }
+}

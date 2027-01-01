@@ -106,3 +106,16 @@
 "kilim.notifications.background" = "When the app is closed, message delivery depends on when iOS allows background activity.";
 "Bêtêl push-to-talk is not yet available on iOS." = "Bêtêl push-to-talk is not yet available on iOS.";
 "WebRTC voice and video calls are unavailable because their connections cannot be routed through Têkilî's embedded Tor transport." = "WebRTC voice and video calls are unavailable because their connections cannot be routed through Têkilî's embedded Tor transport.";
+"betel.check.title" = "Bêtêl audio check";
+"betel.check.hint" = "Hold to record up to two seconds. Release to hear the recording on this device. Nothing is sent.";
+"betel.check.hold" = "Hold to test the microphone";
+"betel.check.tor" = "Waiting for a Tor circuit";
+"betel.check.recording" = "Recording…";
+"betel.check.playing" = "Playing back…";
+"betel.check.complete" = "Local AMR-WB playback completed.";
+"betel.check.denied" = "Microphone permission is required.";
+"betel.check.unavailable" = "AMR-WB audio could not be recorded or played on this device.";
+"tekili_report_placeholder" = "What happened? What did you do just before?";
+"tekili_report_problem" = "Report a problem";
+"tekili_report_tech_header" = "Technical details";
+"tekili_report_local_only" = "Your report stays on this device. This version has no configured support address.";

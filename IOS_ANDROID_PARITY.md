@@ -14,7 +14,7 @@ Android referansı `245cc5f154b10e0aeae1137b50e0a098d1851a57`, iOS tabanı `5c22
 | Tor bağlantısı ve köprüler | TorSettingsView, zorunlu Tor | TekiliTor ve embedded-tor.c başlangıç kapısı mevcut. Android köprü yapılandırması ve taşıyıcıları iOS'ta eksik. Devre kaybı ve doğrudan trafik cihazda ölçülmeli. |
 | Bildirim ve arka plan | TekiliBackgroundSetup, TekiliHintergrund, Android pil muafiyeti | Kişisel imzalama reçetesi PlugIns içeren paketi reddediyor. Ayarlar artık bildirim servisi uzantısının varlığını okuyor. Uzantısız pakette APNs seçimi kapalı. Arka planda zamanlama ve teslimat ölçülmeli. |
 | Dil, sistem tercihi, yön | TekiliSprache.kt | Uygulama içi on dil, kalıcı tercih, Kurmancî başlangıç ve geri dönüş, Soranî RTL. Eski UIKit pencereleri, önceden hesaplanan hata metinleri, sistem izin diyalogları ve iPad sunumları ayrıca kontrol edilmeli. |
-| Yardım, destek, bağış ve hata raporu | TekiliHelp, TekiliSupportView, TekiliDonate, TekiliReportView, TekiliErrorLog | Kilîm destek kartı ve adres kopyalama mevcut. Android'in hata kaydı önizleme ve kullanıcı onaylı rapor paylaşımı için birebir akış eksik. |
+| Yardım, destek, bağış ve hata raporu | TekiliHelp, TekiliSupportView, TekiliDonate, TekiliReportView, TekiliErrorLog | Kilîm destek kartı ve adres kopyalama mevcut. Hata raporu açıklaması, isteğe bağlı teknik önizleme ve 2.000 UTF-16 birim sınırı var. Android yapılandırmasındaki destek adresi boş olduğu için gönderim kapalıdır. |
 | Kanallar | TekiliKanal | Yeni kanal yerel grup olarak oluşturulur. Android işareti, okuyucu rolü, tüm katılımlarda inceleme, üç sahip olunan kanal ve sahip dahil 250 kişilik sınır uygulanır. Son kontenjan, bağlantının kapanması, profil değişimi, aynı anda iki davet ve yeniden başlatma sonrası bekleyen katılımlar cihazda doğrulanmalı. |
 | Güncelleme, arka plan yönlendirmesi, dış bağlantılar | TekiliNuvekirin, TekiliHersteller, TekiliBrowser | Kişisel imzalı IPA'nın güncellemesi yeniden imzalama yoluyla yapılır. Android APK güncelleyicisi ve üreticiye özel pil ekranları iOS'ta çalışmaz. Dış bağlantıların hedefi ve uygulamalar arası geçiş ayrıca denetlenmeli. |
 
@@ -32,16 +32,16 @@ Ana uygulamanın Xcode kaynakları `ku ckb de en el fr it nl ca sv` dillerini i�
 
 | Dil | Eksik açık karşılık |
 |---|---:|
-| ku | 410 |
-| ckb | 405 |
+| ku | 0 |
+| ckb | 0 |
 | de | 0 |
 | en | kaynak dili |
-| el | 415 |
+| el | 0 |
 | fr | 0 |
 | it | 0 |
-| nl | 56 |
-| ca | 438 |
-| sv | 411 |
+| nl | 0 |
+| ca | 0 |
+| sv | 0 |
 
 İki sayı anahtarı için on dilde tekil ve diğer çoğul biçimleri Xcode kaynaklarına eklendi. Sesli arama kısıtlaması ve Bêtêl'in kullanılamadığı uyarısı on tabloda da açıkça bulunur. Tablodaki eksik sayıları önceki İngilizce envanterine göre hesaplanmıştır.
 
@@ -57,4 +57,10 @@ Windows Apple USB servisi bu incelemede sıfır cihaz döndürdü. Pixel 9a üze
 
 Bildirim sunucusu yetkisi kişisel profilden doğrulanmalıdır. Apple arka plan bildirimlerinin zamanında teslimini garanti etmez. [Apple yetki tablosu](https://developer.apple.com/help/account/reference/supported-capabilities-ios/) · [Arka plan teslimi](https://developer.apple.com/documentation/usernotifications/pushing-background-updates-to-your-app)
 
-Tor testinde yalnızca yetkili test sunucuları kullanılmalı. Uygulama başlatma, mesaj ve dosya aktarımı sırasında gerçek kontrol bağlantısının devre durumu kaydedilmeli. Tor kaybı sırasında cihaz trafiği ile test sunucusu bağlantı kayıtları karşılaştırılmalı. SOCKS dinleyicisinin açık olması bu testi karşılamaz. Şu an için beş cihaz ve eşdeğerlik kabul ölçütünün tümü açık.
+Tor testinde yalnızca yetkili test sunucuları kullanılmalı. Uygulama başlatma, mesaj ve dosya aktarımı sırasında gerçek kontrol bağlantısının devre durumu kaydedilmeli. Tor kaybı sırasında cihaz trafiği ile test sunucusu bağlantı kayıtları karşılaştırılmalı. SOCKS dinleyicisinin açık olması bu testi karşılamaz. Yeni sürüm için fiziksel cihaz ve ağ kaydı bekleniyor.
+
+## Uygulama içi ses denemesi ve dil kapsamı
+
+Ayarlar → Yardım → Bêtêl ses denemesi, mikrofon izniyle iki saniyeye kadar ses kaydeder ve aynı cihazda AMR-WB üzerinden oynatır. Ses bellekte tutulur. Ekrandan ayrılma, kilit, kesinti ve Tor hazırlık durumunun kaybı denemeyi durdurur. Android uyumlu ilk davet güvenli biçimde tanımlanamadığından bu ekran bir arama başlatmaz. Oturum kimliği, katılımcı, sıra, akış penceresi, çerçeve sınırları ve devre kaybı için ayrı testler bulunur.
+
+Önceki envanterde açık kalan 2.135 dil ve anahtar eşleşmesi tamamlandı. Sayılar kaynakların kapsanmasını ölçer. Çeviri kalitesi, dil değişiminin kalıcılığı, Soranî yerleşimi ve iPad görünümü için ayrıca ekran testi gerekir.

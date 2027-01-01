@@ -19,6 +19,46 @@ let appVersion = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionS
 
 let appBuild = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion")  as? String
 
+private struct TekiliProblemReport: View {
+    @State private var description = ""
+    @State private var includeDetails = true
+    @ObservedObject private var tor = TekiliTor.shared
+
+    var body: some View {
+        Form {
+            Section(header: Text("tekili_report_placeholder")) {
+                TextEditor(text: $description)
+                    .frame(minHeight: 100)
+                    .accessibilityLabel(Text("tekili_report_placeholder"))
+                    .onChange(of: description) { value in
+                        // Android's limit counts UTF-16 units. Keep complete characters.
+                        if value.utf16.count > 2000 {
+                            var units = 0
+                            description = String(value.prefix { character in
+                                units += String(character).utf16.count
+                                return units <= 2000
+                            })
+                        }
+                    }
+                Text(verbatim: "\(description.utf16.count) / 2000")
+                    .font(.footnote)
+            }
+            Section {
+                Toggle("tekili_report_tech_header", isOn: $includeDetails)
+                if includeDetails {
+                    Text(verbatim: "Têkilî \(appVersion ?? "?") (\(appBuild ?? "?"))")
+                    Text(verbatim: "iOS \(UIDevice.current.systemVersion)")
+                    Text(verbatim: Locale(identifier: TekiliLanguage.current).localizedString(forLanguageCode: TekiliLanguage.current) ?? TekiliLanguage.current)
+                    Text(tor.port > 0 ? LocalizedStringKey("kilim.tor.connected") : LocalizedStringKey("Tor is unavailable"))
+                }
+            } footer: {
+                Text("tekili_report_local_only")
+            }
+        }
+        .navigationTitle("tekili_report_problem")
+    }
+}
+
 let DEFAULT_SHOW_LA_NOTICE = "showLocalAuthenticationNotice"
 let DEFAULT_LA_NOTICE_SHOWN = "localAuthenticationNoticeShown"
 let DEFAULT_PERFORM_LA = "performLocalAuthentication" // deprecated, moved to app group
@@ -439,6 +479,16 @@ struct SettingsView: View {
         List {
             let user = chatModel.currentUser
             Section(header: Text("Help").foregroundColor(theme.colors.secondary)) {
+                NavigationLink {
+                    CallSettings().navigationTitle("Bêtêl")
+                } label: {
+                    settingsRow("waveform", color: theme.colors.secondary) { Text("betel.check.title") }
+                }
+                NavigationLink {
+                    TekiliProblemReport()
+                } label: {
+                    settingsRow("exclamationmark.bubble", color: theme.colors.secondary) { Text("tekili_report_problem") }
+                }
                 Button("tekili_tour_again") {
                     UserDefaults.standard.set(false, forKey: "tekiliTourDone")
                     dismiss()
