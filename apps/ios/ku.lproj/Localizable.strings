@@ -1,0 +1,32 @@
+
+/* Têkilî · Kilîm */
+"kilim.welcome" = "Silav! Bi xêr hatî Têkilî";
+"kilim.start" = "Têkilî bê hejmara telefonê dixebite. Hevalekî bi lînkekê vexwîne, an jî vexwendina ku gihîştiye te veke.";
+"kilim.tagline" = "Girêdanek ku ya te dimîne.";
+"kilim.credit" = "Ji aliyên ciwanên komûnalîst hatiye pêşxistin.";
+"kilim.tor.connected" = "Bi rêya Tor ve girêdayî";
+"kilim.radio.unavailable" = "Bêtêl li ser vê cîhazê tune ye.";
+"kilim.radio" = "Bêtêl";
+"kilim.invite" = "Kesekî vexwîne";
+"kilim.accept" = "Vexwendinek min heye";
+"Get started" = "Dest pê bike";
+"Connecting to Tor…" = "Girêdana bi Tor re…";
+"Tor is unavailable" = "Tor ne berdest e";
+"Chat will start after Tor connects." = "Piştî girêdana Tor sohbet dest pê dike.";
+"Network access is blocked. Close and reopen Têkilî to try again." = "Gihîştina torê hatiye girtin. Têkilî bigire û dîsa veke.";
+
+/* Têkilî · Kilîm */
+"kilim.welcome" = "Silav! Bi xêr hatî Têkilî";
+"kilim.start" = "Têkilî bê hejmara telefonê dixebite. Hevalekî bi lînkekê vexwîne, an jî vexwendina ku gihîştiye te veke.";
+"kilim.tagline" = "Girêdanek ku ya te dimîne.";
+"kilim.credit" = "Ji aliyên ciwanên komûnalîst hatiye pêşxistin.";
+"kilim.tor.connected" = "Bi rêya Tor ve girêdayî";
+"kilim.radio.unavailable" = "Bêtêl li ser vê cîhazê tune ye.";
+"kilim.radio" = "Bêtêl";
+"kilim.invite" = "Kesekî vexwîne";
+"kilim.accept" = "Vexwendinek min heye";
+"Get started" = "Dest pê bike";
+"Connecting to Tor…" = "Girêdana bi Tor re…";
+"Tor is unavailable" = "Tor ne berdest e";
+"Chat will start after Tor connects." = "Piştî girêdana Tor sohbet dest pê dike.";
+"Network access is blocked. Close and reopen Têkilî to try again." = "Gihîştina torê hatiye girtin. Têkilî bigire û dîsa veke.";

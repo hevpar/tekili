@@ -100,7 +100,9 @@ struct NewChatView: View {
                         .tag(NewChatOption.connect)
                 }
                 .pickerStyle(.segmented)
+                .tint(theme.colors.primary)
                 .padding()
+                .overlay(alignment: .bottom) { KilimBand(height: 4) }
                 .onChange(of: $selection.wrappedValue) { opt in
                     if opt == NewChatOption.connect {
                         showQRCodeScanner = true

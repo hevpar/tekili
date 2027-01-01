@@ -124,16 +124,7 @@ struct SimpleXApp: App {
                     }
                 }
             } else {
-                VStack(spacing: 16) {
-                    if tor.port == 0 { ProgressView() }
-                    Text(tor.port == 0 ? "Connecting to Tor…" : "Tor is unavailable")
-                        .font(.headline)
-                    Text(tor.port == 0
-                         ? "Chat will start after Tor connects."
-                         : "Network access is blocked. Close and reopen Têkilî to try again.")
-                        .multilineTextAlignment(.center)
-                }
-                .padding()
+                KilimIntro(waiting: tor.port == 0)
             }
             }
             .onAppear { tor.start() }

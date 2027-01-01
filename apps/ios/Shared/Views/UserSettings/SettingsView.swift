@@ -321,7 +321,24 @@ struct SettingsView: View {
 
     func settingsView() -> some View {
         List {
-            Section(header: Text(verbatim: "").foregroundColor(theme.colors.secondary)) {
+            Section {
+                VStack(spacing: 12) {
+                    HStack(spacing: 12) {
+                        KilimEmblem().frame(width: 44, height: 44)
+                        Text(verbatim: "Têkilî")
+                            .font(.title2.bold())
+                        Spacer()
+                    }
+                    KilimBand()
+                    KilimTorStatus()
+                }
+                .padding()
+                .foregroundColor(.white)
+                .background(Kilim.gradient, in: RoundedRectangle(cornerRadius: 22))
+                .listRowBackground(Color.clear)
+                .listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0))
+            }
+            Section {
                 if UIApplication.shared.supportsAlternateIcons {
                     NavigationLink {
                         AppearanceSettings()
@@ -423,6 +440,19 @@ struct SettingsView: View {
                 }
             }
 
+            Section {
+                HStack(spacing: 12) {
+                    KilimSun().frame(width: 48, height: 48)
+                    VStack(alignment: .leading) {
+                        Text("kilim.radio").font(.headline)
+                        Text("kilim.radio.unavailable")
+                            .font(.footnote)
+                            .foregroundColor(theme.colors.secondary)
+                    }
+                }
+                .accessibilityElement(children: .combine)
+                .listRowBackground(theme.colors.surface)
+            }
             if isInUS {
                 Section(header: Text("Own a part of SimpleX Chat").foregroundColor(theme.colors.secondary)) {
                     NavigationLink {
@@ -601,11 +631,9 @@ struct SettingsView: View {
 }
 
 func settingsRow<Content : View>(_ icon: String, color: Color/* = .secondary*/, content: @escaping () -> Content) -> some View {
-    ZStack(alignment: .leading) {
-        Image(systemName: icon).frame(maxWidth: 24, maxHeight: 24, alignment: .center)
-            .symbolRenderingMode(.monochrome)
-            .foregroundColor(color)
-        content().padding(.leading, indent)
+    HStack(spacing: 12) {
+        KilimDiamond(icon: icon, color: color.opacity(0.13), foreground: color)
+        content()
     }
 }
 

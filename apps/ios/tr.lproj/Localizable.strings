@@ -6976,3 +6976,14 @@ alert title */
 /* No comment provided by engineer. */
 "Your subscription is cancelled. The badge stays until %@." = "Aboneliğiniz iptal edildi. Rozet %@ tarihine kadar kalır.";
 
+
+/* Têkilî · Kilîm */
+"kilim.welcome" = "Silav! Têkilî’ye hoş geldin";
+"kilim.start" = "Têkilî telefon numarası olmadan çalışır. Bir bağlantıyla birini davet et veya sana gelen daveti aç.";
+"kilim.tagline" = "Sana ait kalan bağlantı.";
+"kilim.credit" = "Komünalist gençler tarafından geliştirildi.";
+"kilim.tor.connected" = "Tor üzerinden bağlı";
+"kilim.radio.unavailable" = "Bêtêl bu cihazda kullanılamıyor.";
+"kilim.radio" = "Bêtêl";
+"kilim.invite" = "Birini davet et";
+"kilim.accept" = "Davetim var";

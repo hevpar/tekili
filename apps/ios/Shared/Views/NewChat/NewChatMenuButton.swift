@@ -20,11 +20,9 @@ struct NewChatMenuButton: View {
             ConnectProgressManager.shared.cancelConnectProgress()
             showNewChatSheet = true
         } label: {
-            Image(systemName: "square.and.pencil")
-                .resizable()
-                .scaledToFit()
-                .frame(width: 24, height: 24)
+            KilimDiamond(icon: "plus")
         }
+        .accessibilityLabel("New chat")
         .alert(item: $alert) { a in
             return a.alert
         }
@@ -109,12 +107,20 @@ struct NewChatSheet: View {
 
             if (searchText.isEmpty) {
                 Section {
+                    HStack {
+                        KilimEmblem().frame(width: 36, height: 36)
+                        KilimBand()
+                    }
+                    .listRowBackground(Color.clear)
+                    .listRowSeparator(.hidden)
+                }
+                Section {
                     NavigationLink(isActive: $isAddContactActive) {
                         NewChatView(selection: .invite)
                             .modifier(ThemedBackground(grouped: true))
                             .navigationBarTitleDisplayMode(.inline)
                     } label: {
-                        navigateOnTap(Label("Create 1-time link", systemImage: "link.badge.plus")) {
+                        navigateOnTap(Label { Text("Create 1-time link") } icon: { KilimDiamond(icon: "link.badge.plus") }) {
                             isAddContactActive = true
                         }
                     }
@@ -123,7 +129,7 @@ struct NewChatSheet: View {
                             .modifier(ThemedBackground(grouped: true))
                             .navigationBarTitleDisplayMode(.inline)
                     } label: {
-                        navigateOnTap(Label("Scan / Paste link", systemImage: "qrcode")) {
+                        navigateOnTap(Label { Text("Scan / Paste link") } icon: { KilimDiamond(icon: "qrcode") }) {
                             isScanPasteLinkActive = true
                         }
                     }
@@ -133,7 +139,7 @@ struct NewChatSheet: View {
                             .modifier(ThemedBackground(grouped: true))
                             .navigationBarTitleDisplayMode(.large)
                     } label: {
-                        Label("Create group", systemImage: "person.2.circle.fill")
+                        Label { Text("Create group") } icon: { KilimDiamond(icon: "person.2.circle.fill") }
                     }
                     NavigationLink {
                         AddChannelView()
@@ -141,7 +147,7 @@ struct NewChatSheet: View {
                             .modifier(ThemedBackground(grouped: true))
                             .navigationBarTitleDisplayMode(.large)
                     } label: {
-                        Label("Create public channel", systemImage: "antenna.radiowaves.left.and.right")
+                        Label { Text("Create public channel") } icon: { KilimDiamond(icon: "antenna.radiowaves.left.and.right") }
                     }
                 }
                 
@@ -254,6 +260,7 @@ struct ContactsList: View {
             ) {
                 ForEach(filteredContactChats, id: \.viewId) { chat in
                     ContactListNavLink(chat: chat, showDeletedChatIcon: showDeletedChatIcon)
+                        .listRowBackground(theme.colors.surface)
                         .disabled(chatModel.chatRunning != true)
                 }
             }
@@ -268,7 +275,11 @@ struct ContactsList: View {
     
     private func noResultSection(text: String) -> some View {
         Section {
-            Text(text)
+            VStack(spacing: 12) {
+                KilimEmblem().frame(width: 64, height: 64)
+                Text(text)
+            }
+                .modifier(KilimCard())
                 .foregroundColor(theme.colors.secondary)
                 .frame(maxWidth: .infinity, alignment: .center)
 

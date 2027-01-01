@@ -61,32 +61,13 @@ struct ThemedBackground: ViewModifier {
 
     func body(content: Content) -> some View {
         content
+            .foregroundColor(theme.colors.onBackground)
+            .tint(theme.colors.primary)
             .background(
-                theme.base == DefaultTheme.SIMPLEX
-                ? LinearGradient(
-                    colors: [
-                        grouped
-                        ? theme.colors.background.lighter(0.4).asGroupedBackground(theme.base.mode)
-                        : theme.colors.background.lighter(0.4),
-                        grouped
-                        ? theme.colors.background.darker(0.4).asGroupedBackground(theme.base.mode)
-                        : theme.colors.background.darker(0.4)
-                    ],
-                    startPoint: .topLeading,
-                    endPoint: .bottomTrailing
+                KilimField(
+                    background: grouped ? theme.colors.background.asGroupedBackground(theme.base.mode) : theme.colors.background,
+                    ink: theme.colors.onBackground.opacity(theme.colors.isLight ? 0.045 : 0.07)
                 )
-                : LinearGradient(
-                    colors: [],
-                    startPoint: .topLeading,
-                    endPoint: .bottomTrailing
-                )
-            )
-            .background(
-                theme.base == DefaultTheme.SIMPLEX
-                ? Color.clear
-                : grouped
-                ? theme.colors.background.asGroupedBackground(theme.base.mode)
-                : theme.colors.background
             )
     }
 }

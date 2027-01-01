@@ -1,0 +1,265 @@
+import SwiftUI
+import SimpleXChat
+
+// Kilîm motifs follow TekiliDesign.kt on the Android main branch.
+enum Kilim {
+    static let green = Color(0xFF0FA369)
+    static let deep = Color(0xFF0B7A50)
+    static let night = Color(0xFF0A1F18)
+    static let softNight = Color(0xFF123328)
+    static let gold = Color(0xFFF5B301)
+    static let deepGold = Color(0xFFC98F00)
+    static let paper = Color(0xFFFAF7F0)
+    static let ink = Color(0xFF14201B)
+    static let red = Color(0xFFD9423B)
+
+    static var gradient: LinearGradient {
+        LinearGradient(colors: [Color(0xFF12A86F), Color(0xFF0A5C46), Color(0xFF07382C)],
+                       startPoint: .top, endPoint: .bottom)
+    }
+}
+
+struct KilimEmblem: View {
+    var outer = Kilim.green
+    var inner = Kilim.gold
+
+    var body: some View {
+        Canvas { context, size in
+            let cell = min(size.width, size.height) / 17
+            for y in 0..<17 {
+                for x in 0..<17 {
+                    let distance = abs(x - 8) + abs(y - 8)
+                    let color: Color
+                    switch distance {
+                    case 7, 8: color = outer
+                    case 5, 0, 1: color = inner
+                    case 3: color = outer.opacity(0.55)
+                    default: continue
+                    }
+                    let rect = CGRect(x: CGFloat(x) * cell, y: CGFloat(y) * cell,
+                                      width: cell + 0.5, height: cell + 0.5)
+                    context.fill(Path(rect), with: .color(color))
+                }
+            }
+        }
+        .aspectRatio(1, contentMode: .fit)
+        .accessibilityHidden(true)
+    }
+}
+
+struct KilimBand: View {
+    var color = Kilim.gold
+    var height: CGFloat = 6
+
+    var body: some View {
+        Canvas { context, size in
+            let step = size.height * 1.6
+            guard step > 0 else { return }
+            for i in 0...(Int(size.width / step) + 1) {
+                let x = CGFloat(i) * step
+                var diamond = Path()
+                diamond.move(to: CGPoint(x: x, y: 0))
+                diamond.addLine(to: CGPoint(x: x + step / 2, y: size.height / 2))
+                diamond.addLine(to: CGPoint(x: x, y: size.height))
+                diamond.addLine(to: CGPoint(x: x - step / 2, y: size.height / 2))
+                diamond.closeSubpath()
+                context.fill(diamond, with: .color(color.opacity(i.isMultiple(of: 2) ? 0.55 : 0.18)))
+            }
+        }
+        .frame(height: height)
+        .accessibilityHidden(true)
+        .allowsHitTesting(false)
+    }
+}
+
+struct KilimField: View {
+    var background: Color
+    var ink: Color
+
+    var body: some View {
+        ZStack {
+            background
+            Canvas { context, size in
+                let w: CGFloat = 52
+                let h = w * 1.25
+                for row in 0...(Int(size.height / (h / 2)) + 2) {
+                    let y = CGFloat(row) * h / 2 - h / 2
+                    for column in 0...(Int(size.width / w) + 1) {
+                        let x = CGFloat(column) * w + (row.isMultiple(of: 2) ? 0 : w / 2)
+                        var path = Path()
+                        path.move(to: CGPoint(x: x, y: y - h / 2))
+                        path.addLine(to: CGPoint(x: x + w / 2, y: y))
+                        path.addLine(to: CGPoint(x: x, y: y + h / 2))
+                        path.addLine(to: CGPoint(x: x - w / 2, y: y))
+                        path.closeSubpath()
+                        context.stroke(path, with: .color(ink), lineWidth: 0.8)
+                        if (row + column).isMultiple(of: 3) {
+                            context.fill(Path(CGRect(x: x - 1, y: y - 1, width: 2, height: 2)), with: .color(ink))
+                        }
+                    }
+                }
+            }
+        }
+        .accessibilityHidden(true)
+        .allowsHitTesting(false)
+    }
+}
+
+struct KilimDiamond: View {
+    let icon: String
+    let color: Color
+    let foreground: Color
+    @ScaledMetric(relativeTo: .body) private var size: CGFloat = 32
+
+    init(icon: String, color: Color = Kilim.gold, foreground: Color = Kilim.ink) {
+        self.icon = icon
+        self.color = color
+        self.foreground = foreground
+    }
+
+    var body: some View {
+        ZStack {
+            RoundedRectangle(cornerRadius: size * 0.22)
+                .fill(color)
+                .frame(width: size * 0.74, height: size * 0.74)
+                .rotationEffect(.degrees(45))
+            Image(systemName: icon)
+                .font(.body.weight(.semibold))
+                .foregroundColor(foreground)
+        }
+        .frame(width: size, height: size)
+        .accessibilityHidden(true)
+    }
+}
+
+struct KilimCard: ViewModifier {
+    @EnvironmentObject private var theme: AppTheme
+
+    func body(content: Content) -> some View {
+        content
+            .padding(12)
+            .background(theme.colors.surface, in: RoundedRectangle(cornerRadius: 18))
+            .overlay(RoundedRectangle(cornerRadius: 18).strokeBorder(theme.colors.primary.opacity(0.16)))
+    }
+}
+
+struct KilimSun: View {
+    var body: some View {
+        Canvas { context, size in
+            let radius = min(size.width, size.height) / 2
+            let center = CGPoint(x: size.width / 2, y: size.height / 2)
+            let inner = radius * 0.55
+            let ring = CGRect(x: center.x - inner, y: center.y - inner, width: inner * 2, height: inner * 2)
+            context.stroke(Path(ellipseIn: ring), with: .color(Kilim.gold), lineWidth: 2)
+            for ray in 0..<21 {
+                let angle = CGFloat(ray) * 2 * .pi / 21 - .pi / 2
+                var line = Path()
+                line.move(to: CGPoint(x: center.x + cos(angle) * radius * 0.68, y: center.y + sin(angle) * radius * 0.68))
+                line.addLine(to: CGPoint(x: center.x + cos(angle) * radius * 0.94, y: center.y + sin(angle) * radius * 0.94))
+                context.stroke(line, with: .color(Kilim.gold), style: StrokeStyle(lineWidth: 2, lineCap: .round))
+            }
+        }
+        .accessibilityHidden(true)
+    }
+}
+
+struct KilimTorStatus: View {
+    @ObservedObject private var tor = TekiliTor.shared
+
+    var body: some View {
+        let status: LocalizedStringKey = tor.port > 0 ? "kilim.tor.connected" :
+            tor.port == 0 ? "Connecting to Tor…" : "Tor is unavailable"
+        HStack(spacing: 8) {
+            Image(systemName: tor.port > 0 ? "lock.fill" : tor.port == 0 ? "hourglass" : "exclamationmark.triangle.fill")
+                .foregroundColor(tor.port > 0 ? Color(0xFF7CF2B8) : Kilim.gold)
+                .accessibilityHidden(true)
+            Text(status).font(.subheadline.weight(.medium))
+        }
+        .foregroundColor(.white)
+        .accessibilityElement(children: .combine)
+    }
+}
+
+struct KilimIntro: View {
+    let waiting: Bool
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var visible = false
+
+    var body: some View {
+        ScrollView {
+            VStack(spacing: 22) {
+                KilimEmblem(outer: Kilim.paper).frame(width: 80, height: 80)
+                Image("tekili_logo_karte").resizable().scaledToFit()
+                    .frame(maxWidth: 260).accessibilityLabel("Têkilî")
+                Text("kilim.tagline").font(.title3.weight(.semibold))
+                KilimBand(color: waiting ? Kilim.gold : Kilim.red)
+                if waiting { ProgressView().tint(Kilim.gold) }
+                KilimTorStatus()
+                Text(waiting ? "Chat will start after Tor connects." :
+                     "Network access is blocked. Close and reopen Têkilî to try again.")
+                    .font(.body)
+            }
+            .foregroundColor(.white)
+            .multilineTextAlignment(.center)
+            .padding(32)
+            .frame(maxWidth: .infinity)
+            .opacity(visible || reduceMotion ? 1 : 0)
+        }
+        .background(Kilim.gradient.ignoresSafeArea())
+        .onAppear {
+            if reduceMotion { visible = true }
+            else { withAnimation(.easeOut(duration: 0.35)) { visible = true } }
+        }
+    }
+}
+
+struct KilimWelcome: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var raised = false
+
+    var body: some View {
+        VStack(spacing: 20) {
+            Image("tekili_logo_karte").resizable().scaledToFit()
+                .frame(maxWidth: 245).accessibilityLabel("Têkilî")
+                .offset(y: raised || reduceMotion ? 0 : 20)
+            (Text(verbatim: "Nermalava ") + Text(verbatim: "azad").foregroundColor(Kilim.gold)
+                + Text(verbatim: ", bi zimanê me."))
+                .font(.title2.weight(.semibold))
+            HStack(spacing: 20) {
+                ForEach(["github", "onion", "fdroid"], id: \.self) { mark in
+                    Image("zeichen_" + mark).resizable().scaledToFit().frame(width: 26, height: 26)
+                }
+            }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("GitHub, Onion, F-Droid")
+            KilimBand(height: 7)
+            Text("kilim.credit").font(.footnote)
+            Image("hevpar_wortmarke_dunkel").resizable().scaledToFit()
+                .frame(height: 52).accessibilityLabel("Hevpar")
+        }
+        .foregroundColor(.white)
+        .multilineTextAlignment(.center)
+        .frame(maxWidth: .infinity)
+        .padding(24)
+        .background(Kilim.gradient, in: RoundedRectangle(cornerRadius: 28))
+        .onAppear {
+            if reduceMotion { raised = true }
+            else { withAnimation(.easeOut(duration: 0.6)) { raised = true } }
+        }
+    }
+}
+
+struct KilimIllustration: View {
+    let icon: String
+
+    var body: some View {
+        ZStack {
+            KilimField(background: Kilim.softNight, ink: Kilim.gold.opacity(0.14))
+            KilimEmblem(outer: Kilim.green, inner: Kilim.gold).frame(width: 132, height: 132)
+            KilimDiamond(icon: icon, color: Kilim.paper)
+        }
+        .frame(height: 166)
+        .clipShape(RoundedRectangle(cornerRadius: 24))
+        .accessibilityHidden(true)
+    }
+}

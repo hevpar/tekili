@@ -11,6 +11,7 @@ import SwiftUI
 
 // Spec: spec/services/theme.md#PresetWallpaper
 public enum PresetWallpaper: CaseIterable {
+    case kilim
     case cats
     case flowers
     case hearts
@@ -24,6 +25,7 @@ public enum PresetWallpaper: CaseIterable {
 
     public var filename: String {
         switch self {
+        case .kilim: "kilim"
         case .cats: "cats"
         case .flowers: "flowers"
         case .hearts: "hearts"
@@ -35,6 +37,7 @@ public enum PresetWallpaper: CaseIterable {
 
     public var scale: Float {
         switch self {
+        case .kilim: 0.36
         case .cats: 0.63
         case .flowers: 0.53
         case .hearts: 0.59
@@ -46,6 +49,12 @@ public enum PresetWallpaper: CaseIterable {
 
     public var background: [DefaultTheme: Color] {
         switch self {
+        case .kilim: [
+            DefaultTheme.LIGHT: "#ffF7F3E8".colorFromReadableHex(),
+            DefaultTheme.DARK: "#ff0D1A14".colorFromReadableHex(),
+            DefaultTheme.SIMPLEX: "#ff0D1A14".colorFromReadableHex(),
+            DefaultTheme.BLACK: "#ff070707".colorFromReadableHex()
+        ]
         case .cats: wallpaperBackgrounds(light: "#ffF8F6EA")
         case .flowers: wallpaperBackgrounds(light: "#ffE2FFE4")
         case .hearts: wallpaperBackgrounds(light: "#ffFDECEC")
@@ -57,6 +66,12 @@ public enum PresetWallpaper: CaseIterable {
 
     public var tint: [DefaultTheme: Color] {
         switch self {
+        case .kilim: [
+            DefaultTheme.LIGHT: "#ffEBE3CB".colorFromReadableHex(),
+            DefaultTheme.DARK: "#ff173026".colorFromReadableHex(),
+            DefaultTheme.SIMPLEX: "#ff173026".colorFromReadableHex(),
+            DefaultTheme.BLACK: "#ff13211B".colorFromReadableHex()
+        ]
         case .cats: [
             DefaultTheme.LIGHT: "#ffefdca6".colorFromReadableHex(),
             DefaultTheme.DARK: "#ff4b3b0e".colorFromReadableHex(),
@@ -98,6 +113,24 @@ public enum PresetWallpaper: CaseIterable {
 
     public var colors: [DefaultTheme: ThemeColors] {
         switch self {
+        case .kilim: [
+            DefaultTheme.LIGHT: ThemeColors.from(
+                sentMessage: "#ffE2F4EA", sentQuote: "#ffCDEBDC",
+                receivedMessage: "#ffFFFFFF", receivedQuote: "#ffF1EEE4"
+            ),
+            DefaultTheme.DARK: ThemeColors.from(
+                sentMessage: "#ff17382C", sentQuote: "#ff1F4A3A",
+                receivedMessage: "#ff1B2621", receivedQuote: "#ff2A3731"
+            ),
+            DefaultTheme.SIMPLEX: ThemeColors.from(
+                sentMessage: "#ff17382C", sentQuote: "#ff1F4A3A",
+                receivedMessage: "#ff1B2621", receivedQuote: "#ff2A3731"
+            ),
+            DefaultTheme.BLACK: ThemeColors.from(
+                sentMessage: "#ff17382C", sentQuote: "#ff1F4A3A",
+                receivedMessage: "#ff1B2621", receivedQuote: "#ff2A3731"
+            )
+        ]
         case .cats: [
             DefaultTheme.LIGHT: ThemeColors.from(
                 sentMessage: "#fffffaed",
@@ -259,6 +292,7 @@ public enum PresetWallpaper: CaseIterable {
 
     public static func from(_ filename: String) -> PresetWallpaper? {
         switch filename {
+        case PresetWallpaper.kilim.filename: PresetWallpaper.kilim
         case PresetWallpaper.cats.filename: PresetWallpaper.cats
         case PresetWallpaper.flowers.filename: PresetWallpaper.flowers
         case PresetWallpaper.hearts.filename: PresetWallpaper.hearts

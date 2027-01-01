@@ -60,6 +60,7 @@ struct ContentView: View {
     var body: some View {
         if #available(iOS 16.0, *) {
             allViews()
+                .tint(theme.colors.primary)
                 .scrollContentBackground(.hidden)
         } else {
             // on iOS 15 scroll view background disabled in SceneDelegate
@@ -208,7 +209,7 @@ struct ContentView: View {
         }
         .padding(.horizontal)
         .frame(height: callTopPadding)
-        .background(Color(uiColor: UIColor(red: 47/255, green: 208/255, blue: 88/255, alpha: 1)))
+        .background(Kilim.deep)
         .onTapGesture {
             chatModel.activeCallViewIsCollapsed = false
         }

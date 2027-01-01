@@ -80,13 +80,13 @@ struct ConnectBannerCard: View {
                     Text(title)
                         .font(.footnote)
                         .foregroundColor(theme.colors.onBackground)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.75)
+                        .multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
-                .frame(height: 20)
+                .frame(minHeight: 20)
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 8)
-                .background(ToolbarMaterial.material(toolbarMaterial))
+                .background(theme.colors.surface)
             }
         }
         .buttonStyle(.plain)
@@ -104,9 +104,7 @@ struct ConnectBannerCard: View {
                 startPoint: gp.start,
                 endPoint: gp.end
             )
-            Image(systemName: icon)
-                .font(.system(size: 40))
-                .foregroundColor(theme.colors.primary)
+            KilimDiamond(icon: icon)
         }
         .aspectRatio(bannerImageRatio, contentMode: .fit)
         .frame(maxWidth: .infinity)

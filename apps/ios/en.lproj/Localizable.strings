@@ -24,3 +24,14 @@
 
 /* No comment provided by engineer. */
 "No group!" = "Group not found!";
+
+/* Têkilî · Kilîm */
+"kilim.welcome" = "Silav! Welcome to Têkilî";
+"kilim.start" = "Têkilî works without a phone number. Invite someone with a link, or open an invitation you received.";
+"kilim.tagline" = "A connection that stays yours.";
+"kilim.credit" = "Developed by communalist young people.";
+"kilim.tor.connected" = "Connected via Tor";
+"kilim.radio.unavailable" = "Radio is not available on this device.";
+"kilim.radio" = "Radio";
+"kilim.invite" = "Invite someone";
+"kilim.accept" = "I have an invitation";

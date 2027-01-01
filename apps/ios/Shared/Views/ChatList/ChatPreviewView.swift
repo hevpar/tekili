@@ -95,11 +95,22 @@ struct ChatPreviewView: View {
                 .frame(maxHeight: .infinity)
             }
             .opacity(deleting ? 0.4 : 1)
-            .padding(.bottom, -8)
+            .padding(.vertical, 4)
 
             if deleting {
                 ProgressView()
                     .scaleEffect(2)
+            }
+        }
+        .padding(.horizontal, 8)
+        .background(theme.colors.surface, in: RoundedRectangle(cornerRadius: 16))
+        .overlay(alignment: .leading) {
+            if chat.chatStats.unreadCount > 0 || chat.chatStats.unreadChat {
+                RoundedRectangle(cornerRadius: 2)
+                    .fill(Kilim.gold)
+                    .frame(width: 4)
+                    .padding(.vertical, 14)
+                    .accessibilityHidden(true)
             }
         }
         .onChange(of: chatModel.deletedChats.contains(chat.chatInfo.id)) { contains in
@@ -240,10 +251,10 @@ struct ChatPreviewView: View {
                 let singleUnreadIsMention = s.unreadMentions > 0 && s.unreadCount == 1
                 (singleUnreadIsMention ? Text("\(MENTION_START)") : unreadCountText(s.unreadCount))
                     .font(userFont <= .xxxLarge ? .caption : .caption2)
-                    .foregroundColor(.white)
+                    .foregroundColor(singleUnreadIsMention ? .white : (theme.colors.isLight || chat.chatInfo.ntfsEnabled(false) || chat.chatInfo.chatType == .local) ? Kilim.ink : Kilim.paper)
                     .padding(.horizontal, dynamicSize(userFont).unreadPadding)
                     .frame(minWidth: dynamicChatInfoSize, minHeight: dynamicChatInfoSize)
-                    .background(singleUnreadIsMention ? mentionColor : chat.chatInfo.ntfsEnabled(false) || chat.chatInfo.chatType == .local ? theme.colors.primary : theme.colors.secondary)
+                    .background(singleUnreadIsMention ? mentionColor : chat.chatInfo.ntfsEnabled(false) || chat.chatInfo.chatType == .local ? Kilim.gold : theme.colors.secondaryVariant)
                     .cornerRadius(dynamicSize(userFont).unreadCorner)
             }
             .frame(height: dynamicChatInfoSize)

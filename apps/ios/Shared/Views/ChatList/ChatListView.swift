@@ -241,7 +241,7 @@ struct ChatListView: View {
         let tm = ToolbarMaterial.material(toolbarMaterial)
         return withToolbar(tm) {
             chatList
-                .background(theme.colors.background)
+                .modifier(ThemedBackground())
                 .navigationBarTitleDisplayMode(.inline)
                 .navigationBarHidden(searchMode || oneHandUI)
         }
@@ -274,11 +274,11 @@ struct ChatListView: View {
             ))
         }
         .safeAreaInset(edge: .top) {
-            if oneHandUI { Divider().background(tm) }
+            if oneHandUI { KilimBand(height: 4).background(tm) }
         }
         .safeAreaInset(edge: .bottom) {
             if oneHandUI {
-                Divider().padding(.bottom, Self.hasHomeIndicator ? 0 : 8).background(tm)
+                KilimBand(height: 4).padding(.bottom, Self.hasHomeIndicator ? 0 : 8).background(tm)
             }
         }
         .sheet(item: $sheet) { sheet in
@@ -355,19 +355,22 @@ struct ChatListView: View {
     }
 
     @ViewBuilder var leadingToolbarItem: some View {
-        let user = chatModel.currentUser ?? User.sampleData
-        ZStack(alignment: .topTrailing) {
-            ProfileImage(imageStr: user.image, size: 32, color: Color(uiColor: .quaternaryLabel))
-                .padding([.top, .trailing], 3)
-            let allRead = chatModel.users
-                .filter { u in !u.user.activeUser && !u.user.hidden }
-                .allSatisfy { u in u.unreadCount == 0 }
-            if !allRead {
-                unreadBadge(size: 12)
+        if let user = chatModel.currentUser {
+            ZStack(alignment: .topTrailing) {
+                ProfileImage(imageStr: user.image, size: 32, color: Color(uiColor: .quaternaryLabel))
+                    .padding([.top, .trailing], 3)
+                let allRead = chatModel.users
+                    .filter { u in !u.user.activeUser && !u.user.hidden }
+                    .allSatisfy { u in u.unreadCount == 0 }
+                if !allRead {
+                    unreadBadge(size: 12)
+                }
             }
-        }
-        .onTapGesture {
-            userPickerShown = true
+            .onTapGesture {
+                userPickerShown = true
+            }
+            .accessibilityLabel(Text(user.displayName))
+            .accessibilityAddTraits(.isButton)
         }
     }
     
@@ -480,6 +483,18 @@ struct ChatListView: View {
             ScrollViewReader { scrollProxy in
                 List {
                     if !chatModel.chats.isEmpty {
+                        if !searchMode {
+                            HStack(spacing: 10) {
+                                KilimEmblem().frame(width: 32, height: 32)
+                                Text(verbatim: "Têkilî")
+                                    .font(.title2.bold())
+                                    .foregroundColor(theme.appColors.title)
+                                Spacer()
+                            }
+                            .scaleEffect(x: 1, y: oneHandUI ? -1 : 1)
+                            .listRowSeparator(.hidden)
+                            .listRowBackground(Color.clear)
+                        }
                         ChatListSearchBar(
                             searchMode: $searchMode,
                             searchFocussed: $searchFocussed,
@@ -566,6 +581,8 @@ struct ChatListView: View {
                         ForEach(cs, id: \.viewId) { chat in
                             ChatListNavLink(chat: chat, parentSheet: $sheet)
                                 .scaleEffect(x: 1, y: oneHandUI ? -1 : 1, anchor: .center)
+                                .listRowSeparator(.hidden)
+                                .padding(.vertical, 3)
                                 .padding(.trailing, -16)
                                 .disabled(chatModel.chatRunning != true || chatModel.deletedChats.contains(chat.chatInfo.id))
                                 .listRowBackground(Color.clear)
@@ -608,7 +625,10 @@ struct ChatListView: View {
                 }
             }
             if cs.isEmpty && !chatModel.chats.isEmpty {
-                noChatsView()
+                VStack(spacing: 16) {
+                    KilimEmblem().frame(width: 88, height: 88)
+                    noChatsView()
+                }
                     .scaleEffect(x: 1, y: oneHandUI ? -1 : 1, anchor: .center)
                     .foregroundColor(.secondary)
             }
@@ -641,7 +661,7 @@ struct ChatListView: View {
     private func unreadBadge(size: CGFloat = 18) -> some View {
         Circle()
             .frame(width: size, height: size)
-            .foregroundColor(theme.colors.primary)
+            .foregroundColor(Kilim.gold)
     }
     
     @ViewBuilder private func chatView() -> some View {
@@ -713,6 +733,7 @@ struct ChatListView: View {
 }
 
 struct SubsStatusIndicator: View {
+    @EnvironmentObject private var theme: AppTheme
     @State private var subs: SMPServerSubs = SMPServerSubs.newSMPServerSubs
     @State private var hasSess: Bool = false
     @State private var task: Task<Void, Never>?
@@ -725,7 +746,7 @@ struct SubsStatusIndicator: View {
             showServersSummary = true
         } label: {
             HStack(spacing: 4) {
-                Text("Chats").foregroundStyle(Color.primary).fixedSize().font(.headline)
+                Text("Chats").foregroundColor(theme.colors.primary).font(.headline)
                 SubscriptionStatusIndicatorView(subs: subs, hasSess: hasSess)
                 if showSubscriptionPercentage {
                     SubscriptionStatusPercentageView(subs: subs, hasSess: hasSess)
@@ -823,7 +844,7 @@ struct ChatListSearchBar: View {
                 }
                 .padding(EdgeInsets(top: 7, leading: 7, bottom: 7, trailing: 7))
                 .foregroundColor(theme.colors.secondary)
-                .background(Color(.tertiarySystemFill))
+                .background(theme.colors.surface)
                 .cornerRadius(10.0)
 
                 if searchFocussed {

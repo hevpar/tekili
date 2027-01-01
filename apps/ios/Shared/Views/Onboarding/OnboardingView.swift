@@ -36,6 +36,7 @@ struct OnboardingView: View {
             case .onboardingComplete: EmptyView()
             }
         }
+        .navigationViewStyle(.stack)
     }
 }
 

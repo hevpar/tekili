@@ -174,13 +174,13 @@ struct SendMessageView: View {
         Button {
             sendMessage(nil)
         } label: {
-            Image(systemName: composeState.editing || composeState.liveMessage != nil
-                  ? "checkmark.circle.fill"
-                  : "arrow.up.circle.fill")
-            .resizable()
-            .foregroundColor(sendButtonColor)
-            .frame(width: sendButtonSize, height: sendButtonSize)
+            KilimDiamond(
+                icon: composeState.editing || composeState.liveMessage != nil ? "checkmark" : "arrow.up",
+                color: sendButtonColor,
+                foreground: theme.colors.isLight ? .white : Kilim.night
+            )
             .opacity(sendButtonOpacity)
+            .accessibilityLabel(composeState.editing ? "Save changes" : "Send message")
         }
         .disabled(
             !composeState.sendEnabled ||
@@ -189,7 +189,8 @@ struct SendMessageView: View {
             composeState.endLiveDisabled ||
             disableSendButton
         )
-        .frame(width: 31, height: 31)
+        .frame(minWidth: 44, minHeight: 44)
+        .contentShape(Rectangle())
         .contextMenu{
             sendButtonContextMenuItems()
         }

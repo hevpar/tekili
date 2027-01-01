@@ -207,28 +207,7 @@ struct CreateFirstProfile: View {
         GeometryReader { g in
             let v = ScrollView {
                 VStack(alignment: .center, spacing: spacing) {
-                    #if SIMPLEX_ASSETS
-                    Image(colorScheme == .light ? "your-profile" : "your-profile-light")
-                        .resizable()
-                        .scaledToFit()
-                        .frame(maxWidth: .infinity)
-                    #else
-                    ZStack {
-                        let gp = OnboardingCardView.gradientPoints(aspectRatio: 1.0, scale: colorScheme == .light ? 1.2 : 1.5)
-                        LinearGradient(
-                            stops: colorScheme == .light ? OnboardingCardView.lightStops : OnboardingCardView.darkStops,
-                            startPoint: gp.start,
-                            endPoint: gp.end
-                        )
-                        Image(systemName: "person.crop.rectangle")
-                            .font(.system(size: 72))
-                            .foregroundColor(theme.colors.primary)
-                    }
-                    .aspectRatio(1.0, contentMode: .fit)
-                    .clipShape(RoundedRectangle(cornerRadius: 24))
-                    .padding(.horizontal, 25)
-                    .frame(maxWidth: .infinity)
-                    #endif
+                    KilimIllustration(icon: "person.crop.rectangle")
 
                     Text("Your profile")
                         .font(.largeTitle)

@@ -18,7 +18,7 @@ struct OnboardingButtonStyle: ButtonStyle {
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(.system(size: 17, weight: .semibold))
+            .font(.headline)
             .padding()
             .frame(maxWidth: .infinity)
             .background(
@@ -28,7 +28,7 @@ struct OnboardingButtonStyle: ButtonStyle {
                     ? .gray.opacity(0.17)
                     : .gray.opacity(0.27)
                 )
-                : theme.colors.primary
+                : Kilim.deep
             )
             .foregroundColor(
                 isDisabled
@@ -123,26 +123,7 @@ struct OnboardingConditionsView: View {
 
     @ViewBuilder
     private func heroImage() -> some View {
-        #if SIMPLEX_ASSETS
-        Image(colorScheme == .light ? "network-commitments" : "network-commitments-light")
-            .resizable()
-            .scaledToFit()
-        #else
-        ZStack {
-            let gp = OnboardingCardView.gradientPoints(aspectRatio: 1.5, scale: colorScheme == .light ? 1.2 : 1.5)
-            LinearGradient(
-                stops: colorScheme == .light ? OnboardingCardView.lightStops : OnboardingCardView.darkStops,
-                startPoint: gp.start,
-                endPoint: gp.end
-            )
-            Image(systemName: "checkmark.shield")
-                .font(.system(size: 72))
-                .foregroundColor(theme.colors.primary)
-        }
-        .aspectRatio(1.5, contentMode: .fit)
-        .clipShape(RoundedRectangle(cornerRadius: 24))
-        .padding(.horizontal, 25)
-        #endif
+        KilimIllustration(icon: "checkmark.shield")
     }
 
     private func acceptButton() -> some View {

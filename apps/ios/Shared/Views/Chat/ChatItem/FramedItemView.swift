@@ -140,7 +140,13 @@ struct FramedItemView: View {
                 }
             }
         }
-            .background { if !terminal { chatItemFrameColorMaybeImageOrVideo(chatItem, theme).modifier(ChatTailPadding()) } }
+            .background {
+                if !terminal {
+                    chatItemFrameColorMaybeImageOrVideo(chatItem, theme)
+                        .modifier(ChatTailPadding())
+                }
+            }
+            .foregroundColor(theme.colors.onSurface)
             .onPreferenceChange(DetermineWidth.Key.self) { msgWidth = $0 }
             .padding(.bottom, terminal && metaPlacement.gapBelowBlock ? terminalCardBottomGap(chatItem) : 0)
 

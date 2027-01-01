@@ -633,93 +633,93 @@ public struct ThemeModeOverride: Codable, Equatable, Hashable {
         ThemeModeOverride(
             mode: mode,
             colors: ThemeOverrides(base: base).withFilledColors(base, nil, nil, nil, nil, nil),
-            wallpaper: ThemeWallpaper(preset: PresetWallpaper.school.filename)
+            wallpaper: ThemeWallpaper(preset: PresetWallpaper.kilim.filename)
         )
     }
 }
 
 public let DarkColorPalette = Colors(
-    primary: SimplexBlue,
-    primaryVariant: SimplexBlue,
-    secondary: HighOrLowlight,
-    secondaryVariant: DarkGray,
-    background: Color.black,
-    surface: Color(0xFF222222),
-    error: Color.red,
-    onBackground: Color.white,
-    onSurface: Color.white,
+    primary: Color(0xFF3DD68C),
+    primaryVariant: Color(0xFF0FA369),
+    secondary: Color(0xFFB8CBC2),
+    secondaryVariant: Color(0xFF2B4A3C),
+    background: Color(0xFF0A1F18),
+    surface: Color(0xFF123328),
+    error: Color(0xFFD9423B),
+    onBackground: Color(0xFFFAF7F0),
+    onSurface: Color(0xFFFAF7F0),
     isLight: false
 )
 public let DarkColorPaletteApp = AppColors(
-    title: .white,
-    primaryVariant2: Color(0xFF18262E),
-    sentMessage: Color(0xFF18262E),
-    sentQuote: Color(0xFF1D3847),
-    receivedMessage: Color(0xff262627),
-    receivedQuote: Color(0xff373739)
+    title: Color(0xFFF5B301),
+    primaryVariant2: Color(0xFF17382C),
+    sentMessage: Color(0xFF17382C),
+    sentQuote: Color(0xFF1F4A3A),
+    receivedMessage: Color(0xFF1B2621),
+    receivedQuote: Color(0xFF2A3731)
 )
 
-public let LightColorPalette = Colors (
-    primary: SimplexBlue,
-    primaryVariant: SimplexBlue,
-    secondary: HighOrLowlight,
-    secondaryVariant: LightGray,
-    background: Color.white,
-    surface: Color.white,
-    error: Color.red,
-    onBackground: Color.black,
-    onSurface: Color.black,
+public let LightColorPalette = Colors(
+    primary: Color(0xFF0B7A50),
+    primaryVariant: Color(0xFF0FA369),
+    secondary: Color(0xFF6B6766),
+    secondaryVariant: Color(0xFFEDE7D8),
+    background: Color(0xFFFAF7F0),
+    surface: Color(0xFFFFFFFF),
+    error: Color(0xFFD9423B),
+    onBackground: Color(0xFF14201B),
+    onSurface: Color(0xFF14201B),
     isLight: true
 )
 public let LightColorPaletteApp = AppColors(
-    title: .black,
-    primaryVariant2: Color(0xFFE9F7FF),
-    sentMessage: Color(0xFFE9F7FF),
-    sentQuote: Color(0xFFD6F0FF),
-    receivedMessage: Color(0xfff5f5f6),
-    receivedQuote: Color(0xffececee)
+    title: Color(0xFF0B7A50),
+    primaryVariant2: Color(0xFFE7F6EF),
+    sentMessage: Color(0xFFE7F6EF),
+    sentQuote: Color(0xFFD2EFE1),
+    receivedMessage: Color(0xFFFFFFFF),
+    receivedQuote: Color(0xFFF1EEE4)
 )
 
 public let SimplexColorPalette = Colors(
-    primary: Color(0xFF70F0F9),
-    primaryVariant: Color(0xFF1298A5),
-    secondary: HighOrLowlight,
-    secondaryVariant: Color(0xFF2C464D),
-    background: Color(0xFF111528),
-    surface: Color(0xFF121C37),
-    error: Color.red,
-    onBackground: Color.white,
-    onSurface: Color.white,
+    primary: Color(0xFF3DD68C),
+    primaryVariant: Color(0xFF0FA369),
+    secondary: Color(0xFFB8CBC2),
+    secondaryVariant: Color(0xFF2B4A3C),
+    background: Color(0xFF0D1A14),
+    surface: Color(0xFF13261D),
+    error: Color(0xFFD9423B),
+    onBackground: Color(0xFFFAF7F0),
+    onSurface: Color(0xFFFAF7F0),
     isLight: false
 )
 public let SimplexColorPaletteApp = AppColors(
-    title: .white,
-    primaryVariant2: Color(0xFF172941),
-    sentMessage: Color(0xFF172941),
-    sentQuote: Color(0xFF1C3A57),
-    receivedMessage: Color(0xff25283a),
-    receivedQuote: Color(0xff36394a)
+    title: Color(0xFFF5B301),
+    primaryVariant2: Color(0xFF17322A),
+    sentMessage: Color(0xFF17322A),
+    sentQuote: Color(0xFF1E4536),
+    receivedMessage: Color(0xFF1F2A26),
+    receivedQuote: Color(0xFF2E3C37)
 )
 
 public let BlackColorPalette = Colors(
-    primary: Color(0xff0077e0),
-    primaryVariant: Color(0xff0077e0),
-    secondary: HighOrLowlight,
-    secondaryVariant: DarkGray,
-    background: Color(0xff070707),
-    surface: Color(0xff161617),
-    error: Color.red,
-    onBackground: Color.white,
-    onSurface: Color.white,
+    primary: Color(0xFF3DD68C),
+    primaryVariant: Color(0xFF0B7A50),
+    secondary: Color(0xFFB8CBC2),
+    secondaryVariant: Color(0xFF2B4A3C),
+    background: Color(0xFF070707),
+    surface: Color(0xFF161617),
+    error: Color(0xFFD9423B),
+    onBackground: Color(0xFFFAF7F0),
+    onSurface: Color(0xFFFAF7F0),
     isLight: false
 )
 public let BlackColorPaletteApp = AppColors(
-    title: .white,
-    primaryVariant2: Color(0xff243747),
-    sentMessage: Color(0xFF18262E),
-    sentQuote: Color(0xFF1D3847),
-    receivedMessage: Color(0xff1b1b1b),
-    receivedQuote: Color(0xff29292b)
+    title: Color(0xFFF5B301),
+    primaryVariant2: Color(0xFF16281F),
+    sentMessage: Color(0xFF16281F),
+    sentQuote: Color(0xFF1E3A2C),
+    receivedMessage: Color(0xFF1B1B1B),
+    receivedQuote: Color(0xFF29292B)
 )
 
 extension Colors {

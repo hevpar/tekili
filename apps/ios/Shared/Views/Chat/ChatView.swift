@@ -226,7 +226,7 @@ struct ChatView: View {
         .safeAreaInset(edge: .top) {
             VStack(spacing: .zero) {
                 if showSearch { searchToolbar() }
-                Divider()
+                KilimBand(height: 4)
             }
             .background(ToolbarMaterial.material(toolbarMaterial))
         }
@@ -237,6 +237,7 @@ struct ChatView: View {
         )
         .background(theme.colors.background)
         .navigationBarTitleDisplayMode(.inline)
+        .tint(theme.colors.primary)
         .environmentObject(theme)
         .confirmationDialog(selectedChatItems?.count == 1 ? "Delete message?" : "Delete \((selectedChatItems?.count ?? 0)) messages?", isPresented: $showDeleteSelectedMessages, titleVisibility: .visible) {
             Button("Delete for me", role: .destructive) {

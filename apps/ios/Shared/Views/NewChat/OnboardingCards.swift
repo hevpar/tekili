@@ -12,30 +12,20 @@ import SimpleXChat
 // MARK: - Card component
 
 struct OnboardingCardView: View {
-    @Environment(\.colorScheme) var colorScheme
     @EnvironmentObject var theme: AppTheme
-    @AppStorage(DEFAULT_TOOLBAR_MATERIAL) private var toolbarMaterial = ToolbarMaterial.defaultMaterial
-    let imageName: String
     let icon: String
     let title: LocalizedStringKey
     var subtitle: LocalizedStringKey? = nil
-    let labelHeightRatio: CGFloat
     let action: () -> Void
 
     static let lightStops: [Gradient.Stop] = [
-        .init(color: oklch(0.9219, 0.0431, 249.4), location: 0.0),
-        .init(color: oklch(0.9198, 0.0471, 240.7), location: 0.5),
-        .init(color: oklch(0.9772, 0.0358, 196.6), location: 0.9),
-        .init(color: oklch(0.9829, 0.0104, 70.0), location: 0.95),
-        .init(color: oklch(0.9886, 0.0272, 99.1), location: 1.0)
+        .init(color: Kilim.deep, location: 0),
+        .init(color: Kilim.green, location: 1)
     ]
 
     static let darkStops: [Gradient.Stop] = [
-        .init(color: oklch(0.1578, 0.0609, 267.3), location: 0.4),
-        .init(color: oklch(0.4729, 0.1574, 267.3), location: 0.72),
-        .init(color: oklch(0.9024, 0.0760, 202.8), location: 0.9),
-        .init(color: oklch(0.9384, 0.0354, 65.0), location: 0.95),
-        .init(color: oklch(0.9744, 0.0370, 88.4), location: 1.0)
+        .init(color: Kilim.night, location: 0),
+        .init(color: Kilim.softNight, location: 1)
     ]
 
     static let gradientAngle: Double = 80.0 * .pi / 180.0
@@ -66,65 +56,30 @@ struct OnboardingCardView: View {
 
     var body: some View {
         Button(action: action) {
-            GeometryReader { geo in
-                let labelHeight = geo.size.width * labelHeightRatio
-                let imageHeight = max(geo.size.height - labelHeight, 1)
-                let imageAspect = imageHeight / geo.size.width
-                let gp = Self.gradientPoints(aspectRatio: imageAspect, scale: colorScheme == .light ? 1.2 : 1.5)
-                VStack(spacing: 0) {
-                    ZStack {
-                        LinearGradient(
-                            stops: colorScheme == .light ? Self.lightStops : Self.darkStops,
-                            startPoint: gp.start,
-                            endPoint: gp.end
-                        )
-                        #if SIMPLEX_ASSETS
-                        Image(colorScheme == .light ? imageName : "\(imageName)-light")
-                            .resizable()
-                            .scaledToFit()
-                            .frame(maxWidth: .infinity, maxHeight: .infinity)
-                            .clipped()
-                        #else
-                        Image(systemName: icon)
-                            .font(.system(size: imageHeight * 0.25))
-                            .foregroundColor(theme.colors.primary)
-                        #endif
-                    }
-                    .frame(height: imageHeight)
-
-                    labelRow(height: labelHeight)
+            VStack(spacing: 0) {
+                ZStack {
+                    KilimField(background: Kilim.softNight, ink: Kilim.gold.opacity(0.13))
+                    KilimEmblem().frame(width: 92, height: 92)
+                    KilimDiamond(icon: icon, color: Kilim.paper)
                 }
+                .frame(minHeight: 100)
+                .accessibilityHidden(true)
+                KilimBand()
+                VStack(spacing: 4) {
+                    Text(title).font(.headline)
+                    if let subtitle {
+                        Text(subtitle).font(.footnote).foregroundColor(theme.colors.secondary)
+                    }
+                }
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+                .foregroundColor(theme.colors.onBackground)
+                .padding(14)
             }
+            .background(theme.colors.surface)
             .clipShape(RoundedRectangle(cornerRadius: 24))
         }
         .buttonStyle(.plain)
-    }
-
-    private func labelRow(height: CGFloat) -> some View {
-        VStack {
-            HStack {
-                #if SIMPLEX_ASSETS
-                Image(systemName: icon)
-                    .font(.system(size: 24))
-                    .foregroundColor(theme.colors.primary)
-                #endif
-                Text(title)
-                    .font(.body)
-                    .fontWeight(.medium)
-                    .foregroundColor(theme.colors.onBackground)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.75)
-            }
-            if let subtitle {
-                Text(subtitle)
-                    .font(.footnote)
-                    .foregroundColor(theme.colors.onBackground.opacity(0.7))
-            }
-        }
-        .frame(height: height)
-        .frame(maxWidth: .infinity, alignment: .center)
-        .padding(.horizontal, 16)
-        .background(ToolbarMaterial.material(toolbarMaterial))
     }
 }
 
@@ -182,18 +137,18 @@ struct ConnectOnboardingView: View {
         let cardWidth = isLandscape
             ? (geo.size.width - padding * 2 - spacing) / 2
             : geo.size.width - padding * 2
-        let maxCardHeight = cardWidth * 0.75
+        let maxCardHeight = max(0, cardWidth * 0.75)
 
         if isLandscape {
             HStack(spacing: spacing) {
-                card1().frame(maxHeight: maxCardHeight)
-                card2().frame(maxHeight: maxCardHeight)
+                card1().frame(minHeight: min(maxCardHeight, 180))
+                card2().frame(minHeight: min(maxCardHeight, 180))
             }
             .padding(.horizontal, padding)
         } else {
             VStack(spacing: spacing) {
-                card1().frame(maxHeight: maxCardHeight)
-                card2().frame(maxHeight: maxCardHeight)
+                card1().frame(minHeight: min(maxCardHeight, 180))
+                card2().frame(minHeight: min(maxCardHeight, 180))
             }
             .padding(.horizontal, padding)
         }
@@ -207,8 +162,7 @@ struct ConnectOnboardingView: View {
         let titleView = Text(title)
             .font(.largeTitle)
             .bold()
-            .lineLimit(1)
-            .minimumScaleFactor(0.67)
+            .multilineTextAlignment(.center)
             .frame(maxWidth: .infinity, alignment: .center)
         if isLandscape {
             ZStack(alignment: .leading) {
@@ -245,32 +199,30 @@ struct ConnectOnboardingView: View {
 
     private var talkToSomeonePage: some View {
         GeometryReader { geo in
-            VStack(spacing: 0) {
-                pageHeader("Talk to someone", showBack: false)
+            ScrollView {
+                VStack(spacing: 0) {
+                    pageHeader("kilim.welcome", showBack: false)
 
-                Spacer(minLength: 16)
+                    Spacer(minLength: 16)
 
-                cardPair(geo) {
-                    OnboardingCardView(
-                        imageName: "card-let-someone-connect-to-you-alpha",
-                        icon: "link.badge.plus",
-                        title: "Let someone connect to you",
-                        labelHeightRatio: 0.132,
-                        action: { withAnimation { currentPage = 1 } }
-                    )
-                } card2: {
-                    OnboardingCardView(
-                        imageName: "card-connect-via-link-alpha",
-                        icon: "qrcode.viewfinder",
-                        title: "Connect via link or QR code",
-                        labelHeightRatio: 0.132,
-                        action: { showConnectViaLink = true }
-                    )
+                    cardPair(geo) {
+                        OnboardingCardView(
+                            icon: "link.badge.plus",
+                            title: "kilim.invite",
+                            action: { withAnimation { currentPage = 1 } }
+                        )
+                    } card2: {
+                        OnboardingCardView(
+                            icon: "qrcode.viewfinder",
+                            title: "kilim.accept",
+                            action: { showConnectViaLink = true }
+                        )
+                    }
+
+                    Spacer(minLength: 16)
                 }
-
-                Spacer(minLength: 16)
+                .frame(maxWidth: .infinity, minHeight: geo.size.height)
             }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
     }
 
@@ -278,34 +230,32 @@ struct ConnectOnboardingView: View {
 
     private var connectWithSomeonePage: some View {
         GeometryReader { geo in
-            VStack(spacing: 0) {
-                pageHeader("Create your link", showBack: true)
+            ScrollView {
+                VStack(spacing: 0) {
+                    pageHeader("Create your link", showBack: true)
 
-                Spacer(minLength: 16)
+                    Spacer(minLength: 16)
 
-                cardPair(geo) {
-                    OnboardingCardView(
-                        imageName: "card-invite-someone-privately-alpha",
-                        icon: "link.badge.plus",
-                        title: "Invite someone privately",
-                        subtitle: "A link for one person to connect",
-                        labelHeightRatio: 0.195,
-                        action: { showInviteSomeone = true }
-                    )
-                } card2: {
-                    OnboardingCardView(
-                        imageName: "card-create-your-public-address-alpha",
-                        icon: "qrcode",
-                        title: m.userAddress != nil ? "Your public address" : "Create your public address",
-                        subtitle: "For anyone to reach you",
-                        labelHeightRatio: 0.195,
-                        action: { showCreateAddress = true }
-                    )
+                    cardPair(geo) {
+                        OnboardingCardView(
+                            icon: "link.badge.plus",
+                            title: "Invite someone privately",
+                            subtitle: "A link for one person to connect",
+                            action: { showInviteSomeone = true }
+                        )
+                    } card2: {
+                        OnboardingCardView(
+                            icon: "qrcode",
+                            title: m.userAddress != nil ? "Your public address" : "Create your public address",
+                            subtitle: "For anyone to reach you",
+                            action: { showCreateAddress = true }
+                        )
+                    }
+
+                    Spacer(minLength: 16)
                 }
-
-                Spacer(minLength: 16)
+                .frame(maxWidth: .infinity, minHeight: geo.size.height)
             }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
     }
 }
