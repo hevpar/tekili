@@ -20,6 +20,12 @@ final class BetelAudioCheck: ObservableObject {
     private var ownsSession = false
     private static let log = Logger(subsystem: "chat.tekili.app", category: "BetelAudioCheck")
     private var stage = "idle"
+    private var gotSamples = false
+    private var gotFrame = false
+
+    private func passed(_ step: String) {
+        Self.log.info("stage=\(step, privacy: .public) result=ok")
+    }
 
     private func checkAudioStatus(_ status: OSStatus) throws {
         guard status == noErr else { throw NSError(domain: NSOSStatusErrorDomain, code: Int(status)) }
@@ -36,8 +42,12 @@ final class BetelAudioCheck: ObservableObject {
         phase = .permission
         let session = AVAudioSession.sharedInstance()
         switch session.recordPermission {
-        case .granted: start(token)
-        case .denied: phase = .denied
+        case .granted:
+            passed("mic-permission")
+            start(token)
+        case .denied:
+            Self.log.error("stage=mic-permission result=denied")
+            phase = .denied
         default:
             session.requestRecordPermission { [weak self] granted in
                 DispatchQueue.main.async {
@@ -45,6 +55,8 @@ final class BetelAudioCheck: ObservableObject {
                     // A permission sheet may interrupt a held gesture. Require
                     // a fresh press after it closes.
                     self.phase = granted ? .idle : .denied
+                    if granted { self.passed("mic-permission") }
+                    else { Self.log.error("stage=mic-permission result=denied") }
                 }
             }
         }
@@ -53,15 +65,14 @@ final class BetelAudioCheck: ObservableObject {
     private func start(_ token: UUID) {
         guard token == generation, phase == .permission, permitted() else { cancel(); return }
         do {
-            stage = "encoder-init"
-            encoder = try BetelAudioCodec(encoding: true)
-            stage = "decoder-init"
-            _ = try BetelAudioCodec(encoding: false)
+            gotSamples = false
+            gotFrame = false
             let session = AVAudioSession.sharedInstance()
             stage = "record-session"
             try session.setCategory(.playAndRecord, mode: .default)
             try session.setActive(true)
             ownsSession = true
+            passed(stage)
             var format = AudioStreamBasicDescription(mSampleRate: 16_000,
                 mFormatID: kAudioFormatLinearPCM,
                 mFormatFlags: kAudioFormatFlagIsSignedInteger | kAudioFormatFlagIsPacked,
@@ -74,6 +85,7 @@ final class BetelAudioCheck: ObservableObject {
             }, Unmanaged.passUnretained(self).toOpaque(), CFRunLoopGetMain(), CFRunLoopMode.commonModes.rawValue, 0, &input)
             try checkAudioStatus(status)
             guard let input else { throw BetelAudioCodec.Failure.codecUnavailable }
+            passed(stage)
             stage = "input-buffers"
             for _ in 0..<3 {
                 var buffer: AudioQueueBufferRef?
@@ -84,6 +96,10 @@ final class BetelAudioCheck: ObservableObject {
             phase = .recording
             stage = "input-start"
             try checkAudioStatus(AudioQueueStart(input, nil))
+            passed(stage)
+            stage = "encoder-init"
+            encoder = try BetelAudioCodec(encoding: true)
+            passed(stage)
             stage = "capture-encode"
             let timer = Timer(timeInterval: 2, repeats: false) { [weak self] _ in
                 self?.release()
@@ -98,15 +114,16 @@ final class BetelAudioCheck: ObservableObject {
         guard input == queue, phase == .recording else { return }
         let token = generation
         // Dispose the queue after its callback returns.
-        func stopLater(_ failure: Bool) {
+        func stopLater(_ failure: Bool, _ error: Error? = nil) {
             DispatchQueue.main.async { [weak self] in
                 guard let self, self.generation == token else { return }
-                if failure { self.fail() } else { self.cancel() }
+                if failure { self.fail(error) } else { self.cancel() }
             }
         }
         guard permitted(), let encoder else { stopLater(false); return }
         let bytes = Int(buffer.pointee.mAudioDataByteSize)
         guard bytes <= 640, bytes % 2 == 0 else { stopLater(true); return }
+        if bytes > 0 && !gotSamples { gotSamples = true; passed("pcm-input") }
         pendingPCM.append(buffer.pointee.mAudioData.assumingMemoryBound(to: UInt8.self), count: bytes)
         if pendingPCM.count >= 640 {
             guard let block = AVAudioPCMBuffer(pcmFormat: encoder.pcm, frameCapacity: 320),
@@ -116,10 +133,20 @@ final class BetelAudioCheck: ObservableObject {
                 if let p = src.baseAddress { UnsafeMutableRawPointer(samples).copyMemory(from: p, byteCount: 640) }
             }
             pendingPCM.removeFirst(640)
-            do { packets.append(try encoder.encode(block)) } catch { stopLater(true); return }
+            do {
+                let packet = try encoder.encode(block)
+                if !packet.isEmpty {
+                    stage = "encoded-frames"
+                    _ = try BetelAudioCodec.split(packet)
+                    if !gotFrame { gotFrame = true; passed(stage) }
+                    packets.append(packet)
+                }
+                stage = "capture-encode"
+            } catch { stopLater(true, error); return }
             guard packets.count <= 6000 else { stopLater(true); return }
         }
-        if AudioQueueEnqueueBuffer(queue, buffer, 0, nil) != noErr { stopLater(true) }
+        do { try checkAudioStatus(AudioQueueEnqueueBuffer(queue, buffer, 0, nil)) }
+        catch { stage = "input-requeue"; stopLater(true, error) }
     }
 
     func release() {
@@ -135,11 +162,20 @@ final class BetelAudioCheck: ObservableObject {
                 packets.append(last)
             }
             self.encoder = nil
-            if packets.isEmpty { cancel(); return }
+            guard !packets.isEmpty else {
+                stage = gotSamples ? "encoded-frames" : "pcm-input"
+                fail()
+                return
+            }
+            stage = "decoder-init"
+            let decoder = try BetelAudioCodec(encoding: false)
+            passed(stage)
             stage = "decode"
-            let decoded = try BetelAudioCodec(encoding: false).decode(packets)
+            let decoded = try decoder.decode(packets)
             packets.removeAll()
-            guard decoded.frameLength > 0, permitted() else { cancel(); return }
+            guard permitted() else { cancel(); return }
+            guard decoded.frameLength > 0 else { fail(); return }
+            passed(stage)
             stage = "playback-session"
             try AVAudioSession.sharedInstance().setCategory(.playback, mode: .default)
             let engine = AVAudioEngine()
@@ -157,16 +193,25 @@ final class BetelAudioCheck: ObservableObject {
             engine.connect(player, to: engine.mainMixerNode, format: format)
             stage = "playback-start"
             try engine.start()
+            passed(stage)
             phase = .playing
             let token = generation
             player.scheduleBuffer(pcm, completionCallbackType: .dataPlayedBack) { [weak self] _ in
                 DispatchQueue.main.async {
                     guard let self, self.generation == token else { return }
+                    self.passed("output-buffer-played")
                     self.cancel()
                     self.phase = .complete
                 }
             }
             player.play()
+            let timeout = Timer(timeInterval: 5, repeats: false) { [weak self] _ in
+                guard let self, self.generation == token, self.phase == .playing else { return }
+                self.stage = "output-buffer-played"
+                self.fail()
+            }
+            deadline = timeout
+            RunLoop.main.add(timeout, forMode: .common)
         } catch { fail(error) }
     }
 
