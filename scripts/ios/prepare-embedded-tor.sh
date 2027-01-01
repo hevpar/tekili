@@ -19,7 +19,7 @@ slice="$work/tor-nolzma.xcframework/ios-arm64"
 python3 "$recipe/verify-device-archives.py" "$slice/tor-nolzma.a"
 
 framework="$output/TorRuntime.framework"
-printf '_tekili_tor_start\n_tekili_tor_port\n' > "$work/exports"
+printf '_tekili_tor_start\n_tekili_tor_port\n_tekili_tor_epoch\n' > "$work/exports"
 xcodebuild -project "$recipe/TorRuntime.xcodeproj" -target TorRuntime \
     -configuration Release -sdk iphoneos \
     CONFIGURATION_BUILD_DIR="$output" OBJROOT="$work/obj" SYMROOT="$work/sym" \
@@ -35,4 +35,5 @@ grep -Eq '^[[:space:]]*minos[[:space:]]+15\.0(\.0)?[[:space:]]*$' "$work/build-v
 xcrun nm -gU "$framework/TorRuntime" | tee "$work/symbols"
 grep -Eq '[[:space:]]_tekili_tor_start$' "$work/symbols"
 grep -Eq '[[:space:]]_tekili_tor_port$' "$work/symbols"
+grep -Eq '[[:space:]]_tekili_tor_epoch$' "$work/symbols"
 shasum -a 256 "$framework/TorRuntime"

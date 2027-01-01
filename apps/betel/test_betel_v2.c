@@ -50,6 +50,20 @@ int main(void) {
     assert(deliver(&b, bob, invite, false, &bj));
     assert(!deliver(&b, bob, invite, false, &bj));
 
+    BetelSession caller = a, callee = b;
+    BetelMessage decline = invite, cancel = invite;
+    decline.type = BETEL_DECLINE;
+    cancel.type = BETEL_CANCEL;
+    assert(!deliver(&caller, alice, decline, true, &aj));
+    assert(!deliver(&callee, bob, cancel, true, &bj));
+    assert(deliver(&callee, bob, decline, true, &bj));
+    assert(deliver(&caller, alice, decline, false, &aj));
+    assert(!deliver(&caller, alice, decline, false, &aj));
+    caller = a; callee = b;
+    assert(deliver(&caller, alice, cancel, true, &aj));
+    assert(deliver(&callee, bob, cancel, false, &bj));
+    assert(caller.phase == BETEL_IDLE && callee.phase == BETEL_IDLE);
+
     BetelMessage accept = invite;
     accept.type = BETEL_ACCEPT;
     accept.acceptance.bytes[0] = 231;
@@ -63,6 +77,9 @@ int main(void) {
     assert(!deliver(&a, alice, speech, true, &aj));
     assert(!deliver(&b, bob, speech, false, &bj));
     assert(deliver(&b, bob, accept, true, &bj));
+    callee = b;
+    assert(deliver(&callee, bob, cancel, false, &bj));
+    assert(!deliver(&b, bob, decline, true, &bj));
     bad = alice; ++bad.contact;
     assert(!deliver(&a, bad, accept, false, &aj));
     assert(deliver(&a, alice, accept, false, &aj));
@@ -73,6 +90,7 @@ int main(void) {
     assert(!deliver(&b, bob, confirm, true, &bj));
     assert(deliver(&a, alice, confirm, true, &aj));
     assert(deliver(&b, bob, confirm, false, &bj));
+    assert(!deliver(&b, bob, cancel, false, &bj));
     assert(!deliver(&b, bob, confirm, false, &bj));
 
     forged = speech; ++forged.session.bytes[1];

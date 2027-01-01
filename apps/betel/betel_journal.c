@@ -1,5 +1,5 @@
 #include "betel_v2.h"
-#include <sqlite3.h>
+#include "betel_sqlite.h"
 
 /* storage is a dedicated, already opened, keyed application-private database.
  * The caller owns the connection and serializes its use. A unique constraint

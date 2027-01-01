@@ -57,6 +57,11 @@ test -z "$(find "$lib_dir" -maxdepth 1 -name '*.a' -print -quit)"
 cp "$work/libs/"*.a "$lib_dir/"
 bash "$recipe/update-pbxproj.sh"
 bash "$recipe/prepare-embedded-tor.sh" "$work/frameworks"
+bash "$recipe/prepare-betel-codecs.sh" iphoneos "$work/audio"
+for lib in libvo-amrwbenc.a libopencore-amrwb.a; do
+    python3 "$recipe/verify-device-archives.py" "$work/audio/lib/$lib"
+    cp "$work/audio/lib/$lib" "$lib_dir/"
+done
 
 settings=()
 if [[ -n ${TEKILI_SWIFT_OPTIMIZATION:-} ]]; then
@@ -78,6 +83,7 @@ mkdir -p "$app/Frameworks"
 cp -R "$work/frameworks/TorRuntime.framework" "$app/Frameworks/"
 mkdir -p "$app/LicenseNotices"
 cp LICENSE "$app/LicenseNotices/SimpleX-AGPL.txt"
+cp "$work/audio/notices/"*.txt "$app/LicenseNotices/"
 cp "$(dirname "$core")/native-core-licenses/"* "$app/LicenseNotices/"
 printf 'Corresponding source: https://github.com/hevpar/tekili/tree/%s\n' "$(git rev-parse HEAD)" > "$app/LicenseNotices/SOURCE.txt"
 python3 "$recipe/limit-rts-reservation.py" "$app/Frameworks/SimpleXChat.framework/SimpleXChat"

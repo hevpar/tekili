@@ -2661,11 +2661,26 @@ class ChatReceiver {
         while self.receiveMessages {
             if let msg = await chatRecvMsg() {
                 self._lastMsgTime = .now
-                Task { await TerminalItems.shared.addResult(msg) }
+                let radioEvent: Bool
+                switch msg {
+                case let .result(.newChatItems(_, items)), let .result(.chatItemsStatusesUpdated(_, items)):
+                    radioEvent = items.contains { item in
+                        if case let .unknown(type, _)? = item.chatItem.content.msgContent { return type == "tekili-betel-v2" }
+                        return false
+                    }
+                case let .result(.chatItemUpdated(_, item)):
+                    if case let .unknown(type, _)? = item.chatItem.content.msgContent { radioEvent = type == "tekili-betel-v2" }
+                    else { radioEvent = false }
+                case let .invalid(_, json):
+                    radioEvent = json.range(of: Data("tekili-betel-v2".utf8)) != nil
+                default: radioEvent = false
+                }
+                if !radioEvent { Task { await TerminalItems.shared.addResult(msg) } }
                 switch msg {
                 case let .result(evt): await processReceivedMsg(evt)
                 case let .error(err): logger.debug("chatRecvMsg error: \(responseError(err))")
-                case let .invalid(type, json): logger.debug("chatRecvMsg event: * \(type) \(dataToString(json))")
+                case let .invalid(type, json):
+                    if !radioEvent { logger.debug("chatRecvMsg event: * \(type) \(dataToString(json))") }
                 }
                 if let messagesChannel {
                     messagesChannel(msg)
@@ -2785,6 +2800,10 @@ func processReceivedMsg(_ res: ChatEvent) async {
         for chatItem in chatItems {
             let cInfo = chatItem.chatInfo
             let cItem = chatItem.chatItem
+            if case let .unknown(type, _)? = cItem.content.msgContent, type == "tekili-betel-v2" {
+                if active(user) { await BetelChatSession.shared.receive(chatItem, user: user) }
+                continue
+            }
             await MainActor.run {
                 if active(user) {
                     m.addChatItem(cInfo, cItem)

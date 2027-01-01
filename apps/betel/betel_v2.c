@@ -33,9 +33,9 @@ static bool valid_frames(const uint8_t *p, size_t length) {
 }
 
 static bool valid(const BetelMessage *m) {
-    if (m->type < BETEL_INVITE || m->type > BETEL_END || empty_id(m->session) ||
+    if (m->type < BETEL_INVITE || m->type > BETEL_CANCEL || empty_id(m->session) ||
         !m->issued || m->issued > UINT32_MAX || m->length > BETEL_MAX_AUDIO) return false;
-    if (m->type == BETEL_INVITE) {
+    if (m->type == BETEL_INVITE || m->type == BETEL_DECLINE || m->type == BETEL_CANCEL) {
         if (!empty_id(m->acceptance)) return false;
     } else if (empty_id(m->acceptance) || equal_id(m->session, m->acceptance)) return false;
     if (m->type == BETEL_AUDIO) {
@@ -120,6 +120,14 @@ bool betel_step(BetelSession *s, const BetelContext *c, const BetelMessage *m, b
         return true;
     }
     if (s->phase == BETEL_IDLE || s->owner.contact != c->contact || !equal_id(s->session, m->session)) return false;
+    if (m->type == BETEL_DECLINE || m->type == BETEL_CANCEL) {
+        bool caller_action = (m->type == BETEL_CANCEL) == outgoing;
+        bool pending = caller_action ? s->phase == BETEL_CALLING :
+            s->phase == BETEL_RINGING || (m->type == BETEL_CANCEL && s->phase == BETEL_ACCEPTING);
+        if (!pending || (m->type == BETEL_DECLINE && !empty_id(s->acceptance))) return false;
+        betel_stop(s);
+        return true;
+    }
     if (m->type == BETEL_ACCEPT) {
         if (s->phase != (outgoing ? BETEL_RINGING : BETEL_CALLING) || !empty_id(s->acceptance)) return false;
         s->acceptance = m->acceptance;
@@ -142,4 +150,34 @@ bool betel_step(BetelSession *s, const BetelContext *c, const BetelMessage *m, b
         return true;
     }
     return false;
+}
+
+bool betel_receive(BetelSession *session, const BetelContext *context, uint64_t item_seconds,
+                   const uint8_t *wire, size_t size, BetelReserve reserve, void *storage,
+                   BetelMessage *accepted) {
+    BetelMessage message;
+    if (!betel_check(session, context) || !item_seconds || item_seconds > UINT32_MAX ||
+        item_seconds > context->unix_seconds + 5 || context->unix_seconds >= item_seconds + 90 ||
+        !betel_decode(wire, size, &message) ||
+        !betel_step(session, context, &message, false, reserve, storage)) return false;
+    *accepted = message;
+    return true;
+}
+
+size_t betel_compose(BetelSession *s, const BetelContext *context, BetelType type, const BetelID *fresh,
+                     uint8_t flags, const uint8_t *audio, size_t length, BetelReserve reserve, void *storage,
+                     uint8_t *out, size_t capacity) {
+    if (!betel_check(s, context)) return 0;
+    BetelMessage m = {.type = type, .session = s->session, .acceptance = s->acceptance,
+                      .issued = context->unix_seconds, .flags = flags, .audio = audio, .length = length};
+    if (type == BETEL_INVITE || type == BETEL_ACCEPT) {
+        if (!fresh) return 0;
+        if (type == BETEL_INVITE) m.session = *fresh;
+        else m.acceptance = *fresh;
+    } else if (fresh) return 0;
+    if (type == BETEL_CANCEL || type == BETEL_DECLINE) memset(&m.acceptance, 0, sizeof m.acceptance);
+    if (type == BETEL_AUDIO) m.sequence = s->sent + 1;
+    if (type == BETEL_ACK) m.sequence = s->received;
+    size_t size = betel_encode(&m, out, capacity);
+    return size && betel_step(s, context, &m, true, reserve, storage) ? size : 0;
 }

@@ -2,6 +2,7 @@ import AVFAudio
 import AudioToolbox
 import Combine
 import Foundation
+import os
 import UIKit
 
 /// A local hardware check. Audio remains in memory. This class has no chat
@@ -17,6 +18,12 @@ final class BetelAudioCheck: ObservableObject {
     private var deadline: Timer?
     private var packets = Data()
     private var ownsSession = false
+    private static let log = Logger(subsystem: "chat.tekili.app", category: "BetelAudioCheck")
+    private var stage = "idle"
+
+    private func checkAudioStatus(_ status: OSStatus) throws {
+        guard status == noErr else { throw NSError(domain: NSOSStatusErrorDomain, code: Int(status)) }
+    }
 
     init(permitted: @escaping () -> Bool) { self.permitted = permitted }
 
@@ -46,9 +53,12 @@ final class BetelAudioCheck: ObservableObject {
     private func start(_ token: UUID) {
         guard token == generation, phase == .permission, permitted() else { cancel(); return }
         do {
+            stage = "encoder-init"
             encoder = try BetelAudioCodec(encoding: true)
+            stage = "decoder-init"
             _ = try BetelAudioCodec(encoding: false)
             let session = AVAudioSession.sharedInstance()
+            stage = "record-session"
             try session.setCategory(.playAndRecord, mode: .default)
             try session.setActive(true)
             ownsSession = true
@@ -57,24 +67,30 @@ final class BetelAudioCheck: ObservableObject {
                 mFormatFlags: kAudioFormatFlagIsSignedInteger | kAudioFormatFlagIsPacked,
                 mBytesPerPacket: 2, mFramesPerPacket: 1, mBytesPerFrame: 2,
                 mChannelsPerFrame: 1, mBitsPerChannel: 16, mReserved: 0)
+            stage = "input-queue"
             let status = AudioQueueNewInput(&format, { context, queue, buffer, _, _, _ in
                 guard let context else { return }
                 Unmanaged<BetelAudioCheck>.fromOpaque(context).takeUnretainedValue().captured(queue, buffer)
             }, Unmanaged.passUnretained(self).toOpaque(), CFRunLoopGetMain(), CFRunLoopMode.commonModes.rawValue, 0, &input)
-            guard status == noErr, let input else { throw BetelAudioCodec.Failure.codecUnavailable }
+            try checkAudioStatus(status)
+            guard let input else { throw BetelAudioCodec.Failure.codecUnavailable }
+            stage = "input-buffers"
             for _ in 0..<3 {
                 var buffer: AudioQueueBufferRef?
-                guard AudioQueueAllocateBuffer(input, 640, &buffer) == noErr, let buffer,
-                      AudioQueueEnqueueBuffer(input, buffer, 0, nil) == noErr else { throw BetelAudioCodec.Failure.codecError }
+                try checkAudioStatus(AudioQueueAllocateBuffer(input, 640, &buffer))
+                guard let buffer else { throw BetelAudioCodec.Failure.codecError }
+                try checkAudioStatus(AudioQueueEnqueueBuffer(input, buffer, 0, nil))
             }
             phase = .recording
-            guard AudioQueueStart(input, nil) == noErr else { throw BetelAudioCodec.Failure.codecError }
+            stage = "input-start"
+            try checkAudioStatus(AudioQueueStart(input, nil))
+            stage = "capture-encode"
             let timer = Timer(timeInterval: 2, repeats: false) { [weak self] _ in
                 self?.release()
             }
             deadline = timer
             RunLoop.main.add(timer, forMode: .common)
-        } catch { fail() }
+        } catch { fail(error) }
     }
 
     private var pendingPCM = Data()
@@ -112,6 +128,7 @@ final class BetelAudioCheck: ObservableObject {
         closeInput()
         guard permitted(), let encoder else { cancel(); return }
         do {
+            stage = "encoder-drain"
             for _ in 0..<8 {
                 let last = try encoder.encode(nil)
                 if last.isEmpty { break }
@@ -119,15 +136,18 @@ final class BetelAudioCheck: ObservableObject {
             }
             self.encoder = nil
             if packets.isEmpty { cancel(); return }
+            stage = "decode"
             let decoded = try BetelAudioCodec(encoding: false).decode(packets)
             packets.removeAll()
             guard decoded.frameLength > 0, permitted() else { cancel(); return }
+            stage = "playback-session"
             try AVAudioSession.sharedInstance().setCategory(.playback, mode: .default)
             let engine = AVAudioEngine()
             let player = AVAudioPlayerNode()
             output = engine
             engine.attach(player)
             // The mixer's input expects the engine's float processing format.
+            stage = "playback-format"
             guard let format = AVAudioFormat(standardFormatWithSampleRate: 16_000, channels: 1),
                   let pcm = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: decoded.frameLength),
                   let floats = pcm.floatChannelData?[0], let samples = decoded.int16ChannelData?[0]
@@ -135,6 +155,7 @@ final class BetelAudioCheck: ObservableObject {
             pcm.frameLength = decoded.frameLength
             for n in 0..<Int(pcm.frameLength) { floats[n] = Float(samples[n]) / 32768 }
             engine.connect(player, to: engine.mainMixerNode, format: format)
+            stage = "playback-start"
             try engine.start()
             phase = .playing
             let token = generation
@@ -146,7 +167,7 @@ final class BetelAudioCheck: ObservableObject {
                 }
             }
             player.play()
-        } catch { fail() }
+        } catch { fail(error) }
     }
 
     private func closeInput() {
@@ -174,7 +195,16 @@ final class BetelAudioCheck: ObservableObject {
         phase = .idle
     }
 
-    private func fail() { cancel(); phase = .unavailable }
+    private func fail(_ error: Error? = nil) {
+        if let error {
+            let code = error as NSError
+            Self.log.error("stage=\(self.stage, privacy: .public) domain=\(code.domain, privacy: .public) code=\(code.code)")
+        } else {
+            Self.log.error("stage=\(self.stage, privacy: .public)")
+        }
+        cancel()
+        phase = .unavailable
+    }
     deinit {
         closeInput()
         output?.stop()

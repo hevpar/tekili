@@ -3902,6 +3902,35 @@ public struct ChatItemDeletion: Decodable, Hashable {
 public struct AChatItem: Decodable, Hashable {
     public var chatInfo: ChatInfo
     public var chatItem: ChatItem
+    // Keep protocol bytes out of ordinary MsgContent and its forwarding
+    // encoder. Only the newly received direct-item dispatcher reads these.
+    public private(set) var betelRecord: Data?
+
+    private enum Keys: String, CodingKey { case chatInfo, chatItem, content, rcvMsgContent, msgContent }
+
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: Keys.self)
+        chatInfo = try container.decode(ChatInfo.self, forKey: .chatInfo)
+        chatItem = try container.decode(ChatItem.self, forKey: .chatItem)
+        betelRecord = nil
+        guard case let .direct(contact) = chatInfo, contact.active, contact.ready,
+              contact.mergedPreferences.voice.enabled.forContact,
+              case .directRcv = chatItem.chatDir, chatItem.isRcvNew,
+              case let .rcvMsgContent(.unknown(type, text)) = chatItem.content,
+              type == "tekili-betel-v2", text == "Bêtêl 2",
+              chatItem.file == nil, chatItem.quotedItem == nil, chatItem.mentions?.isEmpty != false,
+              !chatItem.meta.itemEdited, chatItem.meta.itemLive != true,
+              chatItem.meta.itemDeleted == nil, chatItem.meta.itemForwarded == nil,
+              chatItem.meta.forwardedByMember == nil else { return }
+        let item = try container.nestedContainer(keyedBy: Keys.self, forKey: .chatItem)
+        let content = try item.nestedContainer(keyedBy: Keys.self, forKey: .content)
+        guard let received = try? content.nestedContainer(keyedBy: Keys.self, forKey: .rcvMsgContent),
+              let fields = try? received.decode([String: String].self, forKey: .msgContent),
+              fields.count == 3, let encoded = fields["betel"], (72...8072).contains(encoded.utf8.count),
+              let bytes = Data(base64Encoded: encoded), bytes.count >= 52, bytes.count <= 6052,
+              bytes.base64EncodedString() == encoded else { return }
+        betelRecord = bytes
+    }
 }
 
 public struct CIMentionMember: Decodable, Hashable {

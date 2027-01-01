@@ -9,6 +9,8 @@ public final class TekiliTor: ObservableObject {
     @Published public private(set) var port = 0
     private typealias Start = @convention(c) (UnsafePointer<CChar>) -> Int32
     private typealias Port = @convention(c) () -> Int32
+    private typealias Epoch = @convention(c) () -> UInt64
+    private var getEpoch: Epoch?
     private var getPort: Port?
     private var approvedPort: Int32 = 0
     private var handle: UnsafeMutableRawPointer?
@@ -17,6 +19,13 @@ public final class TekiliTor: ObservableObject {
     private let lock = NSLock()
 
     private init() {}
+
+    public var circuitEpoch: UInt64 {
+        lock.lock()
+        defer { lock.unlock() }
+        guard approvedPort > 0, getPort?() == approvedPort else { return 0 }
+        return getEpoch?() ?? 0
+    }
 
     public var proxyAddress: String? {
         lock.lock()
@@ -37,7 +46,8 @@ public final class TekiliTor: ObservableObject {
             .appendingPathComponent("TorRuntime.framework/TorRuntime"),
               let loaded = dlopen(framework.path, RTLD_NOW | RTLD_LOCAL),
               let startSymbol = dlsym(loaded, "tekili_tor_start"),
-              let portSymbol = dlsym(loaded, "tekili_tor_port") else {
+              let portSymbol = dlsym(loaded, "tekili_tor_port"),
+              let epochSymbol = dlsym(loaded, "tekili_tor_epoch") else {
             port = -1
             return
         }
@@ -57,6 +67,7 @@ public final class TekiliTor: ObservableObject {
             lock.lock()
             handle = loaded // Keep Tor loaded while its threads run.
             getPort = readPort
+            getEpoch = unsafeBitCast(epochSymbol, to: Epoch.self)
             lock.unlock()
             timer = Timer.scheduledTimer(withTimeInterval: 0.5, repeats: true) { [weak self] _ in
                 self?.refreshPort()

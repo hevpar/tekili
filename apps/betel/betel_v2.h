@@ -14,7 +14,10 @@ typedef struct {
 } BetelContext;
 
 typedef enum { BETEL_IDLE, BETEL_RINGING, BETEL_CALLING, BETEL_ACCEPTING, BETEL_ACTIVE } BetelPhase;
-typedef enum { BETEL_INVITE = 1, BETEL_ACCEPT, BETEL_CONFIRM, BETEL_AUDIO, BETEL_ACK, BETEL_END } BetelType;
+typedef enum {
+    BETEL_INVITE = 1, BETEL_ACCEPT, BETEL_CONFIRM, BETEL_AUDIO, BETEL_ACK,
+    BETEL_END, BETEL_DECLINE, BETEL_CANCEL
+} BetelType;
 typedef struct { uint8_t bytes[16]; } BetelID;
 typedef struct {
     BetelType type;
@@ -52,4 +55,15 @@ bool betel_check(BetelSession *session, const BetelContext *context);
  * A failed submission ends the local session; never retain it for retry. */
 bool betel_step(BetelSession *session, const BetelContext *context,
                 const BetelMessage *message, bool outgoing, BetelReserve reserve, void *storage);
+
+/* The authenticated direct chat event supplies its own timestamp, separate
+ * from the sender-controlled binary packet. Never use a history query here. */
+bool betel_receive(BetelSession *, const BetelContext *, uint64_t item_seconds,
+                   const uint8_t *, size_t, BetelReserve, void *, BetelMessage *);
+
+/* Called on the same serialized session owner as receive. The caller must
+ * submit the returned bytes exactly once and stop on submission failure. */
+size_t betel_compose(BetelSession *, const BetelContext *, BetelType, const BetelID *fresh,
+                     uint8_t flags, const uint8_t *audio, size_t length, BetelReserve, void *,
+                     uint8_t *out, size_t capacity);
 #endif

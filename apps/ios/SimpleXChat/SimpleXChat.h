@@ -7,6 +7,7 @@
 //
 
 #import <Foundation/Foundation.h>
+#import <SimpleXChat/betel_live.h>
 
 //! Project version number for SimpleXChat.
 FOUNDATION_EXPORT double SimpleXChatVersionNumber;

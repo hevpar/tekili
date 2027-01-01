@@ -1,0 +1,6 @@
+module TekiliAMRWB {
+    header "betel_amrwb.h"
+    link "vo-amrwbenc"
+    link "opencore-amrwb"
+    export *
+}
